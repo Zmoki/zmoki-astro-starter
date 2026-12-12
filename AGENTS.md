@@ -117,6 +117,8 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 
 **Page registry.** Collections that render a page per entry are listed once in `src/lib/page-collections.ts`. Both the sitemap (`src/pages/sitemap.xml.ts`) and the OG card manifest (`src/og/manifest.ts`) read that list, plus the blog's archive pages (`/blog/page/{n}/` and each category page). A new section therefore means: define the collection (with `title`, `description`, `publishDate`, `contentModifiedDate`, `robots`), add its `[...slug].astro` route, and register it. `check:sitemap` fails if you forget the last step.
 
+**Content browser** (`/-/astro/content/`): every collection's entries, schema, reference health and a relations graph, read at build. It shows the collections in `src/lib/content-browser.ts`; a new collection, or a new `reference()` field, is one entry there.
+
 **Standalone pages** (`/` and `/blog/`) export a `meta` object from their frontmatter (type: `src/standalone-page.d.ts`). The page's layout props, its OG card and its sitemap `<lastmod>` all read it. `title` and `description` are optional but go together; the build fails if only one is set.
 
 ### URLs
@@ -134,6 +136,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /og/{path}.png            OG cards (built)
 /-/astro/health/          returns "ok" and the commit hash
 /-/astro/brand/{page}/    brand guide (noindex)
+/-/astro/content/         content browser (noindex)
 ```
 
 ### Page model
@@ -148,7 +151,7 @@ A page is a `Hero` followed by `Section`s (`src/components/`); no page or layout
 
 - **`BaseLayout`**: every page's shell (nav, footer, fonts, meta, analytics). Its `<main>` is bare. Notable props: `canonical` (`true` = own URL, `false` = none, a string = another URL), `robots`, `article` (`og:type="article"` and the `article:*_time` tags; posts set it, other dated pages stay `website`). A `head` slot (`<Fragment slot="head">`) adds page-specific tags, such as an LCP preload; the other layouts forward it.
 - **`PostLayout`**, **`ResourceLayout`**, **`LegalLayout`** wrap it. `PostLayout` adds the `BlogPosting` JSON-LD, author bio, prev/next links and the `post_viewed` event. All three open with `<Breadcrumbs>`, which renders the trail and its `BreadcrumbList`. Every JSON-LD type and the pages that carry it: `src/STRUCTURED-DATA.md`.
-- **`BrandLayout`**: a bare, noindex canvas for the brand pages.
+- **`BrandLayout`**: a bare, noindex canvas for the brand pages and the content browser.
 
 Every absolute URL (canonical, `og:url`, OG image, JSON-LD) comes from `siteUrls(Astro)` in `src/lib/urls.ts`. `absoluteUrl()` uses the production origin. `currentAbsoluteUrl()` uses the origin of the current deployment, so OG images resolve on dev servers and preview deploys (`src/lib/deploy.ts` detects the host's preview URL).
 

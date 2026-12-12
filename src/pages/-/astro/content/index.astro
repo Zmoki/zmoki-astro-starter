@@ -1,0 +1,263 @@
+---
+// The content browser: every collection's entries, schema and references, read at
+// build. Internal and noindex, beside the brand guide. Which collections show, and
+// their reference fields: src/lib/content-browser.ts.
+import { getCollection, getEntry, type CollectionKey } from "astro:content";
+import BrandLayout from "@/layouts/BrandLayout.astro";
+import { collections } from "@/content.config";
+import {
+  browserCollections,
+  cellText,
+  flatten,
+  schemaFields,
+  type SchemaField,
+} from "@/lib/content-browser";
+import { theme } from "@/og/theme";
+
+const sectionLabel = "mb-4 px-1 text-sm font-medium tracking-normal text-zmoki-stone-500";
+const card = "border-zmoki-stone-200 rounded-2xl border bg-white p-6 shadow-sm md:p-8";
+
+type Ref = { collection: CollectionKey; id: string };
+const isRef = (v: unknown): v is Ref =>
+  typeof v === "object" && v !== null && "collection" in v && "id" in v;
+
+const groups = await Promise.all(
+  browserCollections.map(async (config) => {
+    const entries = await getCollection(config.collection);
+    const rows = entries.map((entry) => ({
+      id: entry.id,
+      cells: flatten(entry.data as Record<string, unknown>),
+    }));
+    // Columns in first-seen order, so the table follows the schema's field order.
+    const columns = [...new Set(rows.flatMap((row) => Object.keys(row.cells)))];
+    const dates = entries
+      .map((entry) => config.modified?.(entry.data as Record<string, unknown>))
+      .filter((d): d is Date => d !== undefined);
+    const latest = dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : undefined;
+    const schema = (collections as Record<string, { schema?: unknown }>)[config.collection]?.schema;
+
+    // Reference health: every reference resolved, the dangling ones kept.
+    const references = Object.entries(config.references ?? {});
+    const checks = await Promise.all(
+      entries.flatMap((entry) =>
+        references.flatMap(([field]) => {
+          const value = (entry.data as Record<string, unknown>)[field];
+          const refs = (Array.isArray(value) ? value : [value]).filter(isRef);
+          return refs.map(async (ref) => ({
+            entry: entry.id,
+            field,
+            target: `${ref.collection}/${ref.id}`,
+            ok: (await getEntry(ref.collection, ref.id)) !== undefined,
+          }));
+        }),
+      ),
+    );
+
+    return {
+      ...config,
+      rows,
+      columns,
+      latest,
+      fields: schemaFields(schema, config.references),
+      checks,
+    };
+  }),
+);
+
+const allChecks = groups.flatMap((g) => g.checks.map((c) => ({ ...c, collection: g.collection })));
+const dangling = allChecks.filter((c) => !c.ok);
+
+// The graph: one node per collection, one edge per reference field.
+const graph = {
+  nodes: groups.map((g) => ({ id: g.collection, label: `${g.label} (${g.rows.length})` })),
+  edges: groups.flatMap((g) =>
+    Object.entries(g.references ?? {}).map(([field, target]) => ({
+      id: `${g.collection}.${field}`,
+      source: g.collection,
+      target,
+      label: field,
+    })),
+  ),
+  colors: { node: theme.accent, ink: theme.ink, muted: theme.muted },
+};
+---
+
+<BrandLayout
+  title="Content browser"
+  description="Every content collection, its schema and references."
+>
+  <header class="border-zmoki-stone-200 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
+    <p class="text-sm font-medium tracking-wide uppercase opacity-80">Internal</p>
+    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Content browser</h1>
+    <p class="mt-4 max-w-2xl text-xl">
+      Every collection in <code>src/content.config.ts</code>: its entries, schema and references,
+      read at build. To add one, register it in <code>src/lib/content-browser.ts</code>.
+    </p>
+  </header>
+
+  <h2 class={sectionLabel}>Collections</h2>
+  <ul class="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {groups.map((g) => (
+      <li>
+        <a href={`#${g.collection}`} class:list={[card, "block transition-shadow hover:shadow-md"]}>
+          <span class="text-zmoki-stone-500 font-mono text-sm">{g.collection}</span>
+          <span class="mt-1 block text-2xl font-semibold">{g.label}</span>
+          <span class="text-zmoki-stone-600 mt-2 block text-base">
+            {g.rows.length} {g.rows.length === 1 ? "entry" : "entries"}
+            {g.latest && <> · changed {g.latest.toISOString().slice(0, 10)}</>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class={sectionLabel}>Relations</h2>
+  <section class:list={[card, "mb-10"]}>
+    <div
+      id="content-graph"
+      data-graph={JSON.stringify(graph)}
+      class="h-80 w-full"
+      role="img"
+      aria-label={`Collections and their references: ${graph.edges.map((e) => `${e.source}.${e.label} → ${e.target}`).join(", ")}`}
+    ></div>
+  </section>
+
+  <h2 class={sectionLabel}>Reference health</h2>
+  <section class:list={[card, "mb-10"]}>
+    {dangling.length === 0 ? (
+      <p>All {allChecks.length} references resolve.</p>
+    ) : (
+      <>
+        <p class="text-zmoki-red-700 font-semibold">
+          {dangling.length} of {allChecks.length} references point at nothing:
+        </p>
+        <ul class="mt-4 list-disc space-y-1 pl-6 font-mono text-base">
+          {dangling.map((d) => (
+            <li>
+              {d.collection}/{d.entry} · {d.field} → {d.target}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+
+  {groups.map((g) => (
+    <section id={g.collection} class="mb-12 scroll-mt-8">
+      <h2 class="mb-4 px-1 text-3xl font-semibold">
+        {g.label} <span class="text-zmoki-stone-500 font-mono text-lg">{g.collection}</span>
+      </h2>
+
+      <details class:list={[card, "mb-4"]}>
+        <summary class="cursor-pointer font-medium">Schema</summary>
+        <ul class="mt-4 space-y-1 font-mono text-base">
+          {g.fields.map(function renderField(field: SchemaField) {
+            return (
+              <li>
+                <span class:list={[field.required ? "font-semibold" : "text-zmoki-stone-600"]}>
+                  {field.name}
+                  {field.required ? "" : "?"}
+                </span>
+                : <span class="text-zmoki-indigo-700">{field.type}</span>
+                {field.children && (
+                  <ul class="border-zmoki-stone-200 mt-1 space-y-1 border-l pl-6">
+                    {field.children.map(renderField)}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p class="text-zmoki-stone-500 mt-4 text-sm">
+          Bold fields are required; `?` marks optional ones.
+        </p>
+      </details>
+
+      {g.rows.length === 0 ? (
+        <p class:list={[card]}>No entries.</p>
+      ) : (
+        <div
+          class="border-zmoki-stone-200 overflow-x-auto rounded-2xl border bg-white shadow-sm"
+          tabindex="0"
+          role="region"
+          aria-label={`${g.label} entries`}
+        >
+          <table class="w-max min-w-full text-left text-sm">
+            <thead class="bg-zmoki-stone-100">
+              <tr>
+                <th class="bg-zmoki-stone-100 sticky left-0 px-4 py-2 font-semibold">id</th>
+                {g.columns.map((col) => (
+                  <th class="px-4 py-2 font-mono font-semibold">{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {g.rows.map((row) => (
+                <tr class="border-zmoki-stone-200 border-t align-top">
+                  <th class="sticky left-0 bg-white px-4 py-2 font-mono font-medium">{row.id}</th>
+                  {g.columns.map((col) => {
+                    const text = cellText(row.cells[col]);
+                    return (
+                      <td class="max-w-xs px-4 py-2" title={text}>
+                        <span class="line-clamp-2">{text}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  ))}
+</BrandLayout>
+
+<script>
+  import cytoscape from "cytoscape";
+
+  const el = document.getElementById("content-graph");
+  if (el?.dataset.graph) {
+    const { nodes, edges, colors } = JSON.parse(el.dataset.graph);
+    cytoscape({
+      container: el,
+      elements: [
+        ...nodes.map((n: { id: string; label: string }) => ({ data: n })),
+        ...edges.map((e: { id: string; source: string; target: string; label: string }) => ({
+          data: e,
+        })),
+      ],
+      layout: { name: "breadthfirst", directed: true, padding: 24, spacingFactor: 1.2 },
+      userZoomingEnabled: false,
+      userPanningEnabled: false,
+      style: [
+        {
+          selector: "node",
+          style: {
+            "background-color": colors.node,
+            label: "data(label)",
+            color: colors.ink,
+            "font-size": 13,
+            "text-valign": "bottom",
+            "text-margin-y": 6,
+          },
+        },
+        {
+          selector: "edge",
+          style: {
+            width: 2,
+            "line-color": colors.muted,
+            "target-arrow-color": colors.muted,
+            "target-arrow-shape": "triangle",
+            "curve-style": "bezier",
+            label: "data(label)",
+            "font-size": 11,
+            color: colors.muted,
+            "text-background-color": "white",
+            "text-background-opacity": 1,
+          },
+        },
+      ],
+    });
+  }
+</script>
