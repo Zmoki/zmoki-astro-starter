@@ -25,6 +25,19 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by an
 | `/images`          | host, optimize and publish content images and post covers                             |
 | `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits  |
 
+## Snapshot docs
+
+Each describes the site as it is now, and changes in the same commit as what it describes. For a new site they're templates to fill in.
+
+| Doc                      | Lists                                                          |
+| ------------------------ | -------------------------------------------------------------- |
+| `src/ANALYTICS.md`       | every event, its trigger and props                             |
+| `src/FORMS.md`           | every form id and what it unlocks                              |
+| `src/STRUCTURED-DATA.md` | every schema type and the pages that carry it                  |
+| `src/INFRASTRUCTURE.md`  | the host as deployed, the environment switches, a launch check |
+
+This file explains how the code works and points to them, and to the skills; it doesn't repeat them.
+
 ## Commands
 
 ```
@@ -60,7 +73,7 @@ From an agent or other non-interactive shell, Astro starts `dev` and `preview` i
 
 - **Write short.** This applies to docs, skills, comments, the changelog and PR descriptions. Say each fact once, in the file that owns it, and link to it elsewhere. Use plain short sentences, with no filler, history or restating. Comments say why, not what the code does.
 - **Format before committing** (`npm run format`). The Tailwind plugin owns class order; don't reorder classes by hand. Prefix intentionally unused variables with `_`.
-- **Content dates.** When you edit a content entry, set its `contentModifiedDate` to today. It feeds the sitemap's `<lastmod>`.
+- **Content dates.** `publishDate` is the day a page first went public. A substantive edit (what the page says or shows) sets `contentModifiedDate` to today; a typo, link or formatting fix doesn't. It's the sitemap's `<lastmod>`, which Google trusts only while it stays accurate.
 - **Generated files** (`public/_headers`, `public/_redirects`, `vercel.json`, `redirects.json`, `customHttp.yml`) are committed but never edited by hand. Change the source, rebuild, commit both.
 - **Changelog.** Every PR that changes the starter adds a line or two under `## [Unreleased]` in `CHANGELOG.md`: what changed and why, plus the PR link, under a Keep a Changelog heading (`Added`, `Changed`, `Fixed`, `Removed`, `Security`). No adoption steps; the PR has the code. If people who copied the starter must change their own code or content, add one **Breaking:** sentence saying what. Label a PR `no-changelog` only when there's nothing worth telling them.
 
@@ -119,7 +132,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /thank-you/{slug}/        after a form submit (noindex)
 /rss.xml  /sitemap.xml  /site.webmanifest
 /og/{path}.png            OG cards (built)
-/-/astro/health           returns "ok" and the commit hash
+/-/astro/health/          returns "ok" and the commit hash
 /-/astro/brand/{page}/    brand guide (noindex)
 ```
 
@@ -172,10 +185,10 @@ Every text and background pair must pass WCAG AA. Font families are also in `des
 Analytics, forms and captcha follow the same pattern: a dispatcher component, one component per provider, and committed config (not env vars) in a `*-config.ts` module where the CSP needs the provider's hosts.
 
 - **Analytics** (`Analytics.astro`, `analytics/`): several providers at once. Call sites only use `window.track?.(event, props)` and `window.identify?.(id, props)`; each provider chains onto those, so a call reaches every provider. Built in: PostHog and Google Tag Manager. Off unless `PUBLIC_ANALYTICS_ENABLED=true`; while off, a console provider logs every call instead. Every event the site fires: `src/ANALYTICS.md`. Adding an event or a provider: `/analytics`.
-- **Forms** (`Form.astro`, `forms/`): one provider, the first in `Form.astro`'s list. Built in: Brevo (`BREVO_ACCOUNT_ID` in `forms/brevo.astro`). The backend validates the captcha, stores the contact, emails the asset and redirects to the thank-you page, so swapping the frontend alone isn't enough.
+- **Forms** (`Form.astro`, `forms/`): one provider, the first in `Form.astro`'s list. Built in: Brevo (`BREVO_ACCOUNT_ID` in `forms/brevo.astro`). Every form: `src/FORMS.md`. The backend validates the captcha, stores the contact, emails the asset and redirects to the thank-you page, so swapping the frontend alone isn't enough.
 - **Captcha** (`Captcha.astro`, `captcha/`): one provider, since two widgets would send competing tokens. Built in: Cloudflare Turnstile. Off unless `PUBLIC_CAPTCHA_ENABLED=true`. It must match the captcha configured on the form backend; the widget's extra `g-recaptcha` class is what Brevo looks for.
 
-`PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` are the only env vars (declared in `src/env.d.ts`, which also types the `window` globals). Both turn on only for the literal string `"true"`.
+`PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` are the only env vars (declared in `src/env.d.ts`, which also types the `window` globals). Both turn on only for the literal string `"true"`; where they're set now: `src/INFRASTRUCTURE.md`.
 
 ### Hosting
 
@@ -184,7 +197,7 @@ The build is a static `dist/` for Cloudflare Pages (the reference host), Netlify
 - **Redirects**: CSVs in `src/redirects/`. See `/redirects`.
 - **Headers**: rules in `src/headers/headers.config.ts` (see `src/headers/README.md`): `noindex` on `/-/astro/*` and `/thank-you/*`, and the security set (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, …) on every path. If your CDN also sets security headers, remove them there to avoid duplicates.
 
-Pushing to `main` deploys, through the host's GitHub integration; PRs get preview deploys. A preview build (a PR or non-production branch, detected by `isPreviewBuild` in `src/lib/deploy.ts`) adds `noindex` to every page's robots meta, since not every host can set `X-Robots-Tag` per deployment. It's only a hint to crawlers: to keep previews private, put access control on them. Cloudflare and Netlify build with the Node from `.node-version`; Amplify needs it set in its build settings.
+Pushing to `main` deploys, through the host's GitHub integration; PRs get preview deploys. The deployed setup and a launch checklist: `src/INFRASTRUCTURE.md`. A preview build (a PR or non-production branch, detected by `isPreviewBuild` in `src/lib/deploy.ts`) adds `noindex` to every page's robots meta, since not every host can set `X-Robots-Tag` per deployment. It's only a hint to crawlers: to keep previews private, put access control on them. Cloudflare and Netlify build with the Node from `.node-version`; Amplify needs it set in its build settings.
 
 ### Images
 

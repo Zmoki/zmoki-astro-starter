@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
+- Snapshot docs for the site as it is: `src/FORMS.md` (every form and what it unlocks) and `src/INFRASTRUCTURE.md` (the host as deployed, the environment switches and a launch checklist), beside `ANALYTICS.md` and `STRUCTURED-DATA.md`. AGENTS.md lists all four. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))
 - A page model: every page is a `Hero` (the page header and only `<h1>`, `page` or `detail` shape) followed by `Section` bands that own their width, tone (light, tinted, dark) and padding. All layouts and pages use them; the brand guide shows both. ([#76](https://github.com/Zmoki/zmoki-astro-starter/pull/76))
   **Breaking:** `BaseLayout`'s `wide` prop and `<main>` container are gone; wrap your own pages' content in `Hero` and `Section`.
 - AWS Amplify Hosting: headers compile to `customHttp.yml`, which Amplify applies on every deploy with no console step, and `/*` patterns become `/**` so they reach nested paths. `redirects.json` ends with a 404 rewrite, so unknown paths get the site's 404 page with a 404 status instead of the home page, and an optional CI job applies it on pushes to `main`. `check:links` reads Amplify's redirect sources. A header rule can list `removeHeaders` (Cloudflare only). ([#75](https://github.com/Zmoki/zmoki-astro-starter/pull/75))
@@ -24,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
+- The content-date rule: `contentModifiedDate` changes for a substantive edit, not a typo or link fix, so the sitemap's `<lastmod>` stays trustworthy; `publishDate` is the day a page first went public. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))
 - `og:type="article"` and the `article:*_time` tags now need the new `article` prop on `BaseLayout` (posts set it); resources and legal pages are `website`. The Twitter tags use `name=` instead of `property=`. Only the body and heading faces are preloaded (weights 400 and 600, upright). ([#71](https://github.com/Zmoki/zmoki-astro-starter/pull/71))
   **Breaking:** a layout of yours that should read as an article must pass `article` to `BaseLayout`.
 - `resource_gate_viewed` fires when the gate form is half on screen, not on page load, so it counts people who saw the form. ([#70](https://github.com/Zmoki/zmoki-astro-starter/pull/70))

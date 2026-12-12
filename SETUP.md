@@ -37,7 +37,7 @@ The home page is written directly in `src/pages/index.astro`.
 - `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape. `type: "page"` makes a page; `type: "link"` is only an outbound link.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
-Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. When you edit a content file, set its `contentModifiedDate` to today.
+Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. `publishDate` is the day a page first goes public; set `contentModifiedDate` to today when you change what a page says, not for a typo fix.
 
 ## 4. Analytics, forms and captcha (optional)
 
@@ -56,7 +56,7 @@ Other providers: `/analytics`, and AGENTS.md → Swappable providers.
 2. Run `npm run build:redirects` and `npm run build:headers`, delete the old host's files if the scripts warn about them, and commit.
 3. Connect the host to your GitHub repo so pushing to `main` deploys. On AWS Amplify Hosting, also set the Node version from `.node-version` in its build settings; headers apply from `customHttp.yml` on deploy, and redirects need one step (the `/redirects` skill).
 
-Redirects go in `src/redirects/*.csv` (see `/redirects`); headers in `src/headers/headers.config.ts`. If your CDN or DNS layer already sets security headers, remove them there to avoid duplicates.
+Redirects go in `src/redirects/*.csv` (see `/redirects`); headers in `src/headers/headers.config.ts`. Then fill in `src/INFRASTRUCTURE.md` and go through its launch checklist. If your CDN or DNS layer already sets security headers, remove them there to avoid duplicates.
 
 ## 6. Lighthouse reports
 
