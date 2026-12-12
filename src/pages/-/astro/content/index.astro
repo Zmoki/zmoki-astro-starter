@@ -2,13 +2,14 @@
 // The content browser: every collection's entries, schema and references, read at
 // build. Internal and noindex, beside the brand guide. Which collections show, and
 // their reference fields: src/lib/content-browser.ts.
-import { getCollection, getEntry, type CollectionKey } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import BrandLayout from "@/layouts/BrandLayout.astro";
 import { collections } from "@/content.config";
 import {
   browserCollections,
   cellText,
   flatten,
+  isReference,
   schemaFields,
   type SchemaField,
 } from "@/lib/content-browser";
@@ -17,13 +18,33 @@ import { theme } from "@/og/theme";
 const sectionLabel = "mb-4 px-1 text-sm font-medium tracking-normal text-zmoki-stone-500";
 const card = "border-zmoki-stone-200 rounded-2xl border bg-white p-6 shadow-sm md:p-8";
 
-type Ref = { collection: CollectionKey; id: string };
-const isRef = (v: unknown): v is Ref =>
-  typeof v === "object" && v !== null && "collection" in v && "id" in v;
+// Fail the build when the registry falls behind content.config.ts, so no collection
+// or reference silently drops out of the browser.
+const unregistered = Object.keys(collections).filter(
+  (key) => !browserCollections.some((c) => c.collection === key),
+);
+if (unregistered.length) {
+  throw new Error(`Content browser: add ${unregistered.join(", ")} to src/lib/content-browser.ts.`);
+}
 
 const groups = await Promise.all(
   browserCollections.map(async (config) => {
     const entries = await getCollection(config.collection);
+    const undeclared = new Set(
+      entries.flatMap((entry) =>
+        Object.entries(entry.data as Record<string, unknown>)
+          .filter(([field, value]) => {
+            const items = Array.isArray(value) ? value : [value];
+            return !config.references?.[field] && items.some(isReference);
+          })
+          .map(([field]) => field),
+      ),
+    );
+    if (undeclared.size) {
+      throw new Error(
+        `Content browser: declare ${[...undeclared].map((f) => `${config.collection}.${f}`).join(", ")} in references (src/lib/content-browser.ts).`,
+      );
+    }
     const rows = entries.map((entry) => ({
       id: entry.id,
       cells: flatten(entry.data as Record<string, unknown>),
@@ -42,7 +63,7 @@ const groups = await Promise.all(
       entries.flatMap((entry) =>
         references.flatMap(([field]) => {
           const value = (entry.data as Record<string, unknown>)[field];
-          const refs = (Array.isArray(value) ? value : [value]).filter(isRef);
+          const refs = (Array.isArray(value) ? value : [value]).filter(isReference);
           return refs.map(async (ref) => ({
             entry: entry.id,
             field,

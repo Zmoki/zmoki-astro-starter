@@ -1,9 +1,10 @@
 import type { CollectionKey } from "astro:content";
-import { IMAGE_ORIGIN, isOnImageOrigin } from "@/lib/image-origin";
+import { IMAGE_ORIGIN } from "./image-origin.ts";
 
 // The content browser's registry (/-/astro/content/): how each collection shows
 // there, and which of its fields are references, since a reference() field doesn't
-// expose its target. Adding a collection to the browser is one entry here.
+// expose its target. Adding a collection to the browser is one entry here; the page
+// fails the build if a collection or a reference field is missing from it.
 
 export interface BrowserCollection {
   collection: CollectionKey;
@@ -69,7 +70,9 @@ function describe(name: string, schema: ZodLike, references: Record<string, stri
     if (def.type !== "nullable") required = false;
     def = def.innerType._zod.def;
   }
-  if (references[name]) return { name, type: `→ ${references[name]}`, required };
+  if (references[name]) {
+    return { name, type: `→ ${references[name]}${def.type === "array" ? "[]" : ""}`, required };
+  }
   switch (def.type) {
     case "object":
       return { name, type: "object", required, children: fields(def, {}) };
@@ -123,18 +126,29 @@ export function schemaFields(
 
 // ── Entry tables ─────────────────────────────────────────────────────────────
 
+export interface Reference {
+  collection: CollectionKey;
+  id: string;
+}
+
+/** A resolved reference() value, as it sits in an entry's data. */
+export const isReference = (value: unknown): value is Reference =>
+  typeof value === "object" && value !== null && "collection" in value && "id" in value;
+
 /**
  * A value as table text: dates as days, references as their id, objects flattened by
- * the caller. An image-origin URL shows as its path, since the origin is never
- * published (`check:origin`), not even on this noindex page.
+ * the caller. Image-origin URLs show as paths, since the origin is never published
+ * (`check:origin`), not even on this noindex page.
  */
-export function cellText(value: unknown): string {
+export function cellText(value: unknown, origin = IMAGE_ORIGIN): string {
+  const text = rawText(value);
+  return origin ? text.replaceAll(origin, "[image origin]") : text;
+}
+
+function rawText(value: unknown): string {
   if (value === undefined || value === null) return "";
-  if (typeof value === "string" && isOnImageOrigin(value)) {
-    return `[image origin]${value.slice(IMAGE_ORIGIN.length)}`;
-  }
   if (value instanceof Date) return value.toISOString().slice(0, 10);
-  if (typeof value === "object" && "id" in value && "collection" in value) return String(value.id);
+  if (isReference(value)) return value.id;
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
@@ -149,7 +163,7 @@ export function flatten(data: Record<string, unknown>, prefix = ""): Record<stri
       value !== null &&
       !Array.isArray(value) &&
       !(value instanceof Date) &&
-      !("collection" in value);
+      !isReference(value);
     if (plainObject) Object.assign(out, flatten(value as Record<string, unknown>, path));
     else out[path] = value;
   }

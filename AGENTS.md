@@ -117,7 +117,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 
 **Page registry.** Collections that render a page per entry are listed once in `src/lib/page-collections.ts`. Both the sitemap (`src/pages/sitemap.xml.ts`) and the OG card manifest (`src/og/manifest.ts`) read that list, plus the blog's archive pages (`/blog/page/{n}/` and each category page). A new section therefore means: define the collection (with `title`, `description`, `publishDate`, `contentModifiedDate`, `robots`), add its `[...slug].astro` route, and register it. `check:sitemap` fails if you forget the last step.
 
-**Content browser** (`/-/astro/content/`): every collection's entries, schema, reference health and a relations graph, read at build. It shows the collections in `src/lib/content-browser.ts`; a new collection, or a new `reference()` field, is one entry there.
+**Content browser** (`/-/astro/content/`): every collection's entries, schema, reference health and a relations graph, read at build. It shows the collections in `src/lib/content-browser.ts`; a new collection, or a new `reference()` field, is one entry there, and the build fails until it's added.
 
 **Standalone pages** (`/` and `/blog/`) export a `meta` object from their frontmatter (type: `src/standalone-page.d.ts`). The page's layout props, its OG card and its sitemap `<lastmod>` all read it. `title` and `description` are optional but go together; the build fails if only one is set.
 
