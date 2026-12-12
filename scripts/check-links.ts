@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { site } from "../src/site.config.ts";
-import { PREVIEW_HOST_SUFFIX, previewOrigin } from "../src/lib/deploy.ts";
+import { PREVIEW_HOST_SUFFIX, previewOrigin, type Platform } from "../src/lib/deploy.ts";
 import { DIST_DIR, htmlFiles, routeForFile } from "./lib/dist-files.ts";
 
 // CI guard over the built site in dist/ (run after `npm run build`):
@@ -20,16 +20,28 @@ function safeHost(url: string): string | null {
   }
 }
 
-/** Redirect *source* paths from dist/_redirects — linking to one is a 301, not a 404. */
+const normalize = (from: string) => from.replace(/\/$/, "") || "/";
+
+/**
+ * Redirect *source* paths — linking to one is a redirect, not a 404. Read from
+ * dist/_redirects (Cloudflare, Netlify) or, on Amplify, from redirects.json, minus
+ * pattern rules such as the `/<*>` 404 catch-all.
+ */
 function redirectSources(): Set<string> {
   const sources = new Set<string>();
+  if ((site.platform.deploy as Platform) === "amplify") {
+    if (!existsSync("redirects.json")) return sources;
+    const rules = JSON.parse(readFileSync("redirects.json", "utf8")) as { source: string }[];
+    for (const { source } of rules) if (!source.includes("<")) sources.add(normalize(source));
+    return sources;
+  }
   const path = join(DIST_DIR, "_redirects");
   if (!existsSync(path)) return sources;
   for (const line of readFileSync(path, "utf8").split("\n")) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
     const from = trimmed.split(/\s+/)[0];
-    if (from) sources.add(from.replace(/\/$/, "") || "/");
+    if (from) sources.add(normalize(from));
   }
   return sources;
 }

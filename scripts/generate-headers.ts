@@ -16,8 +16,8 @@ function validate(rules: HeaderRule[], errors: string[]): void {
   rules.forEach((rule, i) => {
     const where = `headerRules[${i}]`;
     if (!rule.source) errors.push(`${where}: missing "source" path pattern`);
-    if (!rule.headers || Object.keys(rule.headers).length === 0) {
-      errors.push(`${where} (${rule.source}): has no headers`);
+    if (Object.keys(rule.headers ?? {}).length === 0 && !rule.removeHeaders?.length) {
+      errors.push(`${where} (${rule.source}): has no headers to set or remove`);
     }
     for (const [name, value] of Object.entries(rule.headers ?? {})) {
       // A header value spanning lines would corrupt every artifact format.
@@ -39,8 +39,11 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
     "# Format: a path pattern, then each header indented two spaces as `Name: value`.",
   ].join("\n");
 
+  // Cloudflare detaches a header with `! Name`; Netlify has no equivalent.
   const blocks = rules.map((rule) => {
     const lines = Object.entries(rule.headers).map(([name, value]) => `  ${name}: ${value}`);
+    if (platform === "cloudflare")
+      lines.push(...(rule.removeHeaders ?? []).map((name) => `  ! ${name}`));
     return `${rule.source}\n${lines.join("\n")}`;
   });
   const body = blocks.length > 0 ? blocks.join("\n\n") : "# (no header rules defined yet)";
@@ -69,15 +72,44 @@ function emitVercelJson(rules: HeaderRule[]): EmitResult {
   return { output, count: headers.length };
 }
 
-// Amplify has no committed-file convention: paste the output into its console or IaC.
-function emitAmplifyJson(rules: HeaderRule[]): EmitResult {
-  const output = "customHeaders.json";
-  const entries = rules.map((rule) => ({
-    pattern: rule.source,
-    headers: Object.entries(rule.headers).map(([key, value]) => ({ key, value })),
-  }));
-  writeFileSync(output, `${JSON.stringify(entries, null, 2)}\n`, "utf-8");
-  return { output, count: entries.length };
+// Amplify Hosting reads customHttp.yml from the repo root on every deploy. Its `*`
+// matches one path segment, so a trailing `/*` becomes `/**` to reach nested paths
+// (and `/*` alone becomes `**`, every path).
+const amplifyPattern = (source: string) =>
+  source === "/*" ? "**" : source.replace(/\/\*$/, "/**");
+
+// YAML single-quoted scalar: the only escape is a doubled quote.
+const yamlQuote = (value: string) => `'${value.replace(/'/g, "''")}'`;
+
+function emitAmplifyYaml(rules: HeaderRule[]): EmitResult {
+  const output = "customHttp.yml";
+  const lines = [
+    "# GENERATED FILE — do not edit by hand.",
+    "# Source: src/headers/headers.config.ts  ·  Build: npm run build:headers  ·  Platform: amplify",
+    "customHeaders:",
+    ...rules.flatMap((rule) => [
+      `  - pattern: ${yamlQuote(amplifyPattern(rule.source))}`,
+      "    headers:",
+      ...Object.entries(rule.headers).flatMap(([key, value]) => [
+        `      - key: ${yamlQuote(key)}`,
+        `        value: ${yamlQuote(value)}`,
+      ]),
+    ]),
+  ];
+  writeFileSync(output, `${lines.join("\n")}\n`, "utf-8");
+  return { output, count: rules.length };
+}
+
+// Only Cloudflare can remove a header.
+function warnRemoveHeaders(rules: HeaderRule[], platform: Platform, warnings: string[]): void {
+  if (platform === "cloudflare") return;
+  for (const rule of rules) {
+    if (rule.removeHeaders?.length) {
+      warnings.push(
+        `${platform} can't remove headers — ignored removeHeaders (${rule.removeHeaders.join(", ")}) on ${rule.source}.`,
+      );
+    }
+  }
 }
 
 // Warn about files left from a previous platform (not vercel.json, which holds other config).
@@ -88,8 +120,14 @@ function warnStaleArtifacts(platform: Platform, warnings: string[]): void {
       `Stale public/_headers exists but platform is "${platform}" — delete it so it isn't deployed.`,
     );
   }
-  if (platform !== "amplify" && existsSync("customHeaders.json")) {
-    warnings.push(`Stale customHeaders.json exists but platform is "${platform}" — delete it.`);
+  if (platform !== "amplify" && existsSync("customHttp.yml")) {
+    warnings.push(`Stale customHttp.yml exists but platform is "${platform}" — delete it.`);
+  }
+  // Written by earlier versions of this script, for pasting into the console.
+  if (existsSync("customHeaders.json")) {
+    warnings.push(
+      `Stale customHeaders.json: Amplify now reads customHttp.yml${platform === "amplify" ? "" : " (when deploy is amplify)"}. Delete it, and clear any headers pasted into the Amplify console.`,
+    );
   }
 }
 
@@ -132,11 +170,12 @@ function main(): void {
       result = emitVercelJson(headerRules);
       break;
     case "amplify":
-      result = emitAmplifyJson(headerRules);
+      result = emitAmplifyYaml(headerRules);
       break;
   }
 
   warnStaleArtifacts(platform, warnings);
+  warnRemoveHeaders(headerRules, platform, warnings);
   for (const warning of warnings) console.warn(`⚠️  ${warning}`);
 
   console.log(`✅ Wrote ${result.output}`);

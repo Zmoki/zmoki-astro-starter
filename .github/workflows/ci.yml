@@ -80,3 +80,27 @@ jobs:
 
       - name: Image origin check
         run: npm run check:origin
+
+  # Amplify Hosting keeps redirects as app settings, not a repo file. Once the repo
+  # variables AMPLIFY_ROLE_ARN (a GitHub OIDC role allowed amplify:UpdateApp),
+  # AMPLIFY_APP_ID and AMPLIFY_REGION are set, a push to main applies redirects.json.
+  # It replaces every custom rule on the app, console ones included. Skipped otherwise.
+  amplify-redirects:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AMPLIFY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AMPLIFY_ROLE_ARN }}
+          aws-region: ${{ vars.AMPLIFY_REGION }}
+
+      - name: Apply redirects.json
+        run: aws amplify update-app --app-id "${{ vars.AMPLIFY_APP_ID }}" --custom-rules file://redirects.json

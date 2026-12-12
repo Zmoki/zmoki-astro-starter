@@ -61,7 +61,7 @@ From an agent or other non-interactive shell, Astro starts `dev` and `preview` i
 - **Write short.** This applies to docs, skills, comments, the changelog and PR descriptions. Say each fact once, in the file that owns it, and link to it elsewhere. Use plain short sentences, with no filler, history or restating. Comments say why, not what the code does.
 - **Format before committing** (`npm run format`). The Tailwind plugin owns class order; don't reorder classes by hand. Prefix intentionally unused variables with `_`.
 - **Content dates.** When you edit a content entry, set its `contentModifiedDate` to today. It feeds the sitemap's `<lastmod>`.
-- **Generated files** (`public/_headers`, `public/_redirects`, `vercel.json`, `redirects.json`, `customHeaders.json`) are committed but never edited by hand. Change the source, rebuild, commit both.
+- **Generated files** (`public/_headers`, `public/_redirects`, `vercel.json`, `redirects.json`, `customHttp.yml`) are committed but never edited by hand. Change the source, rebuild, commit both.
 - **Changelog.** Every PR that changes the starter adds a line or two under `## [Unreleased]` in `CHANGELOG.md`: what changed and why, plus the PR link, under a Keep a Changelog heading (`Added`, `Changed`, `Fixed`, `Removed`, `Security`). No adoption steps; the PR has the code. If people who copied the starter must change their own code or content, add one **Breaking:** sentence saying what. Label a PR `no-changelog` only when there's nothing worth telling them.
 
 ### Scripts and the CSP
@@ -171,7 +171,7 @@ Analytics, forms and captcha follow the same pattern: a dispatcher component, on
 
 ### Hosting
 
-The build is a static `dist/` for Cloudflare Pages (the reference host), Netlify, Vercel or AWS Amplify, chosen by `site.platform.deploy`. Only redirects and headers are host-specific, and both compile from neutral sources:
+The build is a static `dist/` for Cloudflare Pages (the reference host), Netlify, Vercel or AWS Amplify Hosting (classic, not Gen 3), chosen by `site.platform.deploy`. Only redirects and headers are host-specific, and both compile from neutral sources:
 
 - **Redirects**: CSVs in `src/redirects/`. See `/redirects`.
 - **Headers**: rules in `src/headers/headers.config.ts` (see `src/headers/README.md`): `noindex` on `/-/astro/*` and `/thank-you/*`, and the security set (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, …) on every path. If your CDN also sets security headers, remove them there to avoid duplicates.

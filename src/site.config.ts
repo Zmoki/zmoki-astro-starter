@@ -69,7 +69,7 @@ export const site = {
      * Deploy host. Picks the format of the generated redirect and header files:
      *   "cloudflare" | "netlify" → public/_redirects + public/_headers
      *   "vercel"                 → vercel.json
-     *   "amplify"                → redirects.json + customHeaders.json
+     *   "amplify"                → customHttp.yml + redirects.json (Amplify Hosting, not Gen 3)
      */
     deploy: "cloudflare",
     /**

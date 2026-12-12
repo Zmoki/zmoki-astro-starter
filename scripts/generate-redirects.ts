@@ -161,11 +161,29 @@ function emitVercelJson(rows: Redirect[], warnings: string[]): EmitResult {
   return { output, count: redirects.length };
 }
 
-// Amplify has no committed-file convention: paste the output into its console or IaC.
-function emitAmplifyJson(rows: Redirect[]): EmitResult {
+// Amplify Hosting keeps redirects as app settings, with no repo file. This writes
+// them in the shape `aws amplify update-app --custom-rules` takes (CI can apply it,
+// see ci.yml), or paste it into the console. Rules run top down.
+const AMPLIFY_CODES = new Set(["200", "301", "302"]);
+
+// Last rule: an unknown path gets the site's 404 page with a 404 status, URL kept
+// ("404-200" is a rewrite). Without it, Amplify serves the home page, a soft 404.
+const AMPLIFY_NOT_FOUND = { source: "/<*>", target: "/404.html", status: "404-200" };
+
+function emitAmplifyJson(rows: Redirect[], warnings: string[]): EmitResult {
   const output = "redirects.json";
-  const entries = rows.map((r) => ({ source: r.source, target: r.destination, status: r.code }));
-  writeFileSync(output, `${JSON.stringify(entries, null, 2)}\n`, "utf-8");
+  const entries = rows
+    .filter((r) => {
+      if (!AMPLIFY_CODES.has(r.code)) {
+        warnings.push(
+          `Amplify supports codes 200/301/302 — skipped "${r.source}" (code ${r.code}).`,
+        );
+        return false;
+      }
+      return true;
+    })
+    .map((r) => ({ source: r.source, target: r.destination, status: r.code }));
+  writeFileSync(output, `${JSON.stringify([...entries, AMPLIFY_NOT_FOUND], null, 2)}\n`, "utf-8");
   return { output, count: entries.length };
 }
 
@@ -249,7 +267,7 @@ function main(): void {
       result = emitVercelJson(allRows, warnings);
       break;
     case "amplify":
-      result = emitAmplifyJson(allRows);
+      result = emitAmplifyJson(allRows, warnings);
       break;
   }
 

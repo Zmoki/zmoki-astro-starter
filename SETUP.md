@@ -54,7 +54,7 @@ Other providers: `/analytics`, and AGENTS.md → Swappable providers.
 
 1. Set `platform.deploy` in the site config: `"cloudflare"` (default), `"netlify"`, `"vercel"` or `"amplify"`.
 2. Run `npm run build:redirects` and `npm run build:headers`, delete the old host's files if the scripts warn about them, and commit.
-3. Connect the host to your GitHub repo so pushing to `main` deploys. On AWS Amplify, also set the Node version from `.node-version` in its build settings.
+3. Connect the host to your GitHub repo so pushing to `main` deploys. On AWS Amplify Hosting, also set the Node version from `.node-version` in its build settings; headers apply from `customHttp.yml` on deploy, and redirects need one step (the `/redirects` skill).
 
 Redirects go in `src/redirects/*.csv` (see `/redirects`); headers in `src/headers/headers.config.ts`. If your CDN or DNS layer already sets security headers, remove them there to avoid duplicates.
 

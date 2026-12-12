@@ -3,7 +3,7 @@
  * `npm run build`) compiles them for `site.platform.deploy`:
  *   "cloudflare" | "netlify" → public/_headers
  *   "vercel"                 → vercel.json (headers[] merged in)
- *   "amplify"                → customHeaders.json (paste into the Amplify console)
+ *   "amplify"                → customHttp.yml (Amplify Hosting reads it from the repo root)
  *
  * Commit the generated file: CI's `check:headers` fails if it drifts from this one.
  * See src/headers/README.md.
@@ -99,6 +99,9 @@ export interface HeaderRule {
   /** Path pattern the headers apply to (host glob syntax, e.g. `/*`, `/-/astro/*`). */
   source: string;
   headers: Record<string, string>;
+  /** Headers to strip from matching responses, e.g. one the host adds. Only Cloudflare
+   *  can remove a header (`! Name`); the build warns on other hosts. */
+  removeHeaders?: string[];
 }
 
 /** Header rules, applied in order. Later rules do not override earlier ones on
