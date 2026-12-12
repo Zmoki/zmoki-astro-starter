@@ -1,3 +1,4 @@
+import { globSync } from "node:fs";
 import { defineCollection, reference, z } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { isOnImageOrigin } from "./lib/image-origin.ts";
@@ -6,8 +7,15 @@ import { isOnImageOrigin } from "./lib/image-origin.ts";
 // drops the page from the sitemap.
 const robots = z.array(z.string()).optional();
 
+// Posts sit directly in src/content/blog/: one in a subfolder would get an id with a
+// slash and could take an archive's URL (/blog/page/{n}/, /blog/category/{id}/).
+const nestedPosts = globSync("src/content/blog/*/**/*.{md,mdx}");
+if (nestedPosts.length) {
+  throw new Error(`Move these posts directly into src/content/blog/: ${nestedPosts.join(", ")}`);
+}
+
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+  loader: glob({ pattern: "*.{md,mdx}", base: "./src/content/blog" }),
   schema: z.object({
     order: z.number(),
     title: z.string(),
@@ -28,6 +36,11 @@ const blog = defineCollection({
     // The post's author, by id in src/content/people.yaml: the byline, author bio,
     // schema.org author and OG card. A typo fails the build.
     author: reference("people"),
+    // A category id from src/content/blog-categories.yaml: the post card's badge and
+    // its archive at /blog/category/{id}/.
+    category: reference("blogCategories").optional(),
+    // Pins the post to the blog index's hero. If several posts set it, the newest wins.
+    featured: z.boolean().default(false),
     robots,
   }),
 });
@@ -109,6 +122,18 @@ const people = defineCollection({
   }),
 });
 
+// A taxonomy: one keyed yaml file, referenced from posts, so a category has a label,
+// a description and an archive page, and a misspelled id fails the build. Structural
+// switches (a resource's `type`) stay Zod enums.
+const blogCategories = defineCollection({
+  loader: file("src/content/blog-categories.yaml"),
+  schema: z.object({
+    label: z.string(),
+    /** The archive page's description (meta, OG card, intro). */
+    description: z.string(),
+  }),
+});
+
 const legal = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/legal" }),
   schema: z.object({
@@ -125,4 +150,5 @@ export const collections = {
   resources,
   legal,
   people,
+  blogCategories,
 };
