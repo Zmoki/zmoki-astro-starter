@@ -5,6 +5,9 @@
 /* Loads the v3-style JS config (tokens, prose overrides, plugins) under Tailwind v4. */
 @config "../../tailwind.config.mjs";
 
+/* Inside a dark band (Section tone="dark" sets data-tone), e.g. tone-dark:text-white. */
+@custom-variant tone-dark (&:where([data-tone="dark"] *));
+
 /* The copy button's classes come from src/markdown/rehype-code-block-copy.ts, which
    the class scanner misses. Keep in sync with that markup. */
 @source inline(

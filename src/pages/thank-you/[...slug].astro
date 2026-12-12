@@ -1,6 +1,8 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import Button from "@/components/Button.astro";
 import Prose from "@/components/Prose.astro";
 import { site } from "@/site.config";
@@ -39,14 +41,8 @@ const randomFeedPosts = shuffled.slice(0, 3);
   title={`Thank You! Your ${name} is on its way.`}
   description={`Confirmation for downloading ${name}. Check your inbox for the link and find other useful resources while you wait.`}
 >
-  <section class="space-y-4" data-resource-name={name} data-resource-url={url}>
-    <header class="border-zmoki-stone-200 flex flex-col gap-6 rounded-2xl border bg-white px-4 py-8 shadow-sm md:items-center md:p-16 md:text-center lg:p-20">
-      <h1
-        class="text-5xl font-semibold tracking-tight lg:text-6xl"
-        set:html={`Your ${name} is on its way`}
-      />
-    </header>
-
+  <Hero title={`Your ${name} is on its way`} />
+  <Section width="read" body="raw" data-resource-name={name} data-resource-url={url}>
     <Prose class="prose-xl lg:prose-2xl lg:px-28 lg:py-16">
       <p>Thank you for signing up!</p>
       <p>
@@ -84,7 +80,7 @@ const randomFeedPosts = shuffled.slice(0, 3);
         </ul>
       </section>
     </Prose>
-  </section>
+  </Section>
 </BaseLayout>
 
 <script>

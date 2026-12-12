@@ -1,0 +1,55 @@
+---
+// A full-bleed band, the unit every page is built from after its Hero. It owns its
+// width, background and padding, and has no margins, so nothing around it sets
+// them. See AGENTS.md → Page model.
+import type { HTMLAttributes } from "astro/types";
+import { PAGE_WIDTHS } from "@/lib/page-model";
+
+export interface Props extends Omit<HTMLAttributes<"section">, "class" | "class:list"> {
+  /**
+   * light: the page background. tinted: white. dark: indigo, with
+   * data-tone="dark" so content can invert its own ink (the `tone-dark:` variant).
+   */
+  tone?: "light" | "tinted" | "dark";
+  /** wide: the landing width. read: the reading column, for prose. */
+  width?: "wide" | "read";
+  /** raw: the page lays the body out itself. Default: a vertical stack. */
+  body?: "stack" | "raw";
+  /** The band's name, rendered as data-band: the `location` of click events. */
+  band?: string;
+}
+
+const { tone = "light", width = "wide", body = "stack", band, ...rest } = Astro.props;
+
+// A read band stacks like the cards of a document: a small top gap, so it sits 16px
+// under a page Hero's card, and the page's bottom margin.
+const paddings = { wide: "py-16 lg:py-24", read: "pt-4 pb-10 lg:pb-16" };
+const tones = { light: "", tinted: "bg-white", dark: "bg-zmoki-indigo-950 text-white" };
+---
+
+<section
+  data-band={band}
+  data-tone={tone === "dark" ? "dark" : undefined}
+  class:list={["scroll-mt-20 px-4", paddings[width], tones[tone]]}
+  {...rest}
+>
+  <div class:list={["mx-auto w-full", PAGE_WIDTHS[width]]}>
+    {Astro.slots.has("header") && (
+      <header class="mx-auto mb-12 max-w-3xl text-center">
+        <slot name="header" />
+      </header>
+    )}
+    {body === "raw" ? (
+      <slot />
+    ) : (
+      <div class="space-y-6">
+        <slot />
+      </div>
+    )}
+    {Astro.slots.has("footer") && (
+      <footer class="mt-12">
+        <slot name="footer" />
+      </footer>
+    )}
+  </div>
+</section>

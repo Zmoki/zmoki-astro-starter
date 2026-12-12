@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import PostList from "@/components/PostList.astro";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import {
@@ -30,11 +31,8 @@ const description = pageDescription(blogMeta.description, current, hrefs.length)
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="mb-6">
-    <Breadcrumbs crumbs={[homeCrumb, blogCrumb, { name: `Page ${current}` }]} />
-  </div>
-  <header class="mb-10">
-    <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
-  </header>
-  <PostList posts={pageItems(rest, current)} hrefs={hrefs} current={current} />
+  <Hero title={title} crumbs={[homeCrumb, blogCrumb, { name: `Page ${current}` }]} />
+  <Section width="read" body="raw">
+    <PostList posts={pageItems(rest, current)} hrefs={hrefs} current={current} />
+  </Section>
 </BaseLayout>
