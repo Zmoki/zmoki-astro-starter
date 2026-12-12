@@ -8,7 +8,7 @@ All response headers are defined in [`headers.config.ts`](./headers.config.ts) a
 | Vercel              | `vercel.json` (`headers[]`) |
 | AWS Amplify Hosting | `customHttp.yml`            |
 
-The generated file is committed; never edit it by hand. Amplify Hosting reads `customHttp.yml` from the repo root on every deploy, and it overrides headers set in its console; a rule's trailing `/*` becomes `/**` there, since Amplify's `*` matches one path segment. Amplify Gen 3, the newer product, can't set headers for a static site. To change a header, edit `headers.config.ts`, run `npm run build:headers`, and commit both. `npm run build` regenerates it too, and CI's `check:headers` fails if the committed copy is stale.
+The generated file is committed; never edit it by hand. Amplify Hosting reads `customHttp.yml` from the repo root on every deploy, and it overrides headers set in its console; a rule's trailing `/*` becomes `/**` there, since Amplify's `*` matches one path segment, and each pattern also carries the `/*` rule's headers, since the docs don't say whether Amplify applies every matching pattern. Amplify Gen 3, the newer product, can't set headers for a static site. To change a header, edit `headers.config.ts`, run `npm run build:headers`, and commit both. `npm run build` regenerates it too, and CI's `check:headers` fails if the committed copy is stale.
 
 Today's rules: `X-Robots-Tag: noindex` on `/-/astro/*` and `/thank-you/*`, and on every path the security set: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`.
 

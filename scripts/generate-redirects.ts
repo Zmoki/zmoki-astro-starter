@@ -170,6 +170,14 @@ const AMPLIFY_CODES = new Set(["200", "301", "302"]);
 // ("404-200" is a rewrite). Without it, Amplify serves the home page, a soft 404.
 const AMPLIFY_NOT_FOUND = { source: "/<*>", target: "/404.html", status: "404-200" };
 
+// The CSVs use the _redirects syntax: `*` and `:splat` for the wildcard, `:name` for a
+// placeholder. Amplify writes both as `<…>`.
+const toAmplify = (path: string) =>
+  path
+    .replace(/\*$/, "<*>")
+    .replace(/:splat\b/g, "<*>")
+    .replace(/:([a-z_]\w*)/gi, "<$1>");
+
 function emitAmplifyJson(rows: Redirect[], warnings: string[]): EmitResult {
   const output = "redirects.json";
   const entries = rows
@@ -182,7 +190,15 @@ function emitAmplifyJson(rows: Redirect[], warnings: string[]): EmitResult {
       }
       return true;
     })
-    .map((r) => ({ source: r.source, target: r.destination, status: r.code }));
+    .map((r) => ({
+      source: toAmplify(r.source),
+      // In a full URL, only the path after the host can hold placeholders.
+      target: r.destination.replace(
+        /^((?:[a-z]+:\/\/[^/]*)?)(.*)$/i,
+        (_, origin: string, path: string) => origin + toAmplify(path),
+      ),
+      status: r.code,
+    }));
   writeFileSync(output, `${JSON.stringify([...entries, AMPLIFY_NOT_FOUND], null, 2)}\n`, "utf-8");
   return { output, count: entries.length };
 }

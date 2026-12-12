@@ -30,6 +30,9 @@ function validate(rules: HeaderRule[], errors: string[]): void {
 
 // ── Emitters ──────────────────────────────────────────────────────────────────
 
+/** A rule that sets headers, not only removes them. Hosts that can't remove headers skip the rest. */
+const hasHeaders = (rule: HeaderRule) => Object.keys(rule.headers ?? {}).length > 0;
+
 // Cloudflare Pages and Netlify share the `_headers` format.
 function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
   const output = "public/_headers";
@@ -39,13 +42,16 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
     "# Format: a path pattern, then each header indented two spaces as `Name: value`.",
   ].join("\n");
 
-  // Cloudflare detaches a header with `! Name`; Netlify has no equivalent.
-  const blocks = rules.map((rule) => {
-    const lines = Object.entries(rule.headers).map(([name, value]) => `  ${name}: ${value}`);
-    if (platform === "cloudflare")
-      lines.push(...(rule.removeHeaders ?? []).map((name) => `  ! ${name}`));
-    return `${rule.source}\n${lines.join("\n")}`;
-  });
+  // Cloudflare detaches a header with `! Name`; Netlify has no equivalent, so a
+  // remove-only rule is left out there.
+  const blocks = rules
+    .filter((rule) => platform === "cloudflare" || hasHeaders(rule))
+    .map((rule) => {
+      const lines = Object.entries(rule.headers).map(([name, value]) => `  ${name}: ${value}`);
+      if (platform === "cloudflare")
+        lines.push(...(rule.removeHeaders ?? []).map((name) => `  ! ${name}`));
+      return `${rule.source}\n${lines.join("\n")}`;
+    });
   const body = blocks.length > 0 ? blocks.join("\n\n") : "# (no header rules defined yet)";
   writeFileSync(output, `${header}\n\n${body}\n`, "utf-8");
   return { output, count: rules.length };
@@ -54,7 +60,7 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
 // Merge into vercel.json, keeping other keys (e.g. `redirects` from generate-redirects.ts).
 function emitVercelJson(rules: HeaderRule[]): EmitResult {
   const output = "vercel.json";
-  const headers = rules.map((rule) => ({
+  const headers = rules.filter(hasHeaders).map((rule) => ({
     source: rule.source,
     headers: Object.entries(rule.headers).map(([key, value]) => ({ key, value })),
   }));
@@ -74,7 +80,9 @@ function emitVercelJson(rules: HeaderRule[]): EmitResult {
 
 // Amplify Hosting reads customHttp.yml from the repo root on every deploy. Its `*`
 // matches one path segment, so a trailing `/*` becomes `/**` to reach nested paths
-// (and `/*` alone becomes `**`, every path).
+// (and `/*` alone becomes `**`, every path). Its docs don't say whether a request
+// gets every matching pattern's headers, as on Cloudflare and Netlify, or only one's,
+// so each rule also carries the catch-all (`/*`) rules' headers.
 const amplifyPattern = (source: string) =>
   source === "/*" ? "**" : source.replace(/\/\*$/, "/**");
 
@@ -83,11 +91,20 @@ const yamlQuote = (value: string) => `'${value.replace(/'/g, "''")}'`;
 
 function emitAmplifyYaml(rules: HeaderRule[]): EmitResult {
   const output = "customHttp.yml";
+  const catchAll: Record<string, string> = Object.assign(
+    {},
+    ...rules.filter((r) => r.source === "/*").map((r) => r.headers),
+  );
+  const withCatchAll = rules
+    .filter(hasHeaders)
+    .map((rule) =>
+      rule.source === "/*" ? rule : { ...rule, headers: { ...rule.headers, ...catchAll } },
+    );
   const lines = [
     "# GENERATED FILE — do not edit by hand.",
     "# Source: src/headers/headers.config.ts  ·  Build: npm run build:headers  ·  Platform: amplify",
     "customHeaders:",
-    ...rules.flatMap((rule) => [
+    ...withCatchAll.flatMap((rule) => [
       `  - pattern: ${yamlQuote(amplifyPattern(rule.source))}`,
       "    headers:",
       ...Object.entries(rule.headers).flatMap(([key, value]) => [
@@ -97,7 +114,7 @@ function emitAmplifyYaml(rules: HeaderRule[]): EmitResult {
     ]),
   ];
   writeFileSync(output, `${lines.join("\n")}\n`, "utf-8");
-  return { output, count: rules.length };
+  return { output, count: withCatchAll.length };
 }
 
 // Only Cloudflare can remove a header.
