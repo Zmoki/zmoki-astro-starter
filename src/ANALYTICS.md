@@ -6,7 +6,7 @@ With analytics off (dev, PRs, previews), the console provider logs each call as 
 
 ## Site-wide
 
-Delegated from the document in `src/lib/site-events.ts`, so links and buttons in content count too. `location` is the closest ancestor's `data-band` (`header`, `footer`, `content`, or a home section such as `hero`), else `body`.
+Delegated from the document in `src/lib/site-events.ts`, so links and buttons in content count too. `location` is the closest ancestor's `data-band`, else `body`: `header` and `footer` (the site chrome), `hero` (every page's Hero), `content` (rendered Markdown), `posts` (a profile's post list), or a home band (`seo`, `platform-agnostic`, `lighthouse`, `brand`, `cta`). A Section's `band` prop names a new one.
 
 | Event                   | Fires when                                                                       | Props                                     |
 | ----------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |

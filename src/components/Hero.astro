@@ -5,6 +5,7 @@
 // Slots: `eyebrow` (above the title: dates, a photo), the default slot (below the
 // text: links, buttons) and `aside` (detail only). See AGENTS.md → Page model.
 import Breadcrumbs, { type BreadcrumbItem } from "@/components/Breadcrumbs.astro";
+import { PAGE_WIDTHS } from "@/lib/page-model";
 
 export interface Props {
   shape?: "page" | "detail";
@@ -24,8 +25,8 @@ const hasEyebrow = Astro.slots.has("eyebrow");
 ---
 
 {shape === "page" ? (
-  <header data-band={band} class="px-4 pt-10 pb-4 lg:pt-16">
-    <div class="mx-auto w-full max-w-4xl space-y-4">
+  <header data-band={band} class="px-4 pt-10 lg:pt-16">
+    <div class:list={["mx-auto w-full space-y-4", PAGE_WIDTHS.read]}>
       {crumbs && <Breadcrumbs crumbs={crumbs} />}
       <div class="border-zmoki-stone-200 flex flex-col gap-6 rounded-2xl border bg-white px-4 py-8 shadow-sm md:items-center md:p-16 md:text-center lg:p-20">
         <Heading
@@ -44,7 +45,12 @@ const hasEyebrow = Astro.slots.has("eyebrow");
   </header>
 ) : (
   <header data-band={band} class="px-4 py-12 lg:py-16">
-    <div class="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <div
+      class:list={[
+        "mx-auto grid w-full items-center gap-12 lg:grid-cols-2 lg:gap-16",
+        PAGE_WIDTHS.wide,
+      ]}
+    >
       <div>
         {crumbs && (
           <div class="mb-6">

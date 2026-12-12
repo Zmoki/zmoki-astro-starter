@@ -3,6 +3,7 @@
 // width, background and padding, and has no margins, so nothing around it sets
 // them. See AGENTS.md → Page model.
 import type { HTMLAttributes } from "astro/types";
+import { PAGE_WIDTHS } from "@/lib/page-model";
 
 export interface Props extends Omit<HTMLAttributes<"section">, "class" | "class:list"> {
   /**
@@ -10,7 +11,7 @@ export interface Props extends Omit<HTMLAttributes<"section">, "class" | "class:
    * data-tone="dark" so content can invert its own ink (the `tone-dark:` variant).
    */
   tone?: "light" | "tinted" | "dark";
-  /** wide: the landing width. read: the reading column, for prose; it follows a Hero. */
+  /** wide: the landing width. read: the reading column, for prose. */
   width?: "wide" | "read";
   /** raw: the page lays the body out itself. Default: a vertical stack. */
   body?: "stack" | "raw";
@@ -20,9 +21,9 @@ export interface Props extends Omit<HTMLAttributes<"section">, "class" | "class:
 
 const { tone = "light", width = "wide", body = "stack", band, ...rest } = Astro.props;
 
-const widths = { wide: "max-w-6xl", read: "max-w-4xl" };
-// A read band continues the Hero's card stack, so it has no top padding.
-const paddings = { wide: "py-16 lg:py-24", read: "pb-10 lg:pb-16" };
+// A read band stacks like the cards of a document: a small top gap, so it sits 16px
+// under a page Hero's card, and the page's bottom margin.
+const paddings = { wide: "py-16 lg:py-24", read: "pt-4 pb-10 lg:pb-16" };
 const tones = { light: "", tinted: "bg-white", dark: "bg-zmoki-indigo-950 text-white" };
 ---
 
@@ -32,7 +33,7 @@ const tones = { light: "", tinted: "bg-white", dark: "bg-zmoki-indigo-950 text-w
   class:list={["scroll-mt-20 px-4", paddings[width], tones[tone]]}
   {...rest}
 >
-  <div class:list={["mx-auto w-full", widths[width]]}>
+  <div class:list={["mx-auto w-full", PAGE_WIDTHS[width]]}>
     {Astro.slots.has("header") && (
       <header class="mx-auto mb-12 max-w-3xl text-center">
         <slot name="header" />

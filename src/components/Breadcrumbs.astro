@@ -34,7 +34,7 @@ const breadcrumbLd = breadcrumbList(
 );
 ---
 
-<nav aria-label="Breadcrumb" class="text-zmoki-stone-600 px-1 text-sm">
+<nav aria-label="Breadcrumb" class="text-zmoki-stone-600 tone-dark:text-white/80 px-1 text-sm">
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
     {trail.map((crumb, i) => (
       <li class="flex items-center gap-x-2">
@@ -42,12 +42,12 @@ const breadcrumbLd = breadcrumbList(
         {crumb.href ? (
           <a
             href={crumb.href}
-            class="hover:text-zmoki-stone-900 underline-offset-2 hover:underline"
+            class="hover:text-zmoki-stone-900 tone-dark:hover:text-white underline-offset-2 hover:underline"
           >
             {crumb.name}
           </a>
         ) : (
-          <span aria-current="page" class="text-zmoki-stone-900">
+          <span aria-current="page" class="text-zmoki-stone-900 tone-dark:text-white">
             {crumb.name}
           </span>
         )}

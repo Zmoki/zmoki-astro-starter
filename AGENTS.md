@@ -128,7 +128,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 A page is a `Hero` followed by `Section`s (`src/components/`); no page or layout writes its own container, spacing or `<h1>`.
 
 - **`Hero`** is the page header and its only `<h1>`. `shape="page"` (default) is a centered card in the reading column, for hubs, posts and standalone pages; `shape="detail"` is left-aligned at the landing width with an `aside` slot (the home page). Props `title` and `text` take HTML; `crumbs` adds the breadcrumb; slots `eyebrow` (above the title) and the default slot (below the text).
-- **`Section`** is a full-bleed band that owns its width, background and padding, with no margins. `tone`: light, tinted (white) or dark (indigo, `data-tone="dark"`; write `tone-dark:` utilities for ink on it). `width`: wide, or read for prose (it follows a Hero). `body="raw"` when the page lays out the body itself; otherwise a vertical stack. `band` becomes `data-band`, the analytics `location`. Slots: `header` (centered), default, `footer`.
+- **`Section`** is a full-bleed band that owns its width, background and padding, with no margins. `tone`: light, tinted (white) or dark (indigo, `data-tone="dark"`; write `tone-dark:` utilities for ink on it). `width`: wide, or read for prose; both widths live in `src/lib/page-model.ts`, shared with Hero. `body="raw"` when the page lays out the body itself; otherwise a vertical stack. `band` becomes `data-band`, the analytics `location`. Slots: `header` (centered), default, `footer`.
 - A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (`BrandLayout`) is an internal canvas and keeps its own layout.
 
 ### Layouts
