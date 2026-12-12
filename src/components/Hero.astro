@@ -1,0 +1,75 @@
+---
+// The page header, and the only <h1> on a page. Two shapes:
+// - page: a centered card in the reading column (hubs, posts, standalone pages);
+// - detail: left-aligned at the landing width, with an `aside` slot beside it.
+// Slots: `eyebrow` (above the title: dates, a photo), the default slot (below the
+// text: links, buttons) and `aside` (detail only). See AGENTS.md → Page model.
+import Breadcrumbs, { type BreadcrumbItem } from "@/components/Breadcrumbs.astro";
+
+export interface Props {
+  shape?: "page" | "detail";
+  /** The <h1>. HTML is allowed, as in content titles. */
+  title: string;
+  /** The line under the title. HTML is allowed. */
+  text?: string;
+  crumbs?: BreadcrumbItem[];
+  /** The band's name for analytics (data-band). */
+  band?: string;
+  /** h2 only to show a Hero inside another page (the brand guide). */
+  heading?: "h1" | "h2";
+}
+
+const { shape = "page", title, text, crumbs, band = "hero", heading: Heading = "h1" } = Astro.props;
+const hasEyebrow = Astro.slots.has("eyebrow");
+---
+
+{shape === "page" ? (
+  <header data-band={band} class="px-4 pt-10 pb-4 lg:pt-16">
+    <div class="mx-auto w-full max-w-4xl space-y-4">
+      {crumbs && <Breadcrumbs crumbs={crumbs} />}
+      <div class="border-zmoki-stone-200 flex flex-col gap-6 rounded-2xl border bg-white px-4 py-8 shadow-sm md:items-center md:p-16 md:text-center lg:p-20">
+        <Heading
+          class="text-4xl font-semibold tracking-tight md:text-5xl xl:text-6xl"
+          set:html={title}
+        />
+        {text && <p class="text-zmoki-stone-600 text-2xl xl:text-3xl" set:html={text} />}
+        {hasEyebrow && (
+          <div class="text-zmoki-stone-500 order-first flex flex-col gap-2 text-sm md:flex-row md:items-center lg:gap-4">
+            <slot name="eyebrow" />
+          </div>
+        )}
+        <slot />
+      </div>
+    </div>
+  </header>
+) : (
+  <header data-band={band} class="px-4 py-12 lg:py-16">
+    <div class="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div>
+        {crumbs && (
+          <div class="mb-6">
+            <Breadcrumbs crumbs={crumbs} />
+          </div>
+        )}
+        {hasEyebrow && (
+          <div class="text-zmoki-indigo-700 mb-3 text-sm font-semibold tracking-wide uppercase">
+            <slot name="eyebrow" />
+          </div>
+        )}
+        <Heading class="text-4xl font-semibold tracking-tight md:text-5xl" set:html={title} />
+        {text && (
+          <p
+            class="text-zmoki-stone-900 mt-6 text-xl font-medium text-balance md:text-2xl"
+            set:html={text}
+          />
+        )}
+        <slot />
+      </div>
+      {Astro.slots.has("aside") && (
+        <div>
+          <slot name="aside" />
+        </div>
+      )}
+    </div>
+  </header>
+)}

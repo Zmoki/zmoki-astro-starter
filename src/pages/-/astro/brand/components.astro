@@ -4,6 +4,8 @@ import Button from "@/components/Button.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
 import PostCard from "@/components/PostCard.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import { site } from "@/site.config";
@@ -222,6 +224,43 @@ const sampleHrefs = Array.from({ length: 12 }, () => "#");
     </p>
     <div class="bg-zmoki-cream-100 rounded-xl px-4 py-3">
       <Breadcrumbs crumbs={[homeCrumb, blogCrumb, { name: "Post title" }]} schema={false} />
+    </div>
+  </section>
+
+  <h2 class={sectionLabel}>Page model</h2>
+  <section class="border-zmoki-stone-200 mb-10 overflow-hidden rounded-2xl border bg-white shadow-sm">
+    <p class="text-zmoki-stone-500 max-w-2xl p-6 md:p-8">
+      Every page is a Hero followed by Sections; neither page nor layout sets its own width or
+      spacing. Hero is the only &lt;h1&gt;. Its <code>page</code> shape is a centered card (hubs,
+      posts); <code>detail</code> is left-aligned with an aside (the home page). A Section is a
+      full-bleed band with a <code>tone</code> (light, tinted, dark), a <code>width</code> (wide,
+      read) and a <code>band</code> name for analytics. Shown here with h2 titles.
+    </p>
+    <div class="bg-zmoki-cream-100">
+      <Hero heading="h2" title="Page hero" text="A centered card in the reading column.">
+        <span slot="eyebrow">Eyebrow: dates, a photo</span>
+      </Hero>
+      <Hero heading="h2" shape="detail" title="Detail hero" text="Left-aligned, with an aside.">
+        <div
+          slot="aside"
+          class="bg-zmoki-indigo-50 border-zmoki-indigo-100 rounded-2xl border p-10 text-center"
+        >
+          aside
+        </div>
+      </Hero>
+      <Section tone="tinted">
+        <Fragment slot="header">
+          <h3 class="text-3xl font-semibold">A tinted section</h3>
+          <p class="text-zmoki-stone-600 mt-4 text-lg">Header slot, centered; body below.</p>
+        </Fragment>
+        <p class="text-center">Body: a vertical stack unless body="raw".</p>
+      </Section>
+      <Section tone="dark">
+        <Fragment slot="header">
+          <h3 class="text-3xl font-semibold">A dark section</h3>
+          <p class="mt-4 text-lg text-white/90">data-tone="dark": use tone-dark: for ink.</p>
+        </Fragment>
+      </Section>
     </div>
   </section>
 

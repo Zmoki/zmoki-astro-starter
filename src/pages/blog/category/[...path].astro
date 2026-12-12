@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import PostList from "@/components/PostList.astro";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import {
@@ -43,16 +44,16 @@ const description = pageDescription(category.data.description, current, hrefs.le
   description={description}
   robots={posts.length === 0 ? ["noindex"] : undefined}
 >
-  <div class="mb-6">
-    <Breadcrumbs crumbs={[homeCrumb, blogCrumb, { name: title }]} />
-  </div>
-  <header class="mb-10">
-    <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
-    <p class="text-zmoki-stone-600 mt-3 text-lg">{category.data.description}</p>
-  </header>
-  {posts.length === 0 ? (
-    <p>No posts in this category yet.</p>
-  ) : (
-    <PostList posts={pageItems(posts, current)} hrefs={hrefs} current={current} />
-  )}
+  <Hero
+    title={title}
+    text={category.data.description}
+    crumbs={[homeCrumb, blogCrumb, { name: title }]}
+  />
+  <Section width="read" body="raw">
+    {posts.length === 0 ? (
+      <p>No posts in this category yet.</p>
+    ) : (
+      <PostList posts={pageItems(posts, current)} hrefs={hrefs} current={current} />
+    )}
+  </Section>
 </BaseLayout>

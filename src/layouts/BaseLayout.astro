@@ -27,11 +27,6 @@ export interface Props {
    */
   robots?: string[];
   /**
-   * Full-width <main> for landing sections that own their containers.
-   * Default: a centered column.
-   */
-  wide?: boolean;
-  /**
    * `true` (default): the page's own URL. `false`: no canonical tag, e.g. the
    * 404 page. A URL string: for content republished from another site.
    */
@@ -45,7 +40,6 @@ const {
   contentModifiedDate,
   article = false,
   robots,
-  wide = false,
   canonical = true,
 } = Astro.props;
 
@@ -178,7 +172,8 @@ const ownerSiteLabel = new URL(site.organization.url).host;
       </nav>
     </header>
 
-    <main class:list={["w-full flex-1", !wide && "mx-auto max-w-4xl px-4 py-10 lg:py-16"]}>
+    <!-- Bare: a page is a Hero followed by Sections, which own width and spacing. -->
+    <main class="w-full flex-1">
       <slot />
     </main>
 

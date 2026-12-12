@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Button from "@/components/Button.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import { site } from "@/site.config";
 import { fonts } from "@/design-tokens.mjs";
 import { commitHash } from "@/lib/version";
@@ -248,49 +250,44 @@ const brandPages = [
 const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
 ---
 
-<BaseLayout title={meta.title} description={meta.description} wide>
+<BaseLayout title={meta.title} description={meta.description}>
   <JsonLd schema={identityLd} />
-  <!-- Hero -->
-  <section data-band="hero" class="px-4 py-12 lg:py-16">
-    <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{site.name}</h1>
-        <p class="text-zmoki-stone-900 mt-6 text-xl font-medium text-balance md:text-2xl">
-          A website template <span class="text-zmoki-indigo-600">your AI</span> can make its own
-        </p>
-        <p class="text-zmoki-stone-600 mt-4 text-lg">
-          An Astro starter for personal and project sites. The technical SEO is done and guarded by
-          CI, every vendor is swappable, and the brand guideline lives inside the site.{" "}
-          <code class="bg-zmoki-stone-200/70 rounded px-1.5 py-0.5 font-mono text-base">
-            AGENTS.md
-          </code>{" "}
-          explains the codebase to Claude Code, Codex, Cursor, or any AI coding agent, so you can
-          ask for changes in plain words.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <Button href={site.asks.use_template} size="lg" class="pl-5">
-            <span
-              class="flex [&>svg]:h-5 [&>svg]:w-5"
-              aria-hidden="true"
-              set:html={github.variants.dark}
-            />
-            Get started
-          </Button>
-          <Button href="/blog/" variant="secondary" size="lg">
-            Read the blog →
-          </Button>
-        </div>
-        <p class="text-zmoki-stone-500 mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          {trustChips.map((chip, i) => (
-            <>
-              {i > 0 && <span aria-hidden="true">·</span>}
-              <span>
-                {chip.label} <span class="text-zmoki-green-700 font-semibold">{chip.value}</span>
-              </span>
-            </>
-          ))}
-        </p>
-      </div>
+  <Hero
+    shape="detail"
+    title={site.name}
+    text={`A website template <span class="text-zmoki-indigo-600">your AI</span> can make its own`}
+  >
+    <p class="text-zmoki-stone-600 mt-4 text-lg">
+      An Astro starter for personal and project sites. The technical SEO is done and guarded by CI,
+      every vendor is swappable, and the brand guideline lives inside the site.{" "}
+      <code class="bg-zmoki-stone-200/70 rounded px-1.5 py-0.5 font-mono text-base">AGENTS.md</code>{" "}
+      explains the codebase to Claude Code, Codex, Cursor, or any AI coding agent, so you can ask
+      for changes in plain words.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <Button href={site.asks.use_template} size="lg" class="pl-5">
+        <span
+          class="flex [&>svg]:h-5 [&>svg]:w-5"
+          aria-hidden="true"
+          set:html={github.variants.dark}
+        />
+        Get started
+      </Button>
+      <Button href="/blog/" variant="secondary" size="lg">
+        Read the blog →
+      </Button>
+    </div>
+    <p class="text-zmoki-stone-500 mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      {trustChips.map((chip, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true">·</span>}
+          <span>
+            {chip.label} <span class="text-zmoki-green-700 font-semibold">{chip.value}</span>
+          </span>
+        </>
+      ))}
+    </p>
+    <Fragment slot="aside">
       <div class="border-zmoki-stone-200 overflow-hidden rounded-2xl border shadow-lg">
         <!-- macOS traffic-light colors: host-chrome literals, not brand tokens -->
         <div class="bg-zmoki-stone-800 flex items-center gap-2 px-4 py-3">
@@ -306,140 +303,130 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
 <span class="text-zmoki-indigo-400">&gt;</span> /run
   <span class="text-zmoki-green-400">➜</span> http://localhost:4321</code></pre>
       </div>
-    </div>
-  </section>
+    </Fragment>
+  </Hero>
 
   <!-- Technical SEO -->
-  <section id="seo" data-band="seo" class="bg-zmoki-indigo-950 scroll-mt-20 px-4 py-16 lg:py-24">
-    <div class="mx-auto max-w-6xl">
-      <div class="text-center">
-        <p class="text-zmoki-indigo-300 text-sm font-semibold tracking-wide uppercase">
-          Technical SEO
-        </p>
-        <h2 class="mt-3 text-3xl font-semibold text-balance text-white md:text-4xl">
-          The technical SEO is <span class="text-zmoki-green-400">already done</span>
-        </h2>
-        <p class="text-zmoki-indigo-200 mx-auto mt-4 max-w-2xl text-xl">
-          The invisible work search engines check is wired in, and{" "}
-          <strong class="font-semibold text-white">CI guards it on every push</strong>. You write
-          posts. The crawlers get everything they ask for.
-        </p>
-      </div>
-      <div class="divide-zmoki-indigo-800/60 border-zmoki-indigo-800/60 mt-12 grid grid-cols-1 divide-y rounded-2xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {seoScores.map((score) => {
-          const Tag = score.href ? "a" : "div";
-          return (
-            <Tag href={score.href} class="flex flex-col items-center px-6 py-8 text-center">
-              <span class="text-zmoki-green-400 text-5xl font-bold">{score.value}</span>
-              <span class="mt-3 text-base font-semibold text-white">{score.label}</span>
-              <span class="text-zmoki-indigo-200 mt-1 text-base">{score.note}</span>
-            </Tag>
-          );
-        })}
-      </div>
-      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {seoGroups.map((group) => (
-          <div class="bg-zmoki-cream-100 rounded-2xl shadow-sm">
-            <h3 class="text-zmoki-indigo-700 border-zmoki-stone-200 border-b px-6 py-5 text-sm font-semibold tracking-wide uppercase">
-              {group.title}
-            </h3>
-            <ul class="divide-zmoki-stone-200 divide-y">
-              {group.items.map((item) => (
-                <li class="px-6 py-7">
-                  <h4 class="text-zmoki-stone-900 text-2xl font-semibold">{item.title}</h4>
-                  <p
-                    class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-200 [&_code]:text-zmoki-stone-900 mt-2 text-base [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
-                    set:html={item.text}
-                  />
-                  <p class="mt-4">
-                    <code class="text-zmoki-green-300 bg-zmoki-indigo-950 block rounded-lg px-3 py-2 font-mono text-xs [overflow-wrap:anywhere]">
-                      {item.chip}
-                    </code>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+  <Section id="seo" band="seo" tone="dark" body="raw">
+    <Fragment slot="header">
+      <p class="text-zmoki-indigo-300 text-sm font-semibold tracking-wide uppercase">
+        Technical SEO
+      </p>
+      <h2 class="mt-3 text-3xl font-semibold text-balance text-white md:text-4xl">
+        The technical SEO is <span class="text-zmoki-green-400">already done</span>
+      </h2>
+      <p class="text-zmoki-indigo-200 mx-auto mt-4 max-w-2xl text-xl">
+        The invisible work search engines check is wired in, and{" "}
+        <strong class="font-semibold text-white">CI guards it on every push</strong>. You write
+        posts. The crawlers get everything they ask for.
+      </p>
+    </Fragment>
+    <div class="divide-zmoki-indigo-800/60 border-zmoki-indigo-800/60 mt-12 grid grid-cols-1 divide-y rounded-2xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {seoScores.map((score) => {
+        const Tag = score.href ? "a" : "div";
+        return (
+          <Tag href={score.href} class="flex flex-col items-center px-6 py-8 text-center">
+            <span class="text-zmoki-green-400 text-5xl font-bold">{score.value}</span>
+            <span class="mt-3 text-base font-semibold text-white">{score.label}</span>
+            <span class="text-zmoki-indigo-200 mt-1 text-base">{score.note}</span>
+          </Tag>
+        );
+      })}
     </div>
-  </section>
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {seoGroups.map((group) => (
+        <div class="bg-zmoki-cream-100 rounded-2xl shadow-sm">
+          <h3 class="text-zmoki-indigo-700 border-zmoki-stone-200 border-b px-6 py-5 text-sm font-semibold tracking-wide uppercase">
+            {group.title}
+          </h3>
+          <ul class="divide-zmoki-stone-200 divide-y">
+            {group.items.map((item) => (
+              <li class="px-6 py-7">
+                <h4 class="text-zmoki-stone-900 text-2xl font-semibold">{item.title}</h4>
+                <p
+                  class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-200 [&_code]:text-zmoki-stone-900 mt-2 text-base [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
+                  set:html={item.text}
+                />
+                <p class="mt-4">
+                  <code class="text-zmoki-green-300 bg-zmoki-indigo-950 block rounded-lg px-3 py-2 font-mono text-xs [overflow-wrap:anywhere]">
+                    {item.chip}
+                  </code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
 
   <!-- Platform agnostic -->
-  <section
-    id="platform-agnostic"
-    data-band="platform-agnostic"
-    class="scroll-mt-20 px-4 py-16 lg:py-24"
-  >
-    <div class="mx-auto max-w-6xl">
-      <div class="text-center">
-        <p class="text-zmoki-indigo-700 text-sm font-semibold tracking-wide uppercase">
-          Platform agnostic
-        </p>
-        <h2 class="mt-3 text-3xl font-semibold text-balance md:text-4xl">
-          <span class="text-zmoki-indigo-600">No vendor lock-in</span>, anywhere it matters
-        </h2>
-        <p class="text-zmoki-stone-600 mx-auto mt-4 max-w-2xl text-lg">
-          Every integration point ships with a{" "}
-          <strong class="text-zmoki-stone-900 font-semibold">working default</strong> and a clean
-          seam to <strong class="text-zmoki-stone-900 font-semibold">swap it out</strong>. Pick your
-          own host, analytics vendor, form backend, captcha, or image CDN without touching the rest
-          of the codebase.
-        </p>
-      </div>
-      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {platformAgnostic.map((item) => (
-          <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
-            <h3 class="text-2xl font-semibold">{item.title}</h3>
-            <p
-              class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
-              set:html={item.text}
-            />
-            <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
-              {item.pills.map((pill, i) => {
-                const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
-                return (
-                  <>
-                    {i > 0 && (
-                      <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                    )}
-                    <span
-                      class="flex items-center [&>svg]:h-auto [&>svg]:w-8"
-                      role="img"
-                      aria-label={pill.label}
-                      title={pill.label}
-                      set:html={pill.icon}
-                    />
-                  </>
-                );
-              })}
-              {item.sparkles && (
+  <Section id="platform-agnostic" band="platform-agnostic" body="raw">
+    <Fragment slot="header">
+      <p class="text-zmoki-indigo-700 text-sm font-semibold tracking-wide uppercase">
+        Platform agnostic
+      </p>
+      <h2 class="mt-3 text-3xl font-semibold text-balance md:text-4xl">
+        <span class="text-zmoki-indigo-600">No vendor lock-in</span>, anywhere it matters
+      </h2>
+      <p class="text-zmoki-stone-600 mx-auto mt-4 max-w-2xl text-lg">
+        Every integration point ships with a{" "}
+        <strong class="text-zmoki-stone-900 font-semibold">working default</strong> and a clean seam
+        to <strong class="text-zmoki-stone-900 font-semibold">swap it out</strong>. Pick your own
+        host, analytics vendor, form backend, captcha, or image CDN without touching the rest of the
+        codebase.
+      </p>
+    </Fragment>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {platformAgnostic.map((item) => (
+        <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
+          <h3 class="text-2xl font-semibold">{item.title}</h3>
+          <p
+            class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
+            set:html={item.text}
+          />
+          <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
+            {item.pills.map((pill, i) => {
+              const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
+              return (
                 <>
-                  {item.mode === "swap" ? (
-                    <ArrowRightLeft size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                  ) : (
-                    <Plus size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                  )}
+                  {i > 0 && <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />}
                   <span
-                    class="text-zmoki-green-600 flex items-center"
+                    class="flex items-center [&>svg]:h-auto [&>svg]:w-8"
                     role="img"
-                    aria-label="Add your own"
-                    title="Add your own"
-                  >
-                    <Sparkles size={32} aria-hidden="true" />
-                  </span>
+                    aria-label={pill.label}
+                    title={pill.label}
+                    set:html={pill.icon}
+                  />
                 </>
-              )}
-            </div>
+              );
+            })}
+            {item.sparkles && (
+              <>
+                {item.mode === "swap" ? (
+                  <ArrowRightLeft size={16} class="text-zmoki-stone-400" aria-hidden="true" />
+                ) : (
+                  <Plus size={16} class="text-zmoki-stone-400" aria-hidden="true" />
+                )}
+                <span
+                  class="text-zmoki-green-600 flex items-center"
+                  role="img"
+                  aria-label="Add your own"
+                  title="Add your own"
+                >
+                  <Sparkles size={32} aria-hidden="true" />
+                </span>
+              </>
+            )}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
-  </section>
+  </Section>
 
   <!-- Lighthouse scores -->
-  <section id="lighthouse" data-band="lighthouse" class="scroll-mt-20 px-4 py-16 lg:py-24">
-    <div class="mx-auto max-w-6xl text-center">
+  <Section id="lighthouse" band="lighthouse" body="raw">
+    <Fragment slot="header">
       <p class="text-zmoki-green-700 text-sm font-semibold tracking-wide uppercase">
         Fast &amp; accessible
       </p>
@@ -454,92 +441,90 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
         </code>
         .
       </p>
-      <div class="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
-        {lighthouse.map((label) => (
-          <div class="border-zmoki-stone-200 flex flex-col items-center rounded-2xl border bg-white p-6 shadow-sm">
-            <div class="relative h-24 w-24">
-              <svg class="h-24 w-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                <circle
-                  class="text-zmoki-green-100"
-                  cx="50"
-                  cy="50"
-                  r="42"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="8"
-                />
-                <circle
-                  class="text-zmoki-green-600"
-                  cx="50"
-                  cy="50"
-                  r="42"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="8"
-                  stroke-linecap="round"
-                />
-              </svg>
-              <span class="text-zmoki-green-700 absolute inset-0 flex items-center justify-center text-2xl font-bold">
-                100
-              </span>
-            </div>
-            <div class="text-zmoki-stone-900 mt-4 text-2xl font-semibold">{label}</div>
+    </Fragment>
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+      {lighthouse.map((label) => (
+        <div class="border-zmoki-stone-200 flex flex-col items-center rounded-2xl border bg-white p-6 shadow-sm">
+          <div class="relative h-24 w-24">
+            <svg class="h-24 w-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+              <circle
+                class="text-zmoki-green-100"
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="8"
+              />
+              <circle
+                class="text-zmoki-green-600"
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="text-zmoki-green-700 absolute inset-0 flex items-center justify-center text-2xl font-bold">
+              100
+            </span>
           </div>
-        ))}
-      </div>
+          <div class="text-zmoki-stone-900 mt-4 text-2xl font-semibold">{label}</div>
+        </div>
+      ))}
     </div>
-  </section>
+  </Section>
 
   <!-- Brand system -->
-  <section id="brand" data-band="brand" class="scroll-mt-20 px-4 py-16 lg:py-24">
-    <div class="mx-auto max-w-6xl">
-      <div class="bg-zmoki-indigo-50 border-zmoki-indigo-100 rounded-3xl border p-8 md:p-12">
-        <div class="grid gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <p class="text-zmoki-indigo-700 text-sm font-semibold tracking-wide uppercase">
-              Brand system
-            </p>
-            <h2 class="mt-3 text-3xl font-semibold text-balance md:text-4xl">
-              A living brand guideline, <span class="text-zmoki-indigo-600">built in</span>
-            </h2>
-            <p class="text-zmoki-stone-600 mt-4 text-lg">
-              Every site ships with an internal style guide for color, typography, forms,
-              components, and voice &amp; tone. It renders from the same design tokens the site
-              itself uses. Change a token and the guideline and the site move together.
-            </p>
-            <p class="text-zmoki-stone-600 mt-4 text-lg">
-              The <code class="rounded bg-white px-1.5 py-0.5 font-mono text-base">/brand</code>{" "}
-              skill lets Claude Code or any agent evolve it end to end. Recolor the palette, swap
-              fonts, rewrite the voice, and keep the guideline and the implementation in sync.
-            </p>
-            <div class="mt-8">
-              <Button href="/-/astro/brand/" size="lg" rel="nofollow">
-                Open the brand system →
-              </Button>
-            </div>
+  <Section id="brand" band="brand" body="raw">
+    <div class="bg-zmoki-indigo-50 border-zmoki-indigo-100 rounded-3xl border p-8 md:p-12">
+      <div class="grid gap-10 md:grid-cols-2 md:items-center">
+        <div>
+          <p class="text-zmoki-indigo-700 text-sm font-semibold tracking-wide uppercase">
+            Brand system
+          </p>
+          <h2 class="mt-3 text-3xl font-semibold text-balance md:text-4xl">
+            A living brand guideline, <span class="text-zmoki-indigo-600">built in</span>
+          </h2>
+          <p class="text-zmoki-stone-600 mt-4 text-lg">
+            Every site ships with an internal style guide for color, typography, forms, components,
+            and voice &amp; tone. It renders from the same design tokens the site itself uses.
+            Change a token and the guideline and the site move together.
+          </p>
+          <p class="text-zmoki-stone-600 mt-4 text-lg">
+            The <code class="rounded bg-white px-1.5 py-0.5 font-mono text-base">/brand</code> skill
+            lets Claude Code or any agent evolve it end to end. Recolor the palette, swap fonts,
+            rewrite the voice, and keep the guideline and the implementation in sync.
+          </p>
+          <div class="mt-8">
+            <Button href="/-/astro/brand/" size="lg" rel="nofollow">
+              Open the brand system →
+            </Button>
           </div>
-          <ul class="grid gap-3 sm:grid-cols-2">
-            {brandPages.map((page) => (
-              <li>
-                <a
-                  href={page.href}
-                  rel="nofollow"
-                  class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <span class="font-semibold">{page.title}</span>
-                  <span class="text-zmoki-stone-500 mt-1 text-sm">{page.summary}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          {brandPages.map((page) => (
+            <li>
+              <a
+                href={page.href}
+                rel="nofollow"
+                class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <span class="font-semibold">{page.title}</span>
+                <span class="text-zmoki-stone-500 mt-1 text-sm">{page.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
-  </section>
+  </Section>
 
   <!-- Final CTA -->
-  <section id="cta" data-band="cta" class="scroll-mt-20 px-4 pt-4 pb-20">
-    <div class="bg-zmoki-indigo-950 mx-auto max-w-6xl rounded-3xl px-6 py-16 text-center text-white shadow-sm md:py-20">
+  <Section id="cta" band="cta" body="raw">
+    <div class="bg-zmoki-indigo-950 rounded-3xl px-6 py-16 text-center text-white shadow-sm md:py-20">
       <h2 class="text-3xl font-semibold md:text-4xl">Ready to get started?</h2>
       <p class="mx-auto mt-4 max-w-xl text-lg text-white/90">
         Grab the template, tell your AI agent what you want, and deploy.
@@ -563,5 +548,5 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
         ))}
       </p>
     </div>
-  </section>
+  </Section>
 </BaseLayout>

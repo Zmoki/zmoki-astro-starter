@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Hero from "@/components/Hero.astro";
+import Section from "@/components/Section.astro";
 import JsonLd from "@/components/JsonLd.astro";
 import Image from "@/components/Image.astro";
 import PostCard from "@/components/PostCard.astro";
@@ -45,55 +46,53 @@ const profileLd = profilePage({
   robots={profile.robots}
 >
   <JsonLd schema={profileLd} />
-  <article class="space-y-4">
-    <Breadcrumbs crumbs={[homeCrumb, peopleCrumb, { name: person.name }]} />
-    <header class="border-zmoki-stone-200 flex flex-col gap-4 rounded-2xl border bg-white px-4 py-8 shadow-sm md:items-center md:p-16 md:text-center">
-      {person.image && (
-        <Image
-          src={person.image.src}
-          alt={person.image.alt}
-          width={160}
-          height={160}
-          priority
-          schema={false}
-          class="size-40 rounded-full object-cover"
-        />
-      )}
-      <h1 class="text-5xl font-semibold tracking-tight">{person.name}</h1>
-      <p class="text-zmoki-stone-600 text-xl">
-        {person.role}
-        {person.company && `, ${person.company}`}
-      </p>
-      {person.bio && <p class="max-w-2xl text-lg">{person.bio}</p>}
-      {(person.url || person.socials.length > 0) && (
-        <ul class="flex flex-wrap gap-x-4 gap-y-2 text-base md:justify-center">
-          {person.url && (
-            <li>
-              <a href={person.url} class="text-zmoki-indigo-600 underline underline-offset-2">
-                {new URL(person.url).host}
-              </a>
-            </li>
-          )}
-          {person.socials.map((social) => (
-            <li>
-              <a href={social.url} class="text-zmoki-indigo-600 underline underline-offset-2">
-                {social.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </header>
-
-    {posts.length > 0 && (
-      <section class="space-y-4 pt-6">
+  <Hero
+    title={person.name}
+    text={person.company ? `${person.role}, ${person.company}` : person.role}
+    crumbs={[homeCrumb, peopleCrumb, { name: person.name }]}
+  >
+    {person.image && (
+      <Image
+        slot="eyebrow"
+        src={person.image.src}
+        alt={person.image.alt}
+        width={160}
+        height={160}
+        priority
+        schema={false}
+        class="size-40 rounded-full object-cover"
+      />
+    )}
+    {person.bio && <p class="max-w-2xl text-lg">{person.bio}</p>}
+    {(person.url || person.socials.length > 0) && (
+      <ul class="flex flex-wrap gap-x-4 gap-y-2 text-base md:justify-center">
+        {person.url && (
+          <li>
+            <a href={person.url} class="text-zmoki-indigo-600 underline underline-offset-2">
+              {new URL(person.url).host}
+            </a>
+          </li>
+        )}
+        {person.socials.map((social) => (
+          <li>
+            <a href={social.url} class="text-zmoki-indigo-600 underline underline-offset-2">
+              {social.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Hero>
+  {posts.length > 0 && (
+    <Section width="read" body="raw" band="posts">
+      <div class="space-y-4 pt-6">
         <h2 class="px-1 text-2xl font-semibold">Posts by {person.name}</h2>
         <div class="grid grid-cols-1 gap-6">
           {posts.map((post) => (
             <PostCard post={post} />
           ))}
         </div>
-      </section>
-    )}
-  </article>
+      </div>
+    </Section>
+  )}
 </BaseLayout>

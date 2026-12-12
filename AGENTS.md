@@ -123,9 +123,17 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /-/astro/brand/{page}/    brand guide (noindex)
 ```
 
+### Page model
+
+A page is a `Hero` followed by `Section`s (`src/components/`); no page or layout writes its own container, spacing or `<h1>`.
+
+- **`Hero`** is the page header and its only `<h1>`. `shape="page"` (default) is a centered card in the reading column, for hubs, posts and standalone pages; `shape="detail"` is left-aligned at the landing width with an `aside` slot (the home page). Props `title` and `text` take HTML; `crumbs` adds the breadcrumb; slots `eyebrow` (above the title) and the default slot (below the text).
+- **`Section`** is a full-bleed band that owns its width, background and padding, with no margins. `tone`: light, tinted (white) or dark (indigo, `data-tone="dark"`; write `tone-dark:` utilities for ink on it). `width`: wide, or read for prose (it follows a Hero). `body="raw"` when the page lays out the body itself; otherwise a vertical stack. `band` becomes `data-band`, the analytics `location`. Slots: `header` (centered), default, `footer`.
+- A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (`BrandLayout`) is an internal canvas and keeps its own layout.
+
 ### Layouts
 
-- **`BaseLayout`**: every page's shell (nav, footer, fonts, meta, analytics). Notable props: `wide` (full-width `<main>` for pages that manage their own sections; default is a centered reading column), `canonical` (`true` = own URL, `false` = none, a string = another URL), `robots`, `article` (`og:type="article"` and the `article:*_time` tags; posts set it, other dated pages stay `website`). A `head` slot (`<Fragment slot="head">`) adds page-specific tags, such as an LCP preload; the other layouts forward it.
+- **`BaseLayout`**: every page's shell (nav, footer, fonts, meta, analytics). Its `<main>` is bare. Notable props: `canonical` (`true` = own URL, `false` = none, a string = another URL), `robots`, `article` (`og:type="article"` and the `article:*_time` tags; posts set it, other dated pages stay `website`). A `head` slot (`<Fragment slot="head">`) adds page-specific tags, such as an LCP preload; the other layouts forward it.
 - **`PostLayout`**, **`ResourceLayout`**, **`LegalLayout`** wrap it. `PostLayout` adds the `BlogPosting` JSON-LD, author bio, prev/next links and the `post_viewed` event. All three open with `<Breadcrumbs>`, which renders the trail and its `BreadcrumbList`. Every JSON-LD type and the pages that carry it: `src/STRUCTURED-DATA.md`.
 - **`BrandLayout`**: a bare, noindex canvas for the brand pages.
 
