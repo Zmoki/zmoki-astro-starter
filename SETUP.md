@@ -37,7 +37,7 @@ The home page is written directly in `src/pages/index.astro`.
 - `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape. `type: "page"` makes a page; `type: "link"` is only an outbound link.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
-Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. `publishDate` is the day a page first goes public; set `contentModifiedDate` to today when you change what a page says, not for a typo fix.
+Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. Keep content dates honest: AGENTS.md → Rules → Content dates.
 
 ## 4. Analytics, forms and captcha (optional)
 

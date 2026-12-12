@@ -18,21 +18,21 @@ For a new site, replace the values in the tables with yours.
 
 ## Environment switches
 
-The only environment variables. Set them in the host's production environment, never in previews. Both turn on only for the literal string `"true"`.
+Set them in the host's production environment, never in previews (how they work: AGENTS.md → Swappable providers).
 
 | Variable                   | Turns on                                     | Production now                     |
 | -------------------------- | -------------------------------------------- | ---------------------------------- |
 | `PUBLIC_ANALYTICS_ENABLED` | the configured analytics providers (PostHog) | not set: the console provider runs |
 | `PUBLIC_CAPTCHA_ENABLED`   | Cloudflare Turnstile on forms                | not set                            |
 
-Checked on 2026-12-13 by loading the live pages. CI's build on `main` turns both on, so it tests the production configuration.
+Checked on 2026-12-13 by loading the live pages. CI's build on `main` turns both on, so it tests the configuration production should run, not the one it runs today.
 
 ## Launch checklist
 
 - [ ] `src/site.config.ts` filled in (SETUP.md → Site config), and the `Sitemap:` line in `public/robots.txt`
 - [ ] The production domain added to the host, with HTTPS
 - [ ] `PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` set in the host's production environment, if you use them
-- [ ] The captcha on the form backend matches `TURNSTILE_SITE_KEY` (`src/FORMS.md`)
+- [ ] The captcha on the form backend matches `TURNSTILE_SITE_KEY` (`src/components/captcha/turnstile-config.ts`; the forms: `src/FORMS.md`)
 - [ ] Legal pages filled in and reviewed
 - [ ] The site verified in Google Search Console, and `/sitemap.xml` submitted
 - [ ] Security headers checked on the live site (securityheaders.com); none duplicated by the CDN

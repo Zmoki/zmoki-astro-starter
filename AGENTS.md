@@ -27,14 +27,14 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by an
 
 ## Snapshot docs
 
-Each describes the site as it is now, and changes in the same commit as what it describes. For a new site they're templates to fill in.
+Each describes the site as it is now, and changes in the same commit as what it describes. `FORMS.md` and `INFRASTRUCTURE.md` hold a site's own values, so a new site fills them in; the other two follow the code.
 
-| Doc                      | Lists                                                          |
-| ------------------------ | -------------------------------------------------------------- |
-| `src/ANALYTICS.md`       | every event, its trigger and props                             |
-| `src/FORMS.md`           | every form id and what it unlocks                              |
-| `src/STRUCTURED-DATA.md` | every schema type and the pages that carry it                  |
-| `src/INFRASTRUCTURE.md`  | the host as deployed, the environment switches, a launch check |
+| Doc                      | Lists                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
+| `src/ANALYTICS.md`       | every event, its trigger and props                                 |
+| `src/FORMS.md`           | every form id and what it unlocks                                  |
+| `src/STRUCTURED-DATA.md` | every schema type and the pages that carry it                      |
+| `src/INFRASTRUCTURE.md`  | the host as deployed, the environment switches, a launch checklist |
 
 This file explains how the code works and points to them, and to the skills; it doesn't repeat them.
 
@@ -185,7 +185,7 @@ Every text and background pair must pass WCAG AA. Font families are also in `des
 Analytics, forms and captcha follow the same pattern: a dispatcher component, one component per provider, and committed config (not env vars) in a `*-config.ts` module where the CSP needs the provider's hosts.
 
 - **Analytics** (`Analytics.astro`, `analytics/`): several providers at once. Call sites only use `window.track?.(event, props)` and `window.identify?.(id, props)`; each provider chains onto those, so a call reaches every provider. Built in: PostHog and Google Tag Manager. Off unless `PUBLIC_ANALYTICS_ENABLED=true`; while off, a console provider logs every call instead. Every event the site fires: `src/ANALYTICS.md`. Adding an event or a provider: `/analytics`.
-- **Forms** (`Form.astro`, `forms/`): one provider, the first in `Form.astro`'s list. Built in: Brevo (`BREVO_ACCOUNT_ID` in `forms/brevo.astro`). Every form: `src/FORMS.md`. The backend validates the captcha, stores the contact, emails the asset and redirects to the thank-you page, so swapping the frontend alone isn't enough.
+- **Forms** (`Form.astro`, `forms/`): one provider, the first in `Form.astro`'s list. Built in: Brevo (`BREVO_ACCOUNT_ID` in `forms/brevo.astro`). The form backend does most of the work, so swapping the frontend alone isn't enough; what it does and every form: `src/FORMS.md`.
 - **Captcha** (`Captcha.astro`, `captcha/`): one provider, since two widgets would send competing tokens. Built in: Cloudflare Turnstile. Off unless `PUBLIC_CAPTCHA_ENABLED=true`. It must match the captcha configured on the form backend; the widget's extra `g-recaptcha` class is what Brevo looks for.
 
 `PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` are the only env vars (declared in `src/env.d.ts`, which also types the `window` globals). Both turn on only for the literal string `"true"`; where they're set now: `src/INFRASTRUCTURE.md`.
