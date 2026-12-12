@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
+- AWS Amplify Hosting: headers compile to `customHttp.yml`, which Amplify applies on every deploy with no console step, and `/*` patterns become `/**` so they reach nested paths. `redirects.json` ends with a 404 rewrite, so unknown paths get the site's 404 page with a 404 status instead of the home page, and an optional CI job applies it on pushes to `main`. `check:links` reads Amplify's redirect sources. A header rule can list `removeHeaders` (Cloudflare only). ([#75](https://github.com/Zmoki/zmoki-astro-starter/pull/75))
+  **Breaking:** on Amplify, delete `customHeaders.json`, commit the generated `customHttp.yml`, and clear headers pasted into the Amplify console.
 - Blog categories as a taxonomy: one keyed file, `src/content/blog-categories.yaml`, referenced by a post's `category`, so a misspelled id fails the build. Post cards link to each category's paginated archive at `/blog/category/{id}/`. `featured: true` pins a post to the blog index's hero, and the blog paginates at `/blog/page/{n}/`. The archives are in the sitemap and have OG cards. ([#74](https://github.com/Zmoki/zmoki-astro-starter/pull/74))
   **Breaking:** `PostCard` takes `post={entry}` instead of the entry spread as props, and posts must sit directly in `src/content/blog/` (a subfolder fails the build).
 - A `people` collection: one file, `src/content/people.yaml`, keyed by id and referenced from a post's `author`, so a person is written once and a typo fails the build. A `profile` block turns on `/people/{id}/` with the person's posts, a sitemap entry, an OG card and `ProfilePage` JSON-LD; `/people/` lists everyone with one. ([#73](https://github.com/Zmoki/zmoki-astro-starter/pull/73))
