@@ -7,7 +7,9 @@ import {
   categoryPagePath,
   getCategories,
   pageCount,
+  pageDescription,
   pageItems,
+  pageTitle,
   postsInCategory,
   type Category,
 } from "@/lib/blog";
@@ -32,8 +34,8 @@ const posts = postsInCategory(await getPostsNewestFirst(), category.id);
 const hrefs = Array.from({ length: pageCount(posts) }, (_, i) =>
   categoryPagePath(category.id, i + 1),
 );
-const { label, description } = category.data;
-const title = current === 1 ? label : `${label}, page ${current}`;
+const title = pageTitle(category.data.label, current);
+const description = pageDescription(category.data.description, current, hrefs.length);
 ---
 
 <BaseLayout
@@ -46,7 +48,7 @@ const title = current === 1 ? label : `${label}, page ${current}`;
   </div>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
-    <p class="text-zmoki-stone-600 mt-3 text-lg">{description}</p>
+    <p class="text-zmoki-stone-600 mt-3 text-lg">{category.data.description}</p>
   </header>
   {posts.length === 0 ? (
     <p>No posts in this category yet.</p>

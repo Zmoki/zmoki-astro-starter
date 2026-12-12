@@ -28,6 +28,17 @@ export const pageCount = (items: unknown[]) =>
 export const pageItems = <T>(items: T[], n: number) =>
   items.slice((n - 1) * POSTS_PER_PAGE, n * POSTS_PER_PAGE);
 
+/** Page 2 on: "…, page n" for titles and descriptions, so no two pages repeat them. */
+export const pageTitle = (title: string, n: number) => (n === 1 ? title : `${title}, page ${n}`);
+export const pageDescription = (description: string, n: number, total: number) =>
+  n === 1 ? description : `${description} Page ${n} of ${total}.`;
+
+/**
+ * The posts that decide what page `n` lists: pages 1 to n. A post added or removed
+ * anywhere before shifts this page's posts, so its date must count too.
+ */
+export const postsThroughPage = <T>(items: T[], n: number) => items.slice(0, n * POSTS_PER_PAGE);
+
 /** Page `n` of the blog index: /blog/, then /blog/page/{n}/. */
 export const blogPagePath = (n: number) => (n === 1 ? "/blog/" : `/blog/page/${n}/`);
 

@@ -7,7 +7,10 @@ import {
   getCategories,
   pageCount,
   pageItems,
+  pageDescription,
+  pageTitle,
   postsInCategory,
+  postsThroughPage,
   splitFeatured,
   type Post,
 } from "@/lib/blog";
@@ -124,20 +127,28 @@ const pageCollections = [
   }),
 ];
 
-/** A listing page's record. Its dates are the span of the posts it shows. */
+/**
+ * Page `n` of a listing. Published with its oldest post; modified with the newest
+ * change on pages 1 to n, since a post added there shifts this page's posts.
+ */
 function listingRecord(
   path: string,
   title: string,
   description: string,
   posts: Post[],
+  n: number,
 ): PageRecord {
-  const times = (pick: (post: Post) => Date) => posts.map((post) => pick(post).getTime());
+  const total = pageCount(posts);
+  const shown = pageItems(posts, n).map((post) => post.data.publishDate.getTime());
+  const before = postsThroughPage(posts, n).map((post) =>
+    Math.max(post.data.publishDate.getTime(), post.data.contentModifiedDate.getTime()),
+  );
   return {
     path: path.replace(/^\//, ""),
-    title,
-    description,
-    publishDate: new Date(Math.min(...times((post) => post.data.publishDate))),
-    contentModifiedDate: new Date(Math.max(...times((post) => post.data.contentModifiedDate))),
+    title: pageTitle(title, n),
+    description: pageDescription(description, n, total),
+    publishDate: new Date(Math.min(...shown)),
+    contentModifiedDate: new Date(Math.max(...before)),
     byline: site.name,
     card: "site",
   };
@@ -152,24 +163,14 @@ async function archiveRecords(): Promise<PageRecord[]> {
   const posts = await getPostsNewestFirst();
   const { rest } = splitFeatured(posts);
   const blogPages = Array.from({ length: pageCount(rest) - 1 }, (_, i) =>
-    listingRecord(
-      blogPagePath(i + 2),
-      `${blogMeta.title}, page ${i + 2}`,
-      blogMeta.description,
-      pageItems(rest, i + 2),
-    ),
+    listingRecord(blogPagePath(i + 2), blogMeta.title, blogMeta.description, rest, i + 2),
   );
   const categoryPages = (await getCategories()).flatMap((category) => {
     const listed = postsInCategory(posts, category.id);
     if (listed.length === 0) return [];
     const { label, description } = category.data;
     return Array.from({ length: pageCount(listed) }, (_, i) =>
-      listingRecord(
-        categoryPagePath(category.id, i + 1),
-        i === 0 ? label : `${label}, page ${i + 1}`,
-        description,
-        pageItems(listed, i + 1),
-      ),
+      listingRecord(categoryPagePath(category.id, i + 1), label, description, listed, i + 1),
     );
   });
   return [...blogPages, ...categoryPages];

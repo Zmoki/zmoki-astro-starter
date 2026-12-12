@@ -3,11 +3,18 @@ import BrandLayout from "@/layouts/BrandLayout.astro";
 import Button from "@/components/Button.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
+import PostCard from "@/components/PostCard.astro";
+import Pagination from "@/components/Pagination.astro";
+import { getPostsNewestFirst } from "@/lib/page-collections";
 import { site } from "@/site.config";
 
 // The examples copy markup from BaseLayout, PostLayout and Form by hand, so
 // update them when those change.
 const sectionLabel = "mb-4 px-1 text-sm font-medium tracking-normal text-zmoki-stone-500";
+
+// The real PostCard and Pagination, with the newest post (if any) and dummy links.
+const [samplePost] = await getPostsNewestFirst();
+const sampleHrefs = Array.from({ length: 12 }, () => "#");
 ---
 
 <BrandLayout
@@ -218,15 +225,25 @@ const sectionLabel = "mb-4 px-1 text-sm font-medium tracking-normal text-zmoki-s
     </div>
   </section>
 
+  <h2 class={sectionLabel}>Blog lists</h2>
+  <section class="border-zmoki-stone-200 mb-10 rounded-2xl border bg-white p-6 shadow-sm md:p-8">
+    <p class="text-zmoki-stone-500 mb-6 max-w-2xl">
+      PostCard is a blog-list item: date, category badge (its own link to the archive) and title,
+      which links the whole card. The featured post is larger and labeled. Pagination shows the
+      first, last and nearby pages.
+    </p>
+    <div class="bg-zmoki-cream-100 space-y-6 rounded-xl p-4 md:p-6">
+      {samplePost && <PostCard post={samplePost} featured />}
+      {samplePost && <PostCard post={samplePost} />}
+      <Pagination hrefs={sampleHrefs} current={6} />
+    </div>
+  </section>
+
   <h2 class={sectionLabel}>Landing blocks</h2>
   <section class="border-zmoki-stone-200 mb-10 rounded-2xl border bg-white p-6 shadow-sm md:p-8">
     <p class="text-zmoki-stone-500 mb-6 max-w-2xl">
       The home page stacks three blocks: a centered hero with CTAs, a soft feature grid, and an
-      indigo closing CTA band.{" "}
-      <code class="bg-zmoki-stone-100 text-zmoki-stone-800 rounded px-1 font-mono text-base">
-        PostCard
-      </code>{" "}
-      is the blog-list item.
+      indigo closing CTA band.
     </p>
     <div class="space-y-4">
       <div class="border-zmoki-stone-200 rounded-xl border bg-white p-6 text-center shadow-sm">

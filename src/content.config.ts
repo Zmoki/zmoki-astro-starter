@@ -1,3 +1,4 @@
+import { globSync } from "node:fs";
 import { defineCollection, reference, z } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { isOnImageOrigin } from "./lib/image-origin.ts";
@@ -6,8 +7,15 @@ import { isOnImageOrigin } from "./lib/image-origin.ts";
 // drops the page from the sitemap.
 const robots = z.array(z.string()).optional();
 
+// Posts sit directly in src/content/blog/: one in a subfolder would get an id with a
+// slash and could take an archive's URL (/blog/page/{n}/, /blog/category/{id}/).
+const nestedPosts = globSync("src/content/blog/*/**/*.{md,mdx}");
+if (nestedPosts.length) {
+  throw new Error(`Move these posts directly into src/content/blog/: ${nestedPosts.join(", ")}`);
+}
+
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+  loader: glob({ pattern: "*.{md,mdx}", base: "./src/content/blog" }),
   schema: z.object({
     order: z.number(),
     title: z.string(),

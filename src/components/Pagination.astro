@@ -1,6 +1,7 @@
 ---
 // Page links for a paginated list. `hrefs[i]` is page i + 1; `current` is 1-based.
-// Renders nothing for a single page.
+// Shows the first, the last and the pages next to the current one, with gaps between,
+// so a long blog stays one line. Renders nothing for a single page.
 export interface Props {
   hrefs: string[];
   current: number;
@@ -9,6 +10,12 @@ export interface Props {
 const { hrefs, current } = Astro.props;
 const prev = current > 1 ? hrefs[current - 2] : undefined;
 const next = current < hrefs.length ? hrefs[current] : undefined;
+
+// Page numbers to show, with null for a gap.
+const shown = hrefs
+  .map((_, i) => i + 1)
+  .filter((n) => n === 1 || n === hrefs.length || Math.abs(n - current) <= 1);
+const items = shown.flatMap((n, i) => (i > 0 && n - shown[i - 1] > 1 ? [null, n] : [n]));
 const link =
   "border-zmoki-stone-200 hover:border-zmoki-indigo-600 rounded-lg border bg-white px-3 py-1.5 text-sm font-medium transition-colors";
 ---
@@ -20,17 +27,21 @@ const link =
         ← Newer
       </a>
     )}
-    {hrefs.map((href, i) =>
-      i + 1 === current ? (
+    {items.map((n) =>
+      n === null ? (
+        <span aria-hidden="true" class="text-zmoki-stone-500 px-1 text-sm">
+          …
+        </span>
+      ) : n === current ? (
         <span
           aria-current="page"
           class="bg-zmoki-indigo-600 rounded-lg px-3 py-1.5 text-sm font-medium text-white"
         >
-          {i + 1}
+          {n}
         </span>
       ) : (
-        <a href={href} class={link}>
-          {i + 1}
+        <a href={hrefs[n - 1]} class={link}>
+          {n}
         </a>
       ),
     )}

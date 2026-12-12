@@ -3,7 +3,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import PostList from "@/components/PostList.astro";
 import { getPostsNewestFirst } from "@/lib/page-collections";
-import { blogPagePath, pageCount, pageItems, splitFeatured } from "@/lib/blog";
+import {
+  blogPagePath,
+  pageCount,
+  pageDescription,
+  pageItems,
+  pageTitle,
+  splitFeatured,
+} from "@/lib/blog";
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
 import { meta as blogMeta } from "@/pages/blog/index.astro";
 
@@ -18,10 +25,11 @@ export async function getStaticPaths() {
 const current = Number(Astro.params.page);
 const { rest } = splitFeatured(await getPostsNewestFirst());
 const hrefs = Array.from({ length: pageCount(rest) }, (_, i) => blogPagePath(i + 1));
-const title = `${blogMeta.title}, page ${current}`;
+const title = pageTitle(blogMeta.title, current);
+const description = pageDescription(blogMeta.description, current, hrefs.length);
 ---
 
-<BaseLayout title={title} description={blogMeta.description}>
+<BaseLayout title={title} description={description}>
   <div class="mb-6">
     <Breadcrumbs crumbs={[homeCrumb, blogCrumb, { name: `Page ${current}` }]} />
   </div>
