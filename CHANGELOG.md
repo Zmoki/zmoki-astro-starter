@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
+- A content browser at `/-/astro/content/`: each collection's entries, schema, dangling references and a relations graph, from a registry in `src/lib/content-browser.ts`. ([#48](https://github.com/Zmoki/zmoki-astro-starter/issues/48))
 - Snapshot docs for the site as it is: `src/FORMS.md` (every form and what it unlocks) and `src/INFRASTRUCTURE.md` (the host as deployed, the environment switches and a launch checklist), beside `ANALYTICS.md` and `STRUCTURED-DATA.md`. AGENTS.md lists all four. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))
 - A page model: every page is a `Hero` (the page header and only `<h1>`, `page` or `detail` shape) followed by `Section` bands that own their width, tone (light, tinted, dark) and padding. All layouts and pages use them; the brand guide shows both. ([#76](https://github.com/Zmoki/zmoki-astro-starter/pull/76))
   **Breaking:** `BaseLayout`'s `wide` prop and `<main>` container are gone; wrap your own pages' content in `Hero` and `Section`.
