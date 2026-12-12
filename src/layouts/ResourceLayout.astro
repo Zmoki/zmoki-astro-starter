@@ -1,4 +1,5 @@
 ---
+import { assetHref } from "@/lib/documents";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/Hero.astro";
 import Section from "@/components/Section.astro";
@@ -21,7 +22,8 @@ export interface Props {
     description: string;
   };
   asset?: {
-    url: string;
+    url?: string;
+    document?: { id: string };
     label?: string;
   };
   robots?: string[];
@@ -70,7 +72,7 @@ const isContentModified = contentModifiedDate.getTime() > publishDate.getTime();
               <p class="text-zmoki-stone-500">
                 <em>
                   This is a demo of the signup form — you can also{" "}
-                  <a href={asset.url}>read the checklist directly</a>.
+                  <a href={assetHref(asset)}>read the checklist directly</a>.
                 </em>
               </p>
             )}

@@ -1,5 +1,6 @@
 # GENERATED FILE — do not edit by hand.
-# Source: src/redirects/*.csv  ·  Build: npm run build:redirects  ·  Platform: cloudflare
+# Source: src/redirects/*.csv, src/content/documents.yaml  ·  Build: npm run build:redirects  ·  Platform: cloudflare
 # Format: <from> <to> <status>
 
-# (no redirects defined yet)
+# documents.yaml
+/wp-content/uploads/2024/05/new-website-seo-checklist.pdf /documents/new-website-seo-checklist.pdf 301

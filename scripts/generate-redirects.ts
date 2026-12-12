@@ -2,10 +2,14 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { site } from "../src/site.config.ts";
 import type { Platform } from "../src/lib/deploy.ts";
+import { documentHref, storeUrl, type DocumentRecord } from "../src/lib/documents.ts";
+import { loadDocuments } from "./lib/documents.ts";
 
 // Compiles src/redirects/*.csv into the redirect file for site.platform.deploy.
 // Also runs before `npm run build`. CSV columns: source,destination,code (code
 // defaults to 301); "#" lines are comments. See the /redirects skill.
+// Also compiles src/content/documents.yaml: a 301 from each legacy path, and the
+// document itself (see src/lib/documents.ts).
 
 const REDIRECTS_DIR = "src/redirects";
 const VALID_CODES = new Set(["200", "301", "302", "303", "307", "308"]);
@@ -118,7 +122,7 @@ function emitRedirectsFile(sections: FileSection[], platform: Platform): EmitRes
   const output = "public/_redirects";
   const header = [
     "# GENERATED FILE — do not edit by hand.",
-    `# Source: src/redirects/*.csv  ·  Build: npm run build:redirects  ·  Platform: ${platform}`,
+    `# Source: src/redirects/*.csv, src/content/documents.yaml  ·  Build: npm run build:redirects  ·  Platform: ${platform}`,
     "# Format: <from> <to> <status>",
   ].join("\n");
 
@@ -131,16 +135,20 @@ function emitRedirectsFile(sections: FileSection[], platform: Platform): EmitRes
 }
 
 // Merge into vercel.json, keeping other keys. Vercel redirects are 3xx only;
-// a 200 (proxy/rewrite) belongs in `rewrites`.
+// a 200 (proxy/rewrite) goes in `rewrites`.
 function emitVercelJson(rows: Redirect[], warnings: string[]): EmitResult {
   const output = "vercel.json";
   const VERCEL_CODES = new Set(["301", "302", "307", "308"]);
 
+  const rewrites = rows
+    .filter((r) => r.code === "200")
+    .map((r) => ({ source: r.source, destination: r.destination }));
   const redirects = rows
     .filter((r) => {
+      if (r.code === "200") return false;
       if (!VERCEL_CODES.has(r.code)) {
         warnings.push(
-          `Vercel supports redirect codes 301/302/307/308 — skipped "${r.source}" (code ${r.code}); use a Vercel rewrite instead.`,
+          `Vercel supports redirect codes 301/302/307/308 — skipped "${r.source}" (code ${r.code}).`,
         );
         return false;
       }
@@ -157,8 +165,10 @@ function emitVercelJson(rows: Redirect[], warnings: string[]): EmitResult {
     }
   }
   config.redirects = redirects;
+  if (rewrites.length) config.rewrites = rewrites;
+  else delete config.rewrites;
   writeFileSync(output, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
-  return { output, count: redirects.length };
+  return { output, count: redirects.length + rewrites.length };
 }
 
 // Amplify Hosting keeps redirects as app settings, with no repo file. This writes
@@ -201,6 +211,39 @@ function emitAmplifyJson(rows: Redirect[], warnings: string[]): EmitResult {
     }));
   writeFileSync(output, `${JSON.stringify([...entries, AMPLIFY_NOT_FOUND], null, 2)}\n`, "utf-8");
   return { output, count: entries.length };
+}
+
+// ── Documents ───────────────────────────────────────────────────────────────
+
+// Cloudflare Pages' _redirects can't proxy another host, so there a Pages Function
+// (functions/documents/[file].ts) serves each document from this map.
+const DOCUMENTS_MAP = "functions/documents/_documents.json";
+
+// A 301 from each legacy path; elsewhere than Cloudflare, also the 200 rewrite.
+function documentRows(
+  records: DocumentRecord[],
+  store: string,
+  platform: Platform,
+  errors: string[],
+): Redirect[] {
+  if (records.length && !store) {
+    errors.push(`${records.length} document(s) but site.platform.documentsStore is empty`);
+    return [];
+  }
+  return records.flatMap((d) => [
+    ...(platform === "cloudflare"
+      ? []
+      : [{ source: documentHref(d.id), destination: storeUrl(store, d.file), code: "200" }]),
+    ...d.legacy.map((path) => ({ source: path, destination: documentHref(d.id), code: "301" })),
+  ]);
+}
+
+function writeDocumentsMap(records: DocumentRecord[], store: string, platform: Platform): void {
+  const map =
+    platform === "cloudflare"
+      ? Object.fromEntries(records.map((d) => [d.id, storeUrl(store, d.file)]))
+      : {};
+  writeFileSync(DOCUMENTS_MAP, `${JSON.stringify(map, null, 2)}\n`, "utf-8");
 }
 
 // Warns near the cap; returns an error message past it.
@@ -264,6 +307,18 @@ function main(): void {
     if (rows.length > 0) sections.push({ file, rows });
   }
 
+  // Documents first: their paths are exact, so a CSV wildcard can't shadow them.
+  const store = (site.platform.documentsStore || "").trim();
+  const documents = loadDocuments(errors);
+  const docRows = documentRows(documents, store, platform, errors);
+  const csvSources = new Set(sections.flatMap((s) => s.rows.map((r) => r.source)));
+  for (const row of docRows) {
+    if (csvSources.has(row.source)) {
+      errors.push(`${row.source} is both a document path (documents.yaml) and a CSV source`);
+    }
+  }
+  if (docRows.length) sections.unshift({ file: "documents.yaml", rows: docRows });
+
   if (errors.length > 0) {
     console.error("❌ Redirect validation failed:");
     for (const error of errors) console.error(`   ${error}`);
@@ -287,6 +342,7 @@ function main(): void {
       break;
   }
 
+  writeDocumentsMap(documents, store, platform);
   warnStaleArtifacts(platform, warnings);
   const limitError = checkPlatformLimit(platform, result.count, warnings);
   for (const warning of warnings) console.warn(`⚠️  ${warning}`);
@@ -298,7 +354,7 @@ function main(): void {
 
   console.log(`✅ Wrote ${result.output}`);
   console.log(
-    `📊 ${result.count} redirect${result.count === 1 ? "" : "s"} from ${csvFiles.length} file(s)`,
+    `📊 ${result.count} redirect${result.count === 1 ? "" : "s"} from ${csvFiles.length} file(s) and ${documents.length} document(s)`,
   );
 }
 

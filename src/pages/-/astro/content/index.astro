@@ -32,7 +32,7 @@ const groups = await Promise.all(
     const entries = await getCollection(config.collection);
     const undeclared = new Set(
       entries.flatMap((entry) =>
-        Object.entries(entry.data as Record<string, unknown>)
+        Object.entries(flatten(entry.data as Record<string, unknown>))
           .filter(([field, value]) => {
             const items = Array.isArray(value) ? value : [value];
             return !config.references?.[field] && items.some(isReference);
@@ -62,7 +62,7 @@ const groups = await Promise.all(
     const checks = await Promise.all(
       entries.flatMap((entry) =>
         references.flatMap(([field]) => {
-          const value = (entry.data as Record<string, unknown>)[field];
+          const value = flatten(entry.data as Record<string, unknown>)[field];
           const refs = (Array.isArray(value) ? value : [value]).filter(isReference);
           return refs.map(async (ref) => ({
             entry: entry.id,
