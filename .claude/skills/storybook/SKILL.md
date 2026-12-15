@@ -25,6 +25,6 @@ No stories for components with nothing to see: `Analytics`, `Captcha`, `JsonLd`,
 ## Known quirks
 
 - **Controls don't re-render Astro stories** in the published build: each story is pre-rendered at build. Add a story per state instead.
-- **MDX breaks `storybook build`** without `patches/@storybook-astro+framework+2.0.0.patch` (applied by `postinstall`): the framework drops Astro's non-enumerable integration hooks. When updating the framework, check whether the fix landed upstream and delete the patch.
+- **MDX breaks `storybook build`** without `patches/@storybook-astro+framework+2.0.0.patch` (applied by `postinstall`): the framework drops Astro's non-enumerable integration hooks. The framework is pinned to that version; updating it: `/update-deps`.
 - **Fonts:** the preview loads them from the font provider; the publish step downloads the files so the published Storybook self-hosts them.
 - `[ERROR] Failed to create the dev server app` near the end of a build is noise if the build exits 0.

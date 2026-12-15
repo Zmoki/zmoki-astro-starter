@@ -21,6 +21,8 @@ export const storybookCsp = [
   "connect-src 'self'",
   `frame-src 'self' ${VIDEO_PLAYER_ORIGINS.join(" ")}`,
   "frame-ancestors 'self'",
+  // Story forms render real provider forms; never submit them.
+  "form-action 'none'",
   "object-src 'none'",
   "base-uri 'self'",
 ].join("; ");
