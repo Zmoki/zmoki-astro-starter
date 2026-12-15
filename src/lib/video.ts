@@ -73,6 +73,9 @@ interface OEmbed {
   duration?: number;
 }
 
+// A hung host fails the build with a named video instead of stalling it.
+const TIMEOUT_MS = 15_000;
+
 // One request per video per build, however many times it renders.
 const cache = new Map<string, Promise<VideoInfo>>();
 
@@ -83,7 +86,11 @@ export function videoInfo(url: string): Promise<VideoInfo> {
   const key = `${parsed.host}:${parsed.id}`;
   let info = cache.get(key);
   if (!info) {
-    info = load(parsed.host, parsed.id);
+    // A failure isn't cached, so the dev server retries on the next render.
+    info = load(parsed.host, parsed.id).catch((error: unknown) => {
+      cache.delete(key);
+      throw error;
+    });
     cache.set(key, info);
   }
   return info;
@@ -96,7 +103,11 @@ async function load(host: VideoHost, id: string): Promise<VideoInfo> {
     host === "youtube"
       ? `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl)}`
       : `https://vimeo.com/api/oembed.json?width=1280&url=${encodeURIComponent(watchUrl)}`;
-  const response = await fetch(endpoint);
+  const response = await fetch(endpoint, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(
+    (error: unknown) => {
+      throw new Error(`Video: ${host} oEmbed failed for ${watchUrl}: ${(error as Error).message}`);
+    },
+  );
   if (!response.ok) {
     throw new Error(`Video: ${host} oEmbed returned ${response.status} for ${watchUrl}`);
   }
@@ -121,6 +132,6 @@ async function load(host: VideoHost, id: string): Promise<VideoInfo> {
 
 async function youtubeThumbnail(id: string): Promise<string> {
   const maxres = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-  const head = await fetch(maxres, { method: "HEAD" });
+  const head = await fetch(maxres, { method: "HEAD", signal: AbortSignal.timeout(TIMEOUT_MS) });
   return head.ok ? maxres : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }

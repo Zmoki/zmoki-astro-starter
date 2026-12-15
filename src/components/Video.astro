@@ -60,7 +60,7 @@ const description = caption ? htmlToText(caption).trim() : undefined;
     </span>
   </a>
   <figcaption class="text-zmoki-stone-500 !mt-0 text-sm">
-    <strong class="text-zmoki-stone-900" set:html={video.title} />, by{" "}
+    <strong class="text-zmoki-stone-900">{video.title}</strong>, by{" "}
     <a href={video.author.url}>{video.author.name}</a>.{caption && <Fragment set:html={caption} />}
   </figcaption>
 </figure>

@@ -73,7 +73,8 @@ export function imageObject(image: {
 
 /**
  * An embedded video. Every fact must show on the page: `name` and the creator in
- * the caption, `description` as the caption text.
+ * the caption, `description` as the caption text. All plain text: `name` comes from
+ * the video host, not from authored HTML.
  */
 export function videoObject(video: {
   name: string;
@@ -89,8 +90,8 @@ export function videoObject(video: {
   return {
     "@context": CONTEXT,
     "@type": "VideoObject",
-    name: htmlToText(video.name),
-    ...(video.description ? { description: htmlToText(video.description) } : {}),
+    name: video.name,
+    ...(video.description ? { description: video.description } : {}),
     thumbnailUrl: video.thumbnailUrl,
     uploadDate: video.uploadDate,
     embedUrl: video.embedUrl,
