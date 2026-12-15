@@ -71,6 +71,35 @@ export function imageObject(image: {
   };
 }
 
+/**
+ * An embedded video. Every fact must show on the page: `name` and the creator in
+ * the caption, `description` as the caption text. All plain text: `name` comes from
+ * the video host, not from authored HTML.
+ */
+export function videoObject(video: {
+  name: string;
+  description?: string;
+  thumbnailUrl: string;
+  uploadDate: string;
+  embedUrl: string;
+  duration?: string;
+  /** The channel. An Organization unless `creatorType` says it's a Person. */
+  creator: Person;
+  creatorType?: "Organization" | "Person";
+}): Schema {
+  return {
+    "@context": CONTEXT,
+    "@type": "VideoObject",
+    name: video.name,
+    ...(video.description ? { description: video.description } : {}),
+    thumbnailUrl: video.thumbnailUrl,
+    uploadDate: video.uploadDate,
+    embedUrl: video.embedUrl,
+    ...(video.duration ? { duration: video.duration } : {}),
+    creator: { ...person(video.creator), "@type": video.creatorType ?? "Organization" },
+  };
+}
+
 export interface Crumb {
   name: string;
   /** Absolute URL. Omit it on the last crumb, the current page. */

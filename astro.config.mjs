@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
 import { IMAGE_ORIGIN } from "./src/lib/image-origin.ts";
+import { VIDEO_THUMBNAIL_HOSTS } from "./src/lib/video.ts";
 import { markdownPipeline } from "./src/markdown/index.ts";
 
 // The image origin's hostname, authorized for build-time optimization below.
@@ -24,10 +25,14 @@ export default defineConfig({
   integrations: [mdx()],
   site: site.domain,
   // `constrained` makes optimized images responsive by default. Without an image
-  // origin, remote images render unoptimized.
+  // origin, remote images render unoptimized. Video thumbnails are optimized too, so
+  // a page with a video loads nothing from the video host until it plays.
   image: {
     layout: "constrained",
-    ...(imageHostname ? { remotePatterns: [{ protocol: "https", hostname: imageHostname }] } : {}),
+    remotePatterns: [
+      ...(imageHostname ? [{ protocol: "https", hostname: imageHostname }] : []),
+      ...VIDEO_THUMBNAIL_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
+    ],
   },
   // Self-hosted at build. Names and CSS variables come from src/design-tokens.mjs;
   // set the provider, weights and subsets here.

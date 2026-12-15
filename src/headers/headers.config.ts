@@ -14,6 +14,7 @@ import { inlineScripts } from "../lib/inline-scripts.ts";
 import { POSTHOG_CSP } from "../components/analytics/posthog-config.ts";
 import { GTM_CSP } from "../components/analytics/gtm-config.ts";
 import { TURNSTILE_CSP } from "../components/captcha/turnstile-config.ts";
+import { VIDEO_CSP, VIDEO_PLAYER_ORIGINS } from "../lib/video.ts";
 
 // ── Content-Security-Policy ───────────────────────────────────────────────────
 // script-src has no 'unsafe-inline': bundled scripts are 'self', and the inline
@@ -49,7 +50,12 @@ const baseDirectives: Record<string, string[]> = {
 };
 
 // Each provider's sources, by directive. Empty records for unconfigured ones.
-const providerSources: Record<string, string[]>[] = [POSTHOG_CSP, GTM_CSP, TURNSTILE_CSP];
+const providerSources: Record<string, string[]>[] = [
+  POSTHOG_CSP,
+  GTM_CSP,
+  TURNSTILE_CSP,
+  VIDEO_CSP,
+];
 
 const cspDirectives: Record<string, string[]> = Object.fromEntries(
   Object.entries(baseDirectives).map(([directive, sources]) => [
@@ -72,11 +78,15 @@ const contentSecurityPolicy =
     .join("; ") + ";";
 
 // ── Permissions-Policy ────────────────────────────────────────────────────────
+// The video players need these to play (autoplay on the click that loads them), go
+// fullscreen and play protected streams.
+const players = VIDEO_PLAYER_ORIGINS.map((origin) => `"${origin}"`).join(" ");
+
 const permissionsPolicy = [
   "accelerometer=()",
   "camera=()",
   "display-capture=()",
-  "encrypted-media=()",
+  `encrypted-media=(${players})`,
   "geolocation=()",
   "gyroscope=()",
   "keyboard-map=()",
@@ -84,15 +94,15 @@ const permissionsPolicy = [
   "microphone=()",
   "midi=()",
   "payment=()",
-  'picture-in-picture=(self "https://challenges.cloudflare.com")',
+  `picture-in-picture=(self "https://challenges.cloudflare.com" ${players})`,
   "publickey-credentials-get=()",
   "screen-wake-lock=()",
   "sync-xhr=()",
   "usb=()",
   "xr-spatial-tracking=()",
-  'autoplay=(self "https://challenges.cloudflare.com")',
+  `autoplay=(self "https://challenges.cloudflare.com" ${players})`,
   'cross-origin-isolated=(self "https://challenges.cloudflare.com")',
-  'fullscreen=(self "https://challenges.cloudflare.com")',
+  `fullscreen=(self "https://challenges.cloudflare.com" ${players})`,
 ].join(", ");
 
 export interface HeaderRule {

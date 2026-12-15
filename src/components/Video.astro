@@ -1,0 +1,101 @@
+---
+// An embedded YouTube or Vimeo video. The thumbnail is optimized at build and the
+// player loads on click, so the page loads nothing from the video host until then;
+// without JavaScript the thumbnail links to the video. Emits VideoObject JSON-LD
+// from the host's oEmbed; the caption (the slot) is its description.
+// See src/STRUCTURED-DATA.md.
+import { Picture } from "astro:assets";
+import JsonLd from "@/components/JsonLd.astro";
+import { htmlToText } from "@/lib/html-text";
+import { videoObject } from "@/lib/structured-data";
+import { videoInfo } from "@/lib/video";
+
+interface Props {
+  /** The video's URL on YouTube or Vimeo. */
+  url: string;
+  /** When it was first published, ISO 8601 with a timezone. YouTube's oEmbed lacks it. */
+  uploadDate?: string;
+  /** The channel's type in the markup. */
+  creatorType?: "Organization" | "Person";
+  /** Emit VideoObject JSON-LD. Off on noindex pages. */
+  schema?: boolean;
+}
+
+const { url, uploadDate: givenDate, creatorType, schema = true } = Astro.props;
+const video = await videoInfo(url);
+const uploadDate = givenDate ?? video.uploadDate;
+if (schema && !uploadDate) {
+  throw new Error(`<Video url="${url}">: set uploadDate; ${video.host}'s oEmbed doesn't give it.`);
+}
+const caption = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const description = caption ? htmlToText(caption).trim() : undefined;
+---
+
+<figure class="!my-0 flex w-full flex-col gap-3" data-video>
+  <a
+    href={video.watchUrl}
+    class="group border-zmoki-stone-200 bg-zmoki-stone-900 focus-visible:ring-zmoki-indigo-500 relative block aspect-video overflow-hidden rounded-xl border shadow-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+    data-embed={`${video.embedUrl}?autoplay=1`}
+    data-title={video.title}
+    aria-label={`Play video: ${video.title}`}
+  >
+    <Picture
+      src={video.thumbnailUrl}
+      inferSize
+      alt=""
+      formats={["avif"]}
+      fallbackFormat="webp"
+      widths={[480, 720, 960, 1280]}
+      sizes="(min-width: 768px) 720px, 100vw"
+      pictureAttributes={{ class: "contents" }}
+      class="!m-0 size-full object-cover"
+      loading="lazy"
+    />
+    <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+      <span class="bg-zmoki-indigo-600 group-hover:bg-zmoki-indigo-700 grid size-16 place-items-center rounded-full text-white shadow-lg transition-colors">
+        <svg viewBox="0 0 24 24" class="ml-1 size-7" fill="currentColor">
+          <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"></path>
+        </svg>
+      </span>
+    </span>
+  </a>
+  <figcaption class="text-zmoki-stone-500 !mt-0 text-sm">
+    <strong class="text-zmoki-stone-900">{video.title}</strong>, by{" "}
+    <a href={video.author.url}>{video.author.name}</a>.{caption && <Fragment set:html={caption} />}
+  </figcaption>
+</figure>
+{schema && uploadDate && (
+  <JsonLd
+    schema={videoObject({
+      name: video.title,
+      description,
+      thumbnailUrl: video.thumbnailUrl,
+      uploadDate,
+      embedUrl: video.embedUrl,
+      duration: video.duration,
+      creator: video.author,
+      creatorType,
+    })}
+  />
+)}
+
+<script>
+  // Swap the thumbnail for the player on click; a modified click opens the host's page.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-video] a[data-embed]")) {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.src = link.dataset.embed!;
+      iframe.title = link.dataset.title ?? "Video";
+      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.className = "border-zmoki-stone-200 aspect-video w-full rounded-xl border shadow-sm";
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  }
+</script>

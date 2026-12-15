@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
+- A `Video` component for YouTube and Vimeo: a build-optimized thumbnail that loads the player on click, with `VideoObject` JSON-LD from the host's oEmbed. The starter's blog post embeds a Google Search Central video on redirects. ([#41](https://github.com/Zmoki/zmoki-astro-starter/issues/41))
 - A documents collection: PDFs on an object store, served at `/documents/{id}.pdf` with 301s from their old paths, so no page names the store. A Pages Function serves them on Cloudflare; the other hosts get a 200 rewrite. A resource's `asset` can name a document. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
 - A content browser at `/-/astro/content/`: each collection's entries, schema, dangling references and a relations graph, from a registry in `src/lib/content-browser.ts`. ([#48](https://github.com/Zmoki/zmoki-astro-starter/issues/48))
 - Snapshot docs for the site as it is: `src/FORMS.md` (every form and what it unlocks) and `src/INFRASTRUCTURE.md` (the host as deployed, the environment switches and a launch checklist), beside `ANALYTICS.md` and `STRUCTURED-DATA.md`. AGENTS.md lists all four. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))

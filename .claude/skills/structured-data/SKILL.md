@@ -28,7 +28,7 @@ Break these and Google can ignore the markup or issue a manual action:
 
 ## What the site emits
 
-`src/STRUCTURED-DATA.md` lists every type, the pages that carry it, and what is left out on purpose. Read it first; update it in the same commit as any change. Still to add: `VideoObject` for embedded videos.
+`src/STRUCTURED-DATA.md` lists every type, the pages that carry it, and what is left out on purpose. Read it first; update it in the same commit as any change.
 
 If the user asks for a type not in the gallery, tell them it won't produce a Search feature, even if schema.org defines it.
 
@@ -43,6 +43,8 @@ If the user asks for a type not in the gallery, tell them it won't produce a Sea
 **Breadcrumbs.** Don't build `BreadcrumbList` by hand: `<Breadcrumbs crumbs={[{ name: "Home", href: "/" }, …, { name: title }]} />` renders the visible trail and its markup from one array. Every crumb but the last needs an `href` (the build fails otherwise); the last is the current page. Shared crumbs (`homeCrumb`, `blogCrumb`) live in `src/lib/crumbs.ts`. On a noindex page, pass `schema={false}`.
 
 `PostLayout.astro` is the worked example: `blogPosting({...})` plus `<Breadcrumbs>`.
+
+**Videos.** Embed YouTube or Vimeo with `<Video url="…" uploadDate="…">caption</Video>` (`src/components/Video.astro`); it emits `VideoObject` from the host's oEmbed. On a noindex page, pass `schema={false}`.
 
 ## Verify (required)
 

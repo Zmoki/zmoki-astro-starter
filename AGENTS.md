@@ -208,6 +208,8 @@ Pushing to `main` deploys, through the host's GitHub integration; PRs get previe
 
 Content images are optimized at build (`astro:assets`), from files in `src/images/` or from a remote origin (`site.platform.imagesCDNHost`). Use `src/components/Image.astro`, which also emits the image's license JSON-LD, or Markdown `![]()`. A post's optional `cover` is its hero, its `BlogPosting.image` and its image-sitemap entry. The origin is never published: image URLs go through `src/lib/images.ts`, and `check:origin` enforces it. Details: `/images`.
 
+**Videos**: `src/components/Video.astro` embeds YouTube or Vimeo. The thumbnail is optimized at build and the player loads on click, so a page loads nothing from the video host until then. It emits `VideoObject` JSON-LD. Hosts: `src/lib/video.ts`, which feeds the CSP's `frame-src`, the Permissions-Policy and the image config.
+
 ### OG images
 
 Each page gets two PNG cards rendered at build time, 1200×630 at `/og/<key>.png` and 1200×1200 at `/og/square/<key>.png` (`src/og/`, endpoint `src/pages/og/[...path].png.ts`). The manifest (`src/og/manifest.ts`) lists every card from the page registry and the standalone pages; colors come from the design tokens. The cards use their own font files in `src/og/fonts/`, so a font swap must update those too. Details: `/og-images`.

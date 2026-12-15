@@ -3,7 +3,7 @@ order: 1
 title: "Set up your site with an AI agent"
 description: "Clone the starter, point your AI coding agent at it, and go from template to deployed site in an afternoon."
 publishDate: "2026-07-04"
-contentModifiedDate: "2026-10-27"
+contentModifiedDate: "2026-12-16"
 cover:
   image: "https://images.zmoki.xyz/starter/curved-balconies-blue-sky.jpeg"
   alt: "Pale, softly rounded concrete balconies of a modernist building, seen from below against a clear blue sky."
@@ -12,6 +12,7 @@ category: guides
 ---
 
 import Image from "@/components/Image.astro";
+import Video from "@/components/Video.astro";
 
 This starter is built to be handed to an AI coding agent. Every convention it
 follows is written down in [`AGENTS.md`](https://github.com/Zmoki/zmoki-astro-starter/blob/main/AGENTS.md),
@@ -49,6 +50,14 @@ Work down `SETUP.md` with your agent. The essentials:
   `src/site.config.ts`. The redirects, headers, and CSP follow on the next build.
 - **Content.** Replace this post, add your own resources, and fill in the legal
   pages. Ask your agent to draft them in your voice.
+
+Moving from an old site? List the old URLs in `src/redirects/` and each one
+redirects to its new page. The status code you pick tells Google which URL to keep:
+
+<Video url="https://www.youtube.com/watch?v=vfGGiFQbb7A" uploadDate="2026-11-04T14:50:56+00:00">
+  Gary Illyes and Cherry Prommawin on how 301, 302, 307 and 308 redirects affect which URL Google
+  keeps as canonical.
+</Video>
 
 Because the brand system is a living style guide, you can just say _"make the
 accent green"_ or _"switch the font to Inter"_ and the agent knows which files to
