@@ -17,6 +17,7 @@ Redirects are written once as platform-neutral CSV and compiled into the host's 
 | `"vercel"`               | `vercel.json`       | `redirects[]` and `rewrites[]` (200 rows) merged in |
 | `"amplify"`              | `redirects.json`    | `[{source,target,status}]` custom rules (below)     |
 
+- On Vercel the build owns `rewrites` too: write a rewrite as a `200` row, not in `vercel.json`.
 - **Amplify Hosting** keeps redirects as app settings, not a repo file. `redirects.json` is in the shape `aws amplify update-app --custom-rules` takes, and ends with `/<*>` → `/404.html` (`404-200`), so an unknown path gets the 404 page with a 404 status instead of the home page. Only 200/301/302 rows are kept, and wildcards (`*`, `:splat`) and placeholders (`:name`) become Amplify's `<*>` and `<name>`. To apply it on every push to `main`, set the repo variables `AMPLIFY_ROLE_ARN` (a GitHub OIDC role allowed `amplify:UpdateApp`), `AMPLIFY_APP_ID` and `AMPLIFY_REGION`; CI's `amplify-redirects` job then runs, and replaces every custom rule on the app, console ones included. Otherwise paste it into the console. This is classic Amplify Hosting; the newer Amplify Gen 3 isn't supported yet.
 - After switching platforms, the build warns about the previous platform's artifact. Delete it.
 

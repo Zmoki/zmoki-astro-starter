@@ -43,7 +43,12 @@ export async function onRequest(context: Context): Promise<Response> {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
-  const upstream = await fetch(url, { method: request.method, headers });
+  let upstream: Response;
+  try {
+    upstream = await fetch(url, { method: request.method, headers });
+  } catch {
+    return new Response("Document unavailable", { status: 502 });
+  }
   if (upstream.status === 404 || upstream.status === 403) return notFound(context);
   if (!upstream.ok && upstream.status !== 304) {
     return new Response("Document unavailable", { status: 502 });
@@ -54,6 +59,9 @@ export async function onRequest(context: Context): Promise<Response> {
     "content-disposition": `inline; filename="${name}"`,
     "x-content-type-options": "nosniff",
   });
+  // Cloudflare marks *.pages.dev (previews, the production alias) noindex, but not a
+  // Function's response, so a document there would be an indexable duplicate.
+  if (new URL(request.url).hostname.endsWith(".pages.dev")) out.set("x-robots-tag", "noindex");
   for (const key of PASS) {
     const value = upstream.headers.get(key);
     if (value) out.set(key, value);

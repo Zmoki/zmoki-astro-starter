@@ -30,6 +30,12 @@ test("readDocuments reports missing fields, bad ids and URLs as keys", () => {
   }
 });
 
+test("readDocuments rejects a legacy path with a space", () => {
+  const errors: string[] = [];
+  readDocuments({ a: { ...valid, legacy: ["/wp-content/uploads/My File.pdf"] } }, errors);
+  assert.match(errors.join("\n"), /spaces as %20/);
+});
+
 test("readDocuments reports a legacy path listed twice", () => {
   const errors: string[] = [];
   readDocuments(

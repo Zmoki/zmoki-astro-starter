@@ -27,7 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
-- Vercel: `200` redirect rows become `rewrites` instead of being skipped. `check:origin` also checks the documents store. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
+- Vercel: `200` redirect rows become `rewrites` instead of being skipped. `check:origin` also checks the documents store. **Breaking:** on Vercel, the build now owns `rewrites` in `vercel.json`; move hand-written rewrites into a CSV as `200` rows. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
 - The content-date rule: `contentModifiedDate` changes for a substantive edit, not a typo or link fix, so the sitemap's `<lastmod>` stays trustworthy; `publishDate` is the day a page first went public. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))
 - `og:type="article"` and the `article:*_time` tags now need the new `article` prop on `BaseLayout` (posts set it); resources and legal pages are `website`. The Twitter tags use `name=` instead of `property=`. Only the body and heading faces are preloaded (weights 400 and 600, upright). ([#71](https://github.com/Zmoki/zmoki-astro-starter/pull/71))
   **Breaking:** a layout of yours that should read as an article must pass `article` to `BaseLayout`.

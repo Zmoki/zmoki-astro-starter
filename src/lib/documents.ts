@@ -55,8 +55,12 @@ export function readDocuments(data: unknown, errors: string[]): DocumentRecord[]
     }
     if (!Number.isInteger(record.year)) errors.push(`${where}: missing "year" (a number)`);
     const legacy = record.legacy ?? [];
-    if (!Array.isArray(legacy) || legacy.some((p) => typeof p !== "string" || !p.startsWith("/"))) {
-      errors.push(`${where}: "legacy" must be a list of paths starting with /`);
+    if (
+      !Array.isArray(legacy) ||
+      legacy.some((p) => typeof p !== "string" || !p.startsWith("/") || /\s/.test(p))
+    ) {
+      // Redirect files split rules on whitespace, so a space must be written as %20.
+      errors.push(`${where}: "legacy" must be a list of paths starting with /, spaces as %20`);
     } else {
       for (const path of legacy as string[]) {
         const owner = legacyOwner.get(path);
