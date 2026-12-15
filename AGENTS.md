@@ -23,6 +23,7 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by an
 | `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                     |
 | `/structured-data` | add or edit schema.org JSON-LD                                                        |
 | `/images`          | host, optimize and publish content images and post covers                             |
+| `/storybook`       | add or edit component stories, run Storybook, or change how it's published            |
 | `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits  |
 
 ## Snapshot docs
@@ -42,7 +43,8 @@ This file explains how the code works and points to them, and to the skills; it 
 
 ```
 npm run dev              # dev server
-npm run build            # production build; also compiles redirects + headers and emits OG cards
+npm run dev:storybook    # Storybook for src/components/, on port 6006
+npm run build            # production build; also compiles redirects + headers, emits OG cards and publishes Storybook
 npm run preview          # serve dist/
 npm run check            # type check (astro check; plain tsc can't read .astro)
 npm run lint             # ESLint
@@ -138,6 +140,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /og/{path}.png            OG cards (built)
 /-/astro/health/          returns "ok" and the commit hash
 /-/astro/brand/{page}/    brand guide (noindex)
+/-/astro/components/      Storybook (noindex, Cloudflare only)
 /-/astro/content/         content browser (noindex)
 ```
 

@@ -5,16 +5,18 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
+    "dev:storybook": "storybook dev -p 6006",
     "start": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/publish-storybook.ts",
     "preview": "astro preview",
     "astro": "astro",
     "prebuild": "npm run build:redirects && npm run build:headers",
     "build:redirects": "node scripts/generate-redirects.ts",
     "build:headers": "node scripts/generate-headers.ts",
     "favicons": "node scripts/generate-favicons.ts",
-    "check:redirects": "node scripts/generate-redirects.ts && (test -z \"$(git status --porcelain -- public/_redirects vercel.json redirects.json functions/documents/_documents.json)\" || (echo '\\n✖ Redirect artifacts are out of date. Run: npm run build:redirects, then commit the result.' && exit 1))",
-    "check:headers": "node scripts/generate-headers.ts && (test -z \"$(git status --porcelain -- public/_headers vercel.json customHttp.yml)\" || (echo '\\n✖ Header artifacts are out of date. Run: npm run build:headers, then commit the result.' && exit 1))",
+    "check:redirects": "node scripts/generate-redirects.ts && (test -z \"$(git status --porcelain -- public/_redirects vercel.json redirects.json functions/documents/_documents.json)\" || (echo '\\n\u2716 Redirect artifacts are out of date. Run: npm run build:redirects, then commit the result.' && exit 1))",
+    "check:headers": "node scripts/generate-headers.ts && (test -z \"$(git status --porcelain -- public/_headers vercel.json customHttp.yml)\" || (echo '\\n\u2716 Header artifacts are out of date. Run: npm run build:headers, then commit the result.' && exit 1))",
     "check": "astro check",
     "check:sd": "node scripts/check-structured-data.ts",
     "check:links": "node scripts/check-links.ts",
@@ -29,7 +31,8 @@
     "lhci:desktop": "lhci autorun --collect.settings.chromeFlags='--headless' --collect.settings.emulatedFormFactor=desktop",
     "lhci:collect": "lhci collect",
     "lhci:assert": "lhci assert",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "postinstall": "patch-package"
   },
   "engines": {
     "node": ">=24"
@@ -66,6 +69,8 @@
     "@astrojs/check": "^0.9.9",
     "@fontsource/noto-sans": "^5.2.10",
     "@lhci/cli": "^0.15.1",
+    "@storybook-astro/framework": "^2.0.0",
+    "@storybook/builder-vite": "^11.0.6",
     "@types/culori": "^4.0.1",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
@@ -75,8 +80,10 @@
     "@typescript-eslint/parser": "^8.61.1",
     "eslint": "^10.5.0",
     "eslint-plugin-astro": "^1.7.0",
+    "patch-package": "^8.0.1",
     "prettier": "^3.7.4",
     "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1"
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "storybook": "^11.0.6"
   }
 }

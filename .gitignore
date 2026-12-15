@@ -29,3 +29,6 @@ tmp
 
 # wrangler pages dev (local Pages Functions)
 .wrangler/
+
+# Storybook (npm run build publishes it into dist/ instead)
+storybook-static/

@@ -1,0 +1,15 @@
+diff --git a/node_modules/@storybook-astro/framework/dist/preset.js b/node_modules/@storybook-astro/framework/dist/preset.js
+index 6a7043e..026f723 100644
+--- a/node_modules/@storybook-astro/framework/dist/preset.js
++++ b/node_modules/@storybook-astro/framework/dist/preset.js
+@@ -888,6 +888,10 @@ function forStoryBuild(integration, { dropSession = false } = {}) {
+       ...setup && {
+         "astro:config:setup": (params) => setup({
+           ...params,
++          // Astro defines these as non-enumerable, so the spread above drops them.
++          addPageExtension: params.addPageExtension,
++          addContentEntryType: params.addContentEntryType,
++          addDataEntryType: params.addDataEntryType,
+           injectRoute: () => {
+           },
+           addMiddleware: () => {
