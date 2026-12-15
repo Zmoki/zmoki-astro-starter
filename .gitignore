@@ -26,3 +26,6 @@ tmp
 
 # Generated timeline
 *-timeline.csv
+
+# wrangler pages dev (local Pages Functions)
+.wrangler/

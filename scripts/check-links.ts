@@ -3,9 +3,12 @@ import { join } from "path";
 import { site } from "../src/site.config.ts";
 import { PREVIEW_HOST_SUFFIX, previewOrigin, type Platform } from "../src/lib/deploy.ts";
 import { DIST_DIR, htmlFiles, routeForFile } from "./lib/dist-files.ts";
+import { documentHref } from "../src/lib/documents.ts";
+import { loadDocuments } from "./lib/documents.ts";
 
 // CI guard over the built site in dist/ (run after `npm run build`):
-// 1. Every relative `<a href>` resolves to a built file or a redirect source.
+// 1. Every relative `<a href>` resolves to a built file, a redirect source or a
+//    document in src/content/documents.yaml.
 // 2. No `<a href>` hard-codes our own origin (production or a preview deploy).
 //    That would send a preview's visitors to production; use `/path` instead.
 
@@ -72,6 +75,7 @@ function main(): void {
   const prodHost = new URL(site.domain).host;
   const previewSuffix = PREVIEW_HOST_SUFFIX[site.platform.deploy];
   const redirects = redirectSources();
+  const documents = new Set(loadDocuments([]).map((d) => documentHref(d.id)));
 
   // This build's preview origin, if it is one.
   const currentPreview = previewOrigin(site.platform.deploy);
@@ -118,6 +122,7 @@ function main(): void {
       const pathname = url.pathname;
       const normalized = pathname.replace(/\/$/, "") || "/";
       if (redirects.has(normalized)) continue; // 301 source, not a 404
+      if (documents.has(pathname)) continue; // served from the documents store
       if (resolves(pathname)) continue;
 
       if (!broken.has(pathname)) broken.set(pathname, new Set());

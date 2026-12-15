@@ -74,7 +74,7 @@ From an agent or other non-interactive shell, Astro starts `dev` and `preview` i
 - **Write short.** This applies to docs, skills, comments, the changelog and PR descriptions. Say each fact once, in the file that owns it, and link to it elsewhere. Use plain short sentences, with no filler, history or restating. Comments say why, not what the code does.
 - **Format before committing** (`npm run format`). The Tailwind plugin owns class order; don't reorder classes by hand. Prefix intentionally unused variables with `_`.
 - **Content dates.** `publishDate` is the day a page first went public. A substantive edit (what the page says or shows) sets `contentModifiedDate` to today; a typo, link or formatting fix doesn't. It's the sitemap's `<lastmod>`, which Google trusts only while it stays accurate.
-- **Generated files** (`public/_headers`, `public/_redirects`, `vercel.json`, `redirects.json`, `customHttp.yml`) are committed but never edited by hand. Change the source, rebuild, commit both.
+- **Generated files** (`public/_headers`, `public/_redirects`, `vercel.json`, `redirects.json`, `customHttp.yml`, `functions/documents/_documents.json`) are committed but never edited by hand. Change the source, rebuild, commit both.
 - **Changelog.** Every PR that changes the starter adds a line or two under `## [Unreleased]` in `CHANGELOG.md`: what changed and why, plus the PR link, under a Keep a Changelog heading (`Added`, `Changed`, `Fixed`, `Removed`, `Security`). No adoption steps; the PR has the code. If people who copied the starter must change their own code or content, add one **Breaking:** sentence saying what. Label a PR `no-changelog` only when there's nothing worth telling them.
 
 ### Scripts and the CSP
@@ -102,7 +102,7 @@ Pick the version by the semver rule at the top of `CHANGELOG.md` (major = people
 
 ### Site config
 
-`src/site.config.ts` holds the domain, name, default description, nav links, standing asks (`asks`, the CTA links), site owner (`organization`), contact email, repo link, copyright, and `platform` (`deploy` target and `imagesCDNHost`). Layouts, the home page, RSS, the sitemap and `astro.config.mjs` read it. The brand pages read only `site.name`; their copy is written in the pages.
+`src/site.config.ts` holds the domain, name, default description, nav links, standing asks (`asks`, the CTA links), site owner (`organization`), contact email, repo link, copyright, and `platform` (`deploy` target, `imagesCDNHost` and `documentsStore`). Layouts, the home page, RSS, the sitemap and `astro.config.mjs` read it. The brand pages read only `site.name`; their copy is written in the pages.
 
 ### Content
 
@@ -111,6 +111,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 - **`blog`**: files are `src/content/blog/{order}-{slug}.{md,mdx}`, with no subfolders (the build fails on one). A higher `order` is newer; it drives the list and prev/next links. A post's `author` is a person's id (`reference("people")`). Optional `category` is an id from `src/content/blog-categories.yaml`; `featured: true` pins the post to the blog index's hero.
 - **`resources`**: `type: "page"` renders `/resources/{slug}/`; `type: "link"` is only an outbound `url`. A resource with both `form` and `asset` is an email gate: the form backend emails the asset and redirects to `/thank-you/resources/{slug}/`, which also offers a direct download. Host assets outside the repo. This isn't access control: anyone with the URL can download.
 - **`legal`**: privacy and terms.
+- **`documents`** (`src/content/documents.yaml`): PDFs on an object store (`site.platform.documentsStore`), one record per file with its old paths. Each is served at `/documents/{id}.pdf` and its old paths 301 there, so no page names the store and a storage move breaks no links. Link one with `documentHref(id)` (`src/lib/documents.ts`), or as a resource's `asset.document`. After an edit, run `npm run build:redirects`.
 - **`blogCategories`**: a taxonomy, one keyed file (`src/content/blog-categories.yaml`: `label`, `description`). Each category has a paginated archive at `/blog/category/{id}/`. The listing rules (the featured post, page size, paths) live in `src/lib/blog.ts`, shared by the blog pages and the sitemap. Taxonomies are keyed data files referenced by id; structural switches such as a resource's `type` stay Zod enums. Astro only logs a dangling reference, so look it up through a throwing getter (`getCategory`, `getPerson`) to fail the build.
 - **`people`**: one file, `src/content/people.yaml`, keyed by id (`name`, `role`, optional `company`, `url`, `bio`, `image` on the image origin, `socials`), referenced by id, so a person is written once. A repeated id is a YAML error: a clean build (CI) fails, but locally Astro may keep the last good data, so watch for `[file-loader]` errors. A `profile` block (description and dates) turns on `/people/{id}/`, with its sitemap entry, OG card and `ProfilePage` JSON-LD; `/people/` lists everyone with one, and is noindex while that's no one. Components take `PersonProps` from `personToProps()` (`src/lib/people.ts`), never a collection entry.
 - **`robots`** (any entry): robots directives merged into the page's `<meta name="robots">`. A noindex entry also leaves the sitemap. The path-level equivalent is an `X-Robots-Tag` rule in `headers.config.ts`; the sitemap honors both (`src/lib/robots.ts`, `src/lib/noindex.ts`).
@@ -132,6 +133,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /legal/{slug}/            privacy, terms
 /people/  /people/{id}/     people with a profile
 /thank-you/{slug}/        after a form submit (noindex)
+/documents/{id}.pdf       documents, proxied from the store
 /rss.xml  /sitemap.xml  /site.webmanifest
 /og/{path}.png            OG cards (built)
 /-/astro/health/          returns "ok" and the commit hash
@@ -197,7 +199,7 @@ Analytics, forms and captcha follow the same pattern: a dispatcher component, on
 
 The build is a static `dist/` for Cloudflare Pages (the reference host), Netlify, Vercel or AWS Amplify Hosting (classic, not Gen 3), chosen by `site.platform.deploy`. Only redirects and headers are host-specific, and both compile from neutral sources:
 
-- **Redirects**: CSVs in `src/redirects/`. See `/redirects`.
+- **Redirects**: CSVs in `src/redirects/`, plus the documents. See `/redirects`. Cloudflare's `_redirects` can't proxy another host, so there `functions/documents/[file].ts`, a Pages Function, serves the documents; the other hosts use a 200 rewrite.
 - **Headers**: rules in `src/headers/headers.config.ts` (see `src/headers/README.md`): `noindex` on `/-/astro/*` and `/thank-you/*`, and the security set (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, …) on every path. If your CDN also sets security headers, remove them there to avoid duplicates.
 
 Pushing to `main` deploys, through the host's GitHub integration; PRs get preview deploys. The deployed setup and a launch checklist: `src/INFRASTRUCTURE.md`. A preview build (a PR or non-production branch, detected by `isPreviewBuild` in `src/lib/deploy.ts`) adds `noindex` to every page's robots meta, since not every host can set `X-Robots-Tag` per deployment. It's only a hint to crawlers: to keep previews private, put access control on them. Cloudflare and Netlify build with the Node from `.node-version`; Amplify needs it set in its build settings.

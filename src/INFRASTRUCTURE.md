@@ -6,15 +6,16 @@ For a new site, replace the values in the tables with yours.
 
 ## As deployed
 
-| What               | Value                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| Host               | Cloudflare Pages, project `zmoki-website-starter` (`site.platform.deploy: "cloudflare"`)                 |
-| Production         | `https://starter.zmoki.xyz`, deployed on every push to `main`                                            |
-| Previews           | every PR and branch, at `*.zmoki-website-starter.pages.dev`; `noindex` (`src/lib/deploy.ts`)             |
-| Node               | from `.node-version`, read by Cloudflare's build                                                         |
-| Image origin       | `https://images.zmoki.xyz` (an R2 bucket), read at build only (`site.platform.imagesCDNHost`, `/images`) |
-| Analytics endpoint | PostHog through `https://a.starter.zmoki.xyz` (`src/components/analytics/posthog-config.ts`)             |
-| Health check       | `/-/astro/health/` returns `ok` and the deployed commit                                                  |
+| What               | Value                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Host               | Cloudflare Pages, project `zmoki-website-starter` (`site.platform.deploy: "cloudflare"`)                                                 |
+| Production         | `https://starter.zmoki.xyz`, deployed on every push to `main`                                                                            |
+| Previews           | every PR and branch, at `*.zmoki-website-starter.pages.dev`; `noindex` (`src/lib/deploy.ts`)                                             |
+| Node               | from `.node-version`, read by Cloudflare's build                                                                                         |
+| Image origin       | `https://images.zmoki.xyz` (an R2 bucket), read at build only (`site.platform.imagesCDNHost`, `/images`)                                 |
+| Documents store    | `https://images.zmoki.xyz/starter/documents` (R2), proxied at `/documents/{id}.pdf` by a Pages Function (`site.platform.documentsStore`) |
+| Analytics endpoint | PostHog through `https://a.starter.zmoki.xyz` (`src/components/analytics/posthog-config.ts`)                                             |
+| Health check       | `/-/astro/health/` returns `ok` and the deployed commit                                                                                  |
 
 ## Environment switches
 

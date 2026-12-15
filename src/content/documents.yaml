@@ -1,0 +1,9 @@
+# Documents (PDFs) on site.platform.documentsStore, served at /documents/{id}.pdf.
+# After an edit, run `npm run build:redirects` and commit what it writes.
+# file: the object key in the store. legacy: old paths that 301 here.
+new-website-seo-checklist:
+  title: "Technical SEO checklist for new websites"
+  file: new-website-seo-checklist.pdf
+  year: 2026
+  legacy:
+    - /wp-content/uploads/2024/05/new-website-seo-checklist.pdf

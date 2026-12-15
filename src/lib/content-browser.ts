@@ -9,7 +9,7 @@ import { IMAGE_ORIGIN } from "./image-origin.ts";
 export interface BrowserCollection {
   collection: CollectionKey;
   label: string;
-  /** Reference fields and the collection each points at. */
+  /** Reference fields (dotted paths for nested ones) and the collection each points at. */
   references?: Record<string, CollectionKey>;
   /** The entry's last change, for the collection's "latest" date. */
   modified?: (data: Record<string, unknown>) => Date | undefined;
@@ -25,7 +25,12 @@ export const browserCollections: BrowserCollection[] = [
     references: { author: "people", category: "blogCategories" },
     modified: contentModified,
   },
-  { collection: "resources", label: "Resources", modified: contentModified },
+  {
+    collection: "resources",
+    label: "Resources",
+    references: { "asset.document": "documents" },
+    modified: contentModified,
+  },
   { collection: "legal", label: "Legal pages", modified: contentModified },
   {
     collection: "people",
@@ -33,6 +38,7 @@ export const browserCollections: BrowserCollection[] = [
     modified: (data) => contentModified((data.profile ?? {}) as Record<string, unknown>),
   },
   { collection: "blogCategories", label: "Blog categories" },
+  { collection: "documents", label: "Documents" },
 ];
 
 // ── Schema overview ──────────────────────────────────────────────────────────
@@ -62,20 +68,25 @@ interface ZodDef {
 const isZod = (value: unknown): value is ZodLike =>
   typeof value === "object" && value !== null && "_zod" in value;
 
-/** One field's type, unwrapping optional and default wrappers. */
-function describe(name: string, schema: ZodLike, references: Record<string, string>): SchemaField {
+/** One field's type, unwrapping optional and default wrappers. `path` is its dotted path. */
+function describe(
+  name: string,
+  schema: ZodLike,
+  references: Record<string, string>,
+  path = name,
+): SchemaField {
   let def = schema._zod.def;
   let required = true;
   while (["optional", "default", "nullable"].includes(def.type) && def.innerType) {
     if (def.type !== "nullable") required = false;
     def = def.innerType._zod.def;
   }
-  if (references[name]) {
-    return { name, type: `→ ${references[name]}${def.type === "array" ? "[]" : ""}`, required };
+  if (references[path]) {
+    return { name, type: `→ ${references[path]}${def.type === "array" ? "[]" : ""}`, required };
   }
   switch (def.type) {
     case "object":
-      return { name, type: "object", required, children: fields(def, {}) };
+      return { name, type: "object", required, children: fields(def, references, path) };
     case "array": {
       const item = def.element ? describe("item", def.element, {}) : undefined;
       return {
@@ -95,7 +106,7 @@ function describe(name: string, schema: ZodLike, references: Record<string, stri
       };
     case "pipe":
       return def.in
-        ? { ...describe(name, def.in, references), required }
+        ? { ...describe(name, def.in, references, path), required }
         : { name, type: "pipe", required };
     case "union":
       return {
@@ -110,8 +121,10 @@ function describe(name: string, schema: ZodLike, references: Record<string, stri
   }
 }
 
-function fields(def: ZodDef, references: Record<string, string>): SchemaField[] {
-  return Object.entries(def.shape ?? {}).map(([name, s]) => describe(name, s, references));
+function fields(def: ZodDef, references: Record<string, string>, prefix = ""): SchemaField[] {
+  return Object.entries(def.shape ?? {}).map(([name, s]) =>
+    describe(name, s, references, prefix ? `${prefix}.${name}` : name),
+  );
 }
 
 /** A collection's fields, from its schema as defined in src/content.config.ts. */

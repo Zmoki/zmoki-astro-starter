@@ -72,13 +72,17 @@ const resources = defineCollection({
         description: z.string(),
       })
       .optional(),
-    // The gated file, as a public URL hosted outside the repo. The thank-you page
-    // links it too, so delivery doesn't rely on the email alone. Anyone with the
-    // URL can download it: this is a lead-magnet gate, not access control.
+    // The gated file: a document (src/content/documents.yaml) or any public URL.
+    // The thank-you page links it too, so delivery doesn't rely on the email alone.
+    // Anyone with the URL can download it: a lead-magnet gate, not access control.
     asset: z
       .object({
-        url: z.string(),
+        url: z.string().optional(),
+        document: reference("documents").optional(),
         label: z.string().optional(),
+      })
+      .refine((asset) => !asset.url !== !asset.document, {
+        message: "set either url or document",
       })
       .optional(),
     robots,
@@ -145,10 +149,23 @@ const legal = defineCollection({
   }),
 });
 
+// PDFs on an object store, served at /documents/{id}.pdf (src/lib/documents.ts).
+// Pages read records through here; `npm run build:redirects` reads the same file.
+const documents = defineCollection({
+  loader: file("src/content/documents.yaml"),
+  schema: z.object({
+    title: z.string(),
+    file: z.string(),
+    year: z.number().int(),
+    legacy: z.array(z.string()).optional(),
+  }),
+});
+
 export const collections = {
   blog,
   resources,
   legal,
   people,
   blogCategories,
+  documents,
 };

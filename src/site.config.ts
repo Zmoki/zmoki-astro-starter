@@ -78,5 +78,10 @@ export const site = {
      * See the /images skill.
      */
     imagesCDNHost: "https://images.zmoki.xyz",
+    /**
+     * Where documents (PDFs) live, e.g. a bucket folder. A full URL, or "" with no
+     * documents. Pages link them at /documents/{id}.pdf; see src/content/documents.yaml.
+     */
+    documentsStore: "https://images.zmoki.xyz/starter/documents",
   },
 } as const;
