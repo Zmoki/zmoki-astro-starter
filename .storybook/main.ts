@@ -3,6 +3,16 @@ import type { StorybookConfig } from "@storybook-astro/framework";
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.ts"],
   framework: { name: "@storybook-astro/framework", options: {} },
+  // The brand guide first: Storybook opens on its overview.
+  storySorts: [
+    {
+      order: [
+        "Brand",
+        ["Overview", "Color", "Typography", "Forms", "Components", "Voice", "OG images"],
+        "Components",
+      ],
+    },
+  ],
   // On by default; it would report every dev run, CI run and deploy.
   core: { disableTelemetry: true },
 };

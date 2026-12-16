@@ -1,8 +1,8 @@
 import { site } from "../site.config.ts";
 import { VIDEO_PLAYER_ORIGINS, VIDEO_THUMBNAIL_HOSTS } from "./video.ts";
 
-/** Where the static Storybook is published, next to the brand guide. */
-export const STORYBOOK_PATH = "/-/astro/components/";
+/** Where the static Storybook, with the brand guide in it, is published. */
+export const STORYBOOK_PATH = "/-/astro/brand/";
 
 /**
  * Storybook's pages need inline scripts and to frame their own story iframe, so the
@@ -26,3 +26,11 @@ export const storybookCsp = [
   "object-src 'none'",
   "base-uri 'self'",
 ].join("; ");
+
+/** The brand guide's pages, as Storybook story ids (`Brand/<Title>` stories in src/brand/). */
+export type BrandPageId =
+  "overview" | "color" | "typography" | "forms" | "components" | "voice" | "og-images";
+
+/** A brand page's URL in the published Storybook. Open it with target="_top" from a story. */
+export const brandPageHref = (id: BrandPageId) =>
+  `${STORYBOOK_PATH}?path=/story/brand-${id}--${id}`;

@@ -1,6 +1,5 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
-import { site } from "@/site.config";
+import BrandPage from "@/brand/BrandPage.astro";
 
 // Copies of what src/components/forms/brevo.astro renders. Keep them in sync.
 const labelClass = "text-sm font-medium";
@@ -12,18 +11,9 @@ const buttonClass =
   "rounded-lg bg-zmoki-indigo-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-zmoki-indigo-700";
 ---
 
-<BrandLayout
-  title="Brand — Forms"
-  description={`${site.name} form components, states, and patterns`}
->
+<BrandPage>
   <header class="border-zmoki-indigo-100 bg-zmoki-indigo-50 text-zmoki-stone-900 mb-8 rounded-2xl border px-6 py-10 shadow-sm md:px-10">
-    <a
-      href="/-/astro/brand/"
-      class="text-zmoki-indigo-600 hover:text-zmoki-indigo-700 text-xs underline underline-offset-2"
-    >
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Forms</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Forms</h1>
     <p class="text-zmoki-stone-700 mt-4 max-w-2xl text-xl md:text-2xl">
       Inputs, labels, and the action button. The newsletter signup (
       <code class="rounded bg-white px-1.5 py-0.5 text-base">Form</code>) is the canonical example —
@@ -118,11 +108,19 @@ const buttonClass =
       />
       <label for="demo-consent" class="text-zmoki-stone-700 text-xs">
         By checking this box, I acknowledge that I have read, understood, and agree to the{" "}
-        <a href="/legal/terms/" class="text-zmoki-indigo-600 underline underline-offset-2">
+        <a
+          href="/legal/terms/"
+          target="_top"
+          class="text-zmoki-indigo-600 underline underline-offset-2"
+        >
           Terms of Service
         </a>{" "}
         and{" "}
-        <a href="/legal/privacy/" class="text-zmoki-indigo-600 underline underline-offset-2">
+        <a
+          href="/legal/privacy/"
+          target="_top"
+          class="text-zmoki-indigo-600 underline underline-offset-2"
+        >
           Privacy Policy
         </a>
         .
@@ -216,7 +214,7 @@ const buttonClass =
       </li>
     </ul>
   </section>
-</BrandLayout>
+</BrandPage>
 
 <script>
   (function () {

@@ -2,32 +2,27 @@
 
 Add a guide when the brand gains a concern the existing pages don't cover, e.g. iconography, imagery, motion, spacing & layout, data viz, accessibility, logo usage.
 
-A guide is a page under `src/pages/-/astro/brand/` on `BrandLayout`, linked from the brand index. Everything under `/-/astro/*` is already `noindex`.
+A guide is an Astro component in `src/brand/` with a story, shown in Storybook under Brand and linked from the Overview.
 
 ## Steps
 
-1. **Create `src/pages/-/astro/brand/<name>.astro`.** Copy `voice.astro` for a mostly-prose guide or `components.astro` for example-and-recipe blocks. Follow the house pattern:
-   - `BrandLayout` with `title` (`Brand — <Name>`) and `description`.
-   - Header: a back-link `← {site.name} brand` to `/-/astro/brand/` (`import { site } from "@/site.config"`), an `<h1>`, a one-line intro.
+1. **Create `src/brand/<Name>.astro`.** Copy `Voice.astro` for a mostly-prose guide or `Components.astro` for example-and-recipe blocks. Follow the house pattern:
+   - Wrap it in `<BrandPage>`.
+   - Header: an `<h1>` and a one-line intro.
    - Editable content as frontmatter data (arrays/objects), mapped in the markup.
    - `zmoki-*` utilities only, the soft card recipe (`border border-zmoki-stone-200` + `shadow-sm` + rounded), and WCAG AA for new pairs (`references/colors.md`).
+   - Links to other pages need `target="_top"`; a story renders in an iframe.
 
-2. **Register it** in the `sections` array of `src/pages/-/astro/brand/index.astro`:
+2. **Add `src/brand/<Name>.stories.ts`.** Copy `Voice.stories.ts`: title `Brand/<Name>`, one story exported as `<Name>`, so the sidebar shows a single page.
 
-   ```js
-   {
-     title: "Iconography",
-     summary: "One line on what this guide covers.",
-     href: "/-/astro/brand/iconography/",
-     accent: "bg-zmoki-indigo-600",
-   },
-   ```
+3. **Register it:**
+   - its id (the title, kebab-cased) in `BrandPageId` in `src/lib/storybook.ts`;
+   - its place in `storySorts` in `.storybook/main.ts`;
+   - a card in the `sections` array of `src/brand/Overview.astro`, with `href: brandPageHref("<id>")`. `href: null` renders a dashed "Coming soon" card, for stubbing a guide.
 
-   `href: null` renders a dashed "Coming soon" card, for stubbing a guide.
+4. **If the guide documents code**, note where it lives and keep them in sync, like the other guides.
 
-3. **If the guide documents code**, note where it lives and keep them in sync, like the other guides.
-
-4. **Update the lists of brand pages**: the guideline table in `SKILL.md` (plus a reference file here if the guide needs a workflow), and `AGENTS.md` → URLs or `SETUP.md` → Brand if they list the brand pages individually.
+5. **Update the lists of brand pages**: the guideline table in `SKILL.md` (plus a reference file here if the guide needs a workflow), the `brandPages` cards on the home page (`src/pages/index.astro`), and `SETUP.md` → Brand if it lists them.
 
 ## Verify
 
@@ -36,4 +31,4 @@ npm run check
 npm run build
 ```
 
-Then `/run`, open `/-/astro/brand/`, and follow the new card to the page. It should look and sound like the rest of the guide.
+Then `npm run dev:storybook`, open Brand → Overview, and follow the new card to the page. It should look and sound like the rest of the guide.

@@ -26,6 +26,7 @@ import formspree from "@thesvg/icons/formspree";
 import github from "@thesvg/icons/github";
 import cloudflare from "@thesvg/icons/cloudflare";
 import recaptcha from "@thesvg/icons/recaptcha";
+import { STORYBOOK_PATH, brandPageHref, storybookPublished } from "@/lib/storybook";
 // Also read by the OG card and the sitemap.
 export const meta = {
   path: "",
@@ -212,36 +213,39 @@ const platformAgnostic: {
   },
 ];
 
+// The brand guide lives in Storybook, published on Cloudflare only; elsewhere the
+// cards render without links.
+const BrandCard = storybookPublished ? "a" : "div";
 const brandPages = [
   {
     title: "Color",
     summary: "A warm, minimal token system. Ivory canvas and a single indigo accent.",
-    href: "/-/astro/brand/color/",
+    href: brandPageHref("color"),
   },
   {
     title: "Typography",
     summary: `${fonts.sans.name} throughout. One clean sans for headings, body, and labels.`,
-    href: "/-/astro/brand/typography/",
+    href: brandPageHref("typography"),
   },
   {
     title: "Forms",
     summary: "Inputs, labels, the action button, focus and error states.",
-    href: "/-/astro/brand/forms/",
+    href: brandPageHref("forms"),
   },
   {
     title: "Components",
     summary: "Nav, footer, hero, cards, links, and buttons as reusable blocks.",
-    href: "/-/astro/brand/components/",
+    href: brandPageHref("components"),
   },
   {
     title: "Voice & tone",
     summary: "How the site sounds. Clear, honest, helpful, human.",
-    href: "/-/astro/brand/voice/",
+    href: brandPageHref("voice"),
   },
   {
     title: "OG images",
     summary: "Social-share cards. Templates, anatomy, and where they come from.",
-    href: "/-/astro/brand/og/",
+    href: brandPageHref("og-images"),
   },
 ];
 
@@ -498,23 +502,24 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
             lets Claude Code or any agent evolve it end to end. Recolor the palette, swap fonts,
             rewrite the voice, and keep the guideline and the implementation in sync.
           </p>
-          <div class="mt-8">
-            <Button href="/-/astro/brand/" size="lg" rel="nofollow">
-              Open the brand system →
-            </Button>
-          </div>
+          {storybookPublished && (
+            <div class="mt-8">
+              <Button href={STORYBOOK_PATH} size="lg" rel="nofollow">
+                Open the brand system →
+              </Button>
+            </div>
+          )}
         </div>
         <ul class="grid gap-3 sm:grid-cols-2">
           {brandPages.map((page) => (
             <li>
-              <a
-                href={page.href}
-                rel="nofollow"
+              <BrandCard
+                {...(storybookPublished && { href: page.href, rel: "nofollow" })}
                 class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
               >
                 <span class="font-semibold">{page.title}</span>
                 <span class="text-zmoki-stone-500 mt-1 text-sm">{page.summary}</span>
-              </a>
+              </BrandCard>
             </li>
           ))}
         </ul>

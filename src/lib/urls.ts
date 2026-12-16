@@ -39,8 +39,8 @@ export interface SiteUrls {
 }
 
 export function siteUrls(astro: AstroGlobal): SiteUrls {
-  // astro.config sets `site`, so Astro.site is always defined here.
-  const siteOrigin = astro.site as URL;
+  // astro.config sets `site`; Storybook's dev renderer doesn't load that config.
+  const siteOrigin = astro.site ?? new URL(site.domain);
   const currentOrigin = resolveCurrentOrigin(astro, siteOrigin);
 
   return {

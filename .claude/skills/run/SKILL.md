@@ -48,11 +48,12 @@ Never free a port by killing whatever listens on it.
 
 ## Key routes
 
-| Route                  | What it tests                   |
-| ---------------------- | ------------------------------- |
-| `<url>/-/astro/health` | Health: "ok" + commit hash      |
-| `<url>/`               | Landing page                    |
-| `<url>/blog/`          | Blog list                       |
-| `<url>/blog/<slug>/`   | A post (PostLayout)             |
-| `<url>/rss.xml`        | RSS feed                        |
-| `<url>/-/astro/brand/` | Brand / design-system reference |
+| Route                  | What it tests              |
+| ---------------------- | -------------------------- |
+| `<url>/-/astro/health` | Health: "ok" + commit hash |
+| `<url>/`               | Landing page               |
+| `<url>/blog/`          | Blog list                  |
+| `<url>/blog/<slug>/`   | A post (PostLayout)        |
+| `<url>/rss.xml`        | RSS feed                   |
+
+The brand guide and the component stories are in Storybook, not the dev server: `npm run dev:storybook` (`/storybook`).

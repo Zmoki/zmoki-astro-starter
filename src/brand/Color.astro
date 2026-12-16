@@ -1,7 +1,6 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import BrandPage from "@/brand/BrandPage.astro";
 import { colors, paletteNames, customPaletteNames } from "@/design-tokens.mjs";
-import { site } from "@/site.config";
 
 // The same tokens Tailwind generates its utilities from, so this page can't drift.
 const palette = colors as Record<string, Record<string, string>>;
@@ -21,21 +20,17 @@ const families = (names: string[]) =>
   names.map((name) => ({ name, key: `zmoki-${name}`, shades: shadesFor(name) }));
 ---
 
-<BrandLayout title="Brand — Color" description={`${site.name} brand color palette and tokens`}>
+<BrandPage>
   <header class="border-zmoki-stone-200 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
-    <a href="/-/astro/brand/" class="text-zmoki-indigo-100 text-xs font-medium tracking-normal">
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Color</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Color</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
       The palette is Tailwind's default colors, namespaced under the{" "}
       <code class="font-mono">zmoki-</code> prefix — every group available as{" "}
-      <code class="font-mono">zmoki-slate</code>,<code class="font-mono">zmoki-indigo</code>,{" "}
+      <code class="font-mono">zmoki-slate</code>, <code class="font-mono">zmoki-indigo</code>,{" "}
       <code class="font-mono">zmoki-stone</code>, and so on, each a full 50→950 scale. The system is{" "}
       <strong>warm and minimal</strong>: an ivory canvas (<code class="font-mono">zmoki-cream</code>
-      ), soft white cards, and a single
-      <code class="font-mono">zmoki-indigo</code> accent — the other ramps wait until you want more
-      color. No inline hex — only the utility classes.
+      ), soft white cards, and a single <code class="font-mono">zmoki-indigo</code> accent — the
+      other ramps wait until you want more color. No inline hex — only the utility classes.
     </p>
   </header>
 
@@ -153,6 +148,8 @@ const families = (names: string[]) =>
       your base on
       <a
         href="https://www.colorhexa.com/"
+        target="_blank"
+        rel="noopener"
         data-external="true"
         class="text-zmoki-indigo-600 font-medium underline"
       >
@@ -173,6 +170,8 @@ const families = (names: string[]) =>
       Check pairs with the
       <a
         href="https://www.figma.com/color-contrast-checker/"
+        target="_blank"
+        rel="noopener"
         data-external="true"
         class="text-zmoki-indigo-600 font-medium underline"
       >
@@ -181,4 +180,4 @@ const families = (names: string[]) =>
       .
     </p>
   </section>
-</BrandLayout>
+</BrandPage>

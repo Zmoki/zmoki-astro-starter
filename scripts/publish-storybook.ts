@@ -1,4 +1,4 @@
-// postbuild: builds the static Storybook into dist/-/astro/components/.
+// postbuild: builds the static Storybook, with the brand guide, into dist/-/astro/brand/.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
