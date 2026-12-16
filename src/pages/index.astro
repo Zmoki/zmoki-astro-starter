@@ -515,7 +515,10 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
             <li>
               <BrandCard
                 {...(storybookPublished && { href: page.href, rel: "nofollow" })}
-                class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                class:list={[
+                  "border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm",
+                  storybookPublished && "transition-shadow hover:shadow-md",
+                ]}
               >
                 <span class="font-semibold">{page.title}</span>
                 <span class="text-zmoki-stone-500 mt-1 text-sm">{page.summary}</span>

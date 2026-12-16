@@ -4,7 +4,7 @@ description: Work on the site's brand guidelines. The living guideline is the Br
 
 # Brand
 
-The brand guideline is the internal, `noindex` style guide under `/-/astro/brand/`. It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
+The brand guideline is the Brand section of Storybook: pages in `src/brand/`, each rendered as a story. Open it with `npm run dev:storybook`; it's published, noindex, at `/-/astro/brand/` on Cloudflare (`/storybook`). It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
 
 The pages read the site name from `site.name` (`src/site.config.ts`); the rest of the copy is written in the pages themselves.
 
