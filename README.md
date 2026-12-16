@@ -25,19 +25,19 @@ An Astro starter for personal and project websites (posts, resources, legal page
 - Analytics (PostHog and Google Tag Manager built in, several at once), forms (Brevo) and captcha (Cloudflare Turnstile) sit behind small dispatchers, so swapping one is a single component.
 - Content images can live on any bucket or CDN; Astro optimizes them at build.
 
-**Brand system.** An internal style guide at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards), rendered from the same design tokens the site uses. Fonts are self-hosted.
+**Brand system.** An internal style guide in Storybook, next to every component's stories, at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards). It renders from the same design tokens the site uses. Fonts are self-hosted.
 
 **Fast and locked down.** Static output, Lighthouse 100 in all four categories (checked in CI), and security headers including a strict CSP with no inline scripts.
 
 ## Working with an AI agent
 
-[`AGENTS.md`](./AGENTS.md) is the technical guide every coding agent reads (`CLAUDE.md` imports it), and `.claude/skills/` holds eight task playbooks in plain Markdown. A session looks like this:
+[`AGENTS.md`](./AGENTS.md) is the technical guide every coding agent reads (`CLAUDE.md` imports it), and `.claude/skills/` holds nine task playbooks in plain Markdown. A session looks like this:
 
 ```
 > Re-skin the site to a green accent
   Claude reads the /brand skill, swaps zmoki-indigo for zmoki-emerald,
   checks WCAG AA contrast on every affected pair, and shows you
-  /-/astro/brand/color/ to review.
+  Brand → Color in Storybook to review.
 
 > Redirect /my-old-post to /blog/new-post
   Claude reads the /redirects skill, adds a row to src/redirects/blog.csv,
@@ -74,8 +74,9 @@ src/
 ├── content.config.ts  # content collection schemas
 ├── content/           # blog/, resources/, legal/
 ├── components/        # components, plus analytics/, forms/, captcha/ providers
-├── layouts/           # Base, Post, Resource, Legal, Brand
-├── pages/             # routes, including the /-/astro/brand/ guide
+├── layouts/           # Base, Post, Resource, Legal, Internal
+├── pages/             # routes
+├── brand/             # the brand guide's pages, shown in Storybook
 ├── lib/               # URLs, page registry, robots, inline scripts
 ├── og/                # social card templates and manifest
 ├── headers/           # response-header rules

@@ -1,24 +1,26 @@
 ---
-description: Work on the site's brand guidelines. The living guideline is the internal style guide under /-/astro/brand/ (color, typography, forms, components, voice & tone) — this skill orients you there and helps you improve or adapt it, keeping the implementation in sync. Use when the user wants to evolve the brand: recolor/re-skin, define a custom brand color, swap fonts, rewrite voice/tone or house style, adapt components/forms, add a new guide/section, or edit any brand page.
+description: Work on the site's brand guidelines. The living guideline is the Brand section of Storybook, published at /-/astro/brand/ (color, typography, forms, components, voice & tone) — this skill orients you there and helps you improve or adapt it, keeping the implementation in sync. Use when the user wants to evolve the brand: recolor/re-skin, define a custom brand color, swap fonts, rewrite voice/tone or house style, adapt components/forms, add a new guide/section, or edit any brand page.
 ---
 
 # Brand
 
-The brand guideline is the internal, `noindex` style guide under `/-/astro/brand/`. It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
+The brand guideline is the Brand section of Storybook: pages in `src/brand/`, each rendered as a story. Open it with `npm run dev:storybook`; it's published, noindex, at `/-/astro/brand/` on Cloudflare (`/storybook`). It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
 
 The pages read the site name from `site.name` (`src/site.config.ts`); the rest of the copy is written in the pages themselves.
 
 ## Guideline pages
 
-| Page (`/-/astro/brand/…`) | File                                       | Covers                                   |
-| ------------------------- | ------------------------------------------ | ---------------------------------------- |
-| `index/`                  | `src/pages/-/astro/brand/index.astro`      | Home: section cards and summaries        |
-| `color/`                  | `src/pages/-/astro/brand/color.astro`      | Palette, swatches, usage conventions     |
-| `typography/`             | `src/pages/-/astro/brand/typography.astro` | Typefaces, roles, prose specimen         |
-| `forms/`                  | `src/pages/-/astro/brand/forms.astro`      | Inputs, labels, action button, states    |
-| `components/`             | `src/pages/-/astro/brand/components.astro` | Nav, footer, hero, cards, links, buttons |
-| `voice/`                  | `src/pages/-/astro/brand/voice.astro`      | Voice pillars, house style, rewrites     |
-| `og/`                     | `src/pages/-/astro/brand/og.astro`         | OG / social cards: templates and anatomy |
+| Storybook page (Brand →) | File                         | Covers                                   |
+| ------------------------ | ---------------------------- | ---------------------------------------- |
+| Overview                 | `src/brand/Overview.astro`   | Home: section cards and summaries        |
+| Color                    | `src/brand/Color.astro`      | Palette, swatches, usage conventions     |
+| Typography               | `src/brand/Typography.astro` | Typefaces, roles, prose specimen         |
+| Forms                    | `src/brand/Forms.astro`      | Inputs, labels, action button, states    |
+| Components               | `src/brand/Components.astro` | Nav, footer, hero, cards, links, buttons |
+| Voice                    | `src/brand/Voice.astro`      | Voice pillars, house style, rewrites     |
+| OG images                | `src/brand/OgImages.astro`   | OG / social cards: templates and anatomy |
+
+Each page has a `<Name>.stories.ts` beside it. Link between pages with `brandPageHref()` (`src/lib/storybook.ts`) and `target="_top"`, since a story renders in an iframe.
 
 ## Where each guideline is implemented
 
@@ -26,12 +28,12 @@ The pages read the site name from `site.name` (`src/site.config.ts`); the rest o
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Color            | `src/design-tokens.mjs` (the `zmoki-*` scales) → Tailwind utilities                                                                                               |
 | Typography       | `src/design-tokens.mjs` (`fonts`: names + CSS variables), `astro.config.mjs` (`fonts`: provider + axes), `tailwind.config.mjs` (`fontFamily`, `headingFontStack`) |
-| Voice & tone     | `voice.astro` itself; nothing else                                                                                                                                |
+| Voice & tone     | `Voice.astro` itself; nothing else                                                                                                                                |
 | Components/forms | The real components in `src/components/` and `src/layouts/`                                                                                                       |
 
 ## Workflow
 
-1. **Orient.** `/run` and open the guideline page you're changing. Its `.astro` frontmatter usually holds the data you'll edit.
+1. **Orient.** `npm run dev:storybook` and open the guideline page you're changing. Its `.astro` frontmatter usually holds the data you'll edit.
 2. **Agree the direction with the user** when it's open (which color, which font, what voice).
 3. **Change the guideline and its implementation together**, following the task reference:
    - Recolor, re-skin, custom brand color → `references/colors.md`
@@ -59,4 +61,4 @@ npm run check
 npm run build
 ```
 
-Then `/run` and compare the guideline page you changed with a couple of real pages (`/`, a blog post). Each task reference adds its own checks.
+Then open the guideline page you changed in `npm run dev:storybook` and compare it with a couple of real pages via `/run` (`/`, a blog post). Each task reference adds its own checks.

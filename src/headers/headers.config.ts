@@ -15,6 +15,7 @@ import { POSTHOG_CSP } from "../components/analytics/posthog-config.ts";
 import { GTM_CSP } from "../components/analytics/gtm-config.ts";
 import { TURNSTILE_CSP } from "../components/captcha/turnstile-config.ts";
 import { VIDEO_CSP, VIDEO_PLAYER_ORIGINS } from "../lib/video.ts";
+import { STORYBOOK_PATH, storybookCsp, storybookPublished } from "../lib/storybook.ts";
 
 // ── Content-Security-Policy ───────────────────────────────────────────────────
 // script-src has no 'unsafe-inline': bundled scripts are 'self', and the inline
@@ -114,8 +115,9 @@ export interface HeaderRule {
   removeHeaders?: string[];
 }
 
-/** Header rules, applied in order. Later rules do not override earlier ones on
- *  Cloudflare/Netlify (all matching blocks apply), so keep names unique per path. */
+/** Header rules, applied in order. On Cloudflare/Netlify all matching blocks apply,
+ *  so keep names unique per path; a later Cloudflare rule can replace one with
+ *  removeHeaders plus a new value. */
 export const headerRules: HeaderRule[] = [
   {
     source: "/thank-you/*",
@@ -138,4 +140,17 @@ export const headerRules: HeaderRule[] = [
       "Permissions-Policy": permissionsPolicy,
     },
   },
+  // After `/*`: Cloudflare only detaches headers set by earlier rules.
+  ...(storybookPublished
+    ? [
+        {
+          source: `${STORYBOOK_PATH}*`,
+          removeHeaders: ["Content-Security-Policy", "X-Frame-Options"],
+          headers: {
+            "Content-Security-Policy": storybookCsp,
+            "X-Frame-Options": "SAMEORIGIN",
+          },
+        },
+      ]
+    : []),
 ];

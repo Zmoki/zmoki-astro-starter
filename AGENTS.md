@@ -14,16 +14,17 @@ Stack: Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX, Satori + resvg 
 
 Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by any tool (Claude Code loads them as `/name`). **Before doing one of these tasks, read its skill and follow it.** It's the source of truth for that task; this file only summarizes.
 
-| Skill              | Use it to                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `/run`             | start the dev server and check a change in the browser                                |
-| `/brand`           | change colors, typography, voice and tone, or the brand pages under `/-/astro/brand/` |
-| `/redirects`       | add or edit redirects                                                                 |
-| `/og-images`       | change the social-share cards                                                         |
-| `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                     |
-| `/structured-data` | add or edit schema.org JSON-LD                                                        |
-| `/images`          | host, optimize and publish content images and post covers                             |
-| `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits  |
+| Skill              | Use it to                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `/run`             | start the dev server and check a change in the browser                               |
+| `/brand`           | change colors, typography, voice and tone, or the brand guide pages in `src/brand/`  |
+| `/redirects`       | add or edit redirects                                                                |
+| `/og-images`       | change the social-share cards                                                        |
+| `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                    |
+| `/structured-data` | add or edit schema.org JSON-LD                                                       |
+| `/images`          | host, optimize and publish content images and post covers                            |
+| `/storybook`       | add or edit stories, run Storybook, or change how it's published                     |
+| `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits |
 
 ## Snapshot docs
 
@@ -42,7 +43,8 @@ This file explains how the code works and points to them, and to the skills; it 
 
 ```
 npm run dev              # dev server
-npm run build            # production build; also compiles redirects + headers and emits OG cards
+npm run dev:storybook    # Storybook for src/components/, on port 6006
+npm run build            # production build; also compiles redirects + headers, emits OG cards and publishes Storybook
 npm run preview          # serve dist/
 npm run check            # type check (astro check; plain tsc can't read .astro)
 npm run lint             # ESLint
@@ -137,7 +139,7 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /rss.xml  /sitemap.xml  /site.webmanifest
 /og/{path}.png            OG cards (built)
 /-/astro/health/          returns "ok" and the commit hash
-/-/astro/brand/{page}/    brand guide (noindex)
+/-/astro/brand/           Storybook: brand guide and components (noindex, Cloudflare only)
 /-/astro/content/         content browser (noindex)
 ```
 
@@ -147,13 +149,13 @@ A page is a `Hero` followed by `Section`s (`src/components/`); no page or layout
 
 - **`Hero`** is the page header and its only `<h1>`. `shape="page"` (default) is a centered card in the reading column, for hubs, posts and standalone pages; `shape="detail"` is left-aligned at the landing width with an `aside` slot (the home page). Props `title` and `text` take HTML; `crumbs` adds the breadcrumb; slots `eyebrow` (above the title) and the default slot (below the text).
 - **`Section`** is a full-bleed band that owns its width, background and padding, with no margins. `tone`: light, tinted (white) or dark (indigo, `data-tone="dark"`; write `tone-dark:` utilities for ink on it). `width`: wide, or read for prose; both widths live in `src/lib/page-model.ts`, shared with Hero. `body="raw"` when the page lays out the body itself; otherwise a vertical stack. `band` becomes `data-band`, the analytics `location`. Slots: `header` (centered), default, `footer`.
-- A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (`BrandLayout`) is an internal canvas and keeps its own layout.
+- A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (in Storybook) and the internal tools (`InternalLayout`) keep their own layout.
 
 ### Layouts
 
 - **`BaseLayout`**: every page's shell (nav, footer, fonts, meta, analytics). Its `<main>` is bare. Notable props: `canonical` (`true` = own URL, `false` = none, a string = another URL), `robots`, `article` (`og:type="article"` and the `article:*_time` tags; posts set it, other dated pages stay `website`). A `head` slot (`<Fragment slot="head">`) adds page-specific tags, such as an LCP preload; the other layouts forward it.
 - **`PostLayout`**, **`ResourceLayout`**, **`LegalLayout`** wrap it. `PostLayout` adds the `BlogPosting` JSON-LD, author bio, prev/next links and the `post_viewed` event. All three open with `<Breadcrumbs>`, which renders the trail and its `BreadcrumbList`. Every JSON-LD type and the pages that carry it: `src/STRUCTURED-DATA.md`.
-- **`BrandLayout`**: a bare, noindex canvas for the brand pages and the content browser.
+- **`InternalLayout`**: a bare, noindex canvas for the internal tools under `/-/astro/` (the content browser).
 
 Every absolute URL (canonical, `og:url`, OG image, JSON-LD) comes from `siteUrls(Astro)` in `src/lib/urls.ts`. `absoluteUrl()` uses the production origin. `currentAbsoluteUrl()` uses the origin of the current deployment, so OG images resolve on dev servers and preview deploys (`src/lib/deploy.ts` detects the host's preview URL).
 

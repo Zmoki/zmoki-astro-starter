@@ -1,5 +1,5 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import BrandPage from "@/brand/BrandPage.astro";
 import Button from "@/components/Button.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
@@ -19,15 +19,9 @@ const [samplePost] = await getPostsNewestFirst();
 const sampleHrefs = Array.from({ length: 12 }, () => "#");
 ---
 
-<BrandLayout
-  title="Brand — Components"
-  description={`${site.name} reusable components: cards, links, buttons, panels, and meta labels`}
->
+<BrandPage>
   <header class="border-zmoki-indigo-100 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
-    <a href="/-/astro/brand/" class="text-xs font-medium tracking-normal text-white/70">
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Components</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Components</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
       The reusable building blocks and their conventions — nav, footer, hero, cards, links, buttons,
       and meta labels. Bright and warm: white cards on an ivory canvas, soft stone borders, rounded
@@ -360,4 +354,4 @@ const sampleHrefs = Array.from({ length: 12 }, () => "#");
       </li>
     </ul>
   </section>
-</BrandLayout>
+</BrandPage>

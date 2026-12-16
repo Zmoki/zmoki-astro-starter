@@ -1,6 +1,6 @@
 # Brand — typography (font swap)
 
-The guideline is `/-/astro/brand/typography/`. Open it first (`/run`) and update it in step 4.
+The guideline is Brand → Typography in Storybook. Open it first (`npm run dev:storybook`) and update it in step 4.
 
 The site uses three Tailwind families with fixed roles:
 
@@ -71,15 +71,15 @@ Templates never name a family; they use the CSS variables:
   const headingFontStack = `var(${fonts.sans.variable})`;
   ```
 
-If you rename a `cssVariable` or add/remove a family, update the `<Font cssVariable="…" />` tags in both `src/layouts/BaseLayout.astro` and `src/layouts/BrandLayout.astro` (the sans face carries `preload`). Changing only `name` or weights needs no layout edit.
+If you rename a `cssVariable` or add/remove a family, update the `<Font cssVariable="…" />` tags in both `src/layouts/BaseLayout.astro` and `src/layouts/InternalLayout.astro` (the sans face carries `preload`). Storybook reads the fonts from `astro.config.mjs`. Changing only `name` or weights needs no layout edit.
 
 ## 4. Brand specimen and docs
 
 Family names render from step 1 automatically. Edit the copy that describes the typeface's character:
 
-- `src/pages/-/astro/brand/typography.astro`: intro prose, the font-pairing cards (weight/character notes), the prose specimen.
-- `src/pages/-/astro/brand/index.astro`: the Typography card `summary`.
-- `src/pages/-/astro/brand/components.astro`: check the heading specimens still read well.
+- `src/brand/Typography.astro`: intro prose, the font-pairing cards (weight/character notes), the prose specimen.
+- `src/brand/Overview.astro`: the Typography card `summary`.
+- `src/brand/Components.astro`: check the heading specimens still read well.
 - `SETUP.md` → Brand and `AGENTS.md` → Styling, if they describe the type.
 
 ## 5. OG card font
@@ -102,7 +102,7 @@ ls dist/_astro/fonts/
 grep -rho "font-family:[^;}]*fallback[^;}]*" dist/**/*.html | sort -u | head
 ```
 
-Reload `/-/astro/brand/typography/` via `/run`. To check layout shift, run `npm run build && npm run lhci:desktop` and confirm the home page's `cumulative-layout-shift` stays low (the hero shifts most easily).
+Reload Brand → Typography in `npm run dev:storybook`. To check layout shift, run `npm run build && npm run lhci:desktop` and confirm the home page's `cumulative-layout-shift` stays low (the hero shifts most easily).
 
 ## Notes
 

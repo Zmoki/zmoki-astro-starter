@@ -1,17 +1,22 @@
 import { readdirSync } from "fs";
 import { join } from "path";
+import { STORYBOOK_PATH } from "../../src/lib/storybook.ts";
 
 // dist/ walking shared by the post-build CI checks.
 
 export const DIST_DIR = "dist";
+
+// The published Storybook is generated tooling, not site pages.
+const STORYBOOK_DIR = join(DIST_DIR, STORYBOOK_PATH);
 
 /** Recursively collect every .html file under a directory (default: dist/). */
 export function htmlFiles(dir: string = DIST_DIR): string[] {
   const files: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...htmlFiles(path));
-    else if (entry.isFile() && entry.name.endsWith(".html")) files.push(path);
+    if (entry.isDirectory()) {
+      if (join(path, "/") !== STORYBOOK_DIR) files.push(...htmlFiles(path));
+    } else if (entry.isFile() && entry.name.endsWith(".html")) files.push(path);
   }
   return files;
 }

@@ -2,7 +2,7 @@
 
 Shift the accent, recolor the canvas and greys, or add a custom brand color.
 
-The guideline is `/-/astro/brand/color/`. Open it first (`/run`); it renders live from the tokens. Update its convention copy along with the tokens.
+The guideline is Brand → Color in Storybook (`src/brand/Color.astro`). Open it first (`npm run dev:storybook`); it renders live from the tokens. Update its convention copy along with the tokens.
 
 Every color is a `zmoki-*` scale (`50`→`950`) defined in `src/design-tokens.mjs`. All of Tailwind's default palettes are already there as `zmoki-<name>`. The starter uses three: `zmoki-cream` (the ivory canvas, a custom scale), `zmoki-stone` (warm greys for ink and borders) and `zmoki-indigo` (the accent).
 
@@ -31,7 +31,7 @@ const customPalettes = {
 };
 ```
 
-This generates `zmoki-brand-*` utilities and adds the scale to `/-/astro/brand/color/` (via `customPaletteNames`).
+This generates `zmoki-brand-*` utilities and adds the scale to Brand → Color (via `customPaletteNames`).
 
 ## Step 3 — Check contrast (WCAG AA)
 
@@ -82,4 +82,4 @@ Run the verify block from `SKILL.md`, then:
 grep -oE "\.bg-<target>-600\{[^}]*\}" dist/_astro/*.css | head -1
 ```
 
-`/run` and check `/-/astro/brand/color/`, `/` and a blog post. Recheck at least ink-on-bg and white-on-CTA at the shipped shades.
+Check Brand → Color in `npm run dev:storybook`, then `/` and a blog post via `/run`. Recheck at least ink-on-bg and white-on-CTA at the shipped shades.

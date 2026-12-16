@@ -26,10 +26,10 @@ The home page is written directly in `src/pages/index.astro`.
 
 ## 2. Brand
 
-- **Colors.** The default is an ivory canvas, warm greys and an indigo accent. To use another Tailwind color, replace `zmoki-indigo` (e.g. with `zmoki-emerald`) across `src/`. For a custom brand color, add a scale to `src/design-tokens.mjs`. Either way, follow `/brand`. Preview at `/-/astro/brand/color/`.
+- **Colors.** The default is an ivory canvas, warm greys and an indigo accent. To use another Tailwind color, replace `zmoki-indigo` (e.g. with `zmoki-emerald`) across `src/`. For a custom brand color, add a scale to `src/design-tokens.mjs`. Either way, follow `/brand`. Preview in Storybook (`npm run dev:storybook`), Brand → Color.
 - **Brand mark.** Replace **`public/brand-mark.svg`** with your own square, full-bleed SVG (the art fills its own background; transparent corners look broken on phone home screens). It drives the favicons, the nav logo and the OG cards. Then run `npm run favicons` and commit the generated icons.
-- **Fonts.** The site uses one sans for headings and body and a mono for code, self-hosted. To change them, follow `/brand`. Preview at `/-/astro/brand/typography/`.
-- **Brand pages.** The guide under `/-/astro/brand/` is internal (noindex). Its copy is written in the pages, so edit them directly, especially `voice.astro`, whose example house style you'll want to replace.
+- **Fonts.** The site uses one sans for headings and body and a mono for code, self-hosted. To change them, follow `/brand`. Preview at Brand → Typography.
+- **Brand pages.** The guide is the Brand section of Storybook, published at `/-/astro/brand/` (noindex, Cloudflare only). Its copy is written in the pages in `src/brand/`, so edit them directly, especially `Voice.astro`, whose example house style you'll want to replace.
 
 ## 3. Content
 

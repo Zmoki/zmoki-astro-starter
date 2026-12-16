@@ -1,5 +1,5 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import BrandPage from "@/brand/BrandPage.astro";
 import { colors, fonts } from "@/design-tokens.mjs";
 import { site } from "@/site.config";
 
@@ -123,15 +123,9 @@ const linkTreatments = [
 ];
 ---
 
-<BrandLayout
-  title="Brand — Typography"
-  description={`${site.name} typography scale and prose styles`}
->
+<BrandPage>
   <header class="border-zmoki-stone-200 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
-    <a href="/-/astro/brand/" class="text-xs text-white/70 hover:text-white">
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Typography</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Typography</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
       Headings and body share one typeface: {fonts.sans.name}. Code uses {fonts.mono.name} — plus a
       tuned
@@ -303,12 +297,16 @@ const linkTreatments = [
       <h1>The shape of a sentence</h1>
       <p>
         Prose body and headings are both set in {fonts.sans.name} at <code>prose-xl</code>, with{" "}
-        <strong>ink-colored bold</strong>. This is a base <a href="/">internal link</a>, an
-        <a href="https://example.com" data-external="true">
+        <strong>ink-colored bold</strong>. This is a base{" "}
+        <a href="/" target="_top">
+          internal link
+        </a>
+        , an
+        <a href="https://example.com" target="_blank" rel="noopener" data-external="true">
           external link
         </a>
         , a
-        <a href="/resources/" data-resource="true">
+        <a href="/resources/" target="_top" data-resource="true">
           resource link
         </a>
         , and an
@@ -391,4 +389,4 @@ const linkTreatments = [
 garden.forEach((bed) =&gt; tend(bed));</code></pre>
     </div>
   </section>
-</BrandLayout>
+</BrandPage>

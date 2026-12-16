@@ -1,11 +1,11 @@
 # Brand — components & forms
 
-Adapt the building blocks and their specimens: nav, footer, hero, cards, links and buttons (`/-/astro/brand/components/`), and inputs, labels, the action button and focus/error states (`/-/astro/brand/forms/`). Open the page first (`/run`).
+Adapt the building blocks and their specimens: nav, footer, hero, cards, links and buttons (Brand → Components), and inputs, labels, the action button and focus/error states (Brand → Forms). Open the page first (`npm run dev:storybook`). The components' own stories sit beside them in `src/components/`; update them too (`/storybook`).
 
 These pages mirror production markup, so every change is two edits that must agree: the real component in `src/`, and its specimen on the brand page.
 
-- `forms.astro` pins the real class strings in frontmatter (`labelClass`, `inputClass`, `inputErrorClass`, `buttonClass`), the same ones `src/components/forms/brevo.astro` renders.
-- `components.astro` shows each block as a live example plus its Tailwind recipe.
+- `src/brand/Forms.astro` pins the real class strings in frontmatter (`labelClass`, `inputClass`, `inputErrorClass`, `buttonClass`), the same ones `src/components/forms/brevo.astro` renders.
+- `src/brand/Components.astro` shows each block as a live example plus its Tailwind recipe.
 
 ## Where the real components live
 
@@ -31,7 +31,7 @@ If a recipe appears in several places, change it in the component and document t
 
 ## Verify
 
-Run the verify block from `SKILL.md`, then `/run` and compare each specimen with the real thing:
+Run the verify block from `SKILL.md`, then compare each specimen in `npm run dev:storybook` with the real thing via `/run`:
 
 - `components/` blocks ↔ `/`, a blog post, the nav and footer.
 - `forms/` ↔ the resource-gate form on a `/resources/{slug}/` page that has a `form`.

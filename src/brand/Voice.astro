@@ -1,5 +1,5 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import BrandPage from "@/brand/BrandPage.astro";
 import { site } from "@/site.config";
 
 // A neutral, product-oriented voice. Edit it to match your own project.
@@ -150,15 +150,9 @@ const checklist = [
 ];
 ---
 
-<BrandLayout
-  title="Brand — Voice & tone"
-  description={`How ${site.name} sounds: clear, honest, helpful, and human`}
->
+<BrandPage>
   <header class="border-zmoki-indigo-600 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
-    <a href="/-/astro/brand/" class="text-xs tracking-normal opacity-80 hover:opacity-100">
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Voice &amp; tone</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Voice &amp; tone</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
       How {site.name} sounds: clear, honest, helpful, and human. Edit this page to match your own
       product’s voice.
@@ -241,6 +235,7 @@ const checklist = [
       see
       <a
         href="/blog/1-set-up-your-site/"
+        target="_top"
         class="text-zmoki-indigo-600 font-medium underline underline-offset-2"
       >
         the example post
@@ -312,4 +307,4 @@ const checklist = [
       ))}
     </ul>
   </section>
-</BrandLayout>
+</BrandPage>
