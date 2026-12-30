@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
-- A `/setup` skill for new sites: it asks what the site needs, fills in the config, removes the features you don't want (blog, people, resources, forms, video, Storybook) and clears out the starter's own content. ([#PR](URL))
+- A `/setup` skill for new sites: it asks what the site needs, fills in the config, removes the features you don't want (blog, people, resources, forms, video, Storybook) and clears out the starter's own content. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - A `Callout` component (note, tip or warning), and a table of contents on posts with three or more sections. Any `.mdx` can use `Callout`, `Image` and `Video` with no import. ([#50](https://github.com/Zmoki/zmoki-astro-starter/issues/50))
 - Storybook, with the brand guide and a story for each component, published at `/-/astro/brand/` (noindex, Cloudflare only) under its own CSP; public pages keep theirs. `npm run dev:storybook` runs it locally; see the `/storybook` skill. **Breaking:** the brand pages moved from `src/pages/-/astro/brand/` to `src/storybook/` as stories, `BrandLayout` is gone, and sites on Netlify, Vercel or Amplify no longer publish the brand guide. ([#51](https://github.com/Zmoki/zmoki-astro-starter/issues/51))
 - A `Video` component for YouTube and Vimeo: a build-optimized thumbnail that loads the player on click, with `VideoObject` JSON-LD from the host's oEmbed. The starter's blog post embeds a Google Search Central video on redirects. ([#41](https://github.com/Zmoki/zmoki-astro-starter/issues/41))
@@ -44,7 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Fixed
 
-- Problems a new site ran into: `npm run check` failed on every host but Cloudflare and with an empty `nav`; `check:links` failed when the owner's site is the site itself; a call to action with a `mailto:` link never fired `cta_clicked`; renaming the sample blog category broke the Storybook build; and a post `cover` with a local path shipped as a broken image instead of failing the build. ([#PR](URL))
+- Problems a new site ran into: `npm run check` failed on every host but Cloudflare and with an empty `nav`; `check:links` failed when the owner's site is the site itself; a call to action with a `mailto:` link never fired `cta_clicked`; renaming the sample blog category broke the Storybook build; and a post `cover` with a local path shipped as a broken image instead of failing the build. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - Published image URLs (JSON-LD, sitemap, feed) render one file each; they also rendered a full srcset that nothing used, adding files and build time. ([#73](https://github.com/Zmoki/zmoki-astro-starter/pull/73))
 - In `.md`, an `<img>` inside a one-line `<picture>…</picture>` is no longer turned into `![]()`. ([#69](https://github.com/Zmoki/zmoki-astro-starter/pull/69))
 
