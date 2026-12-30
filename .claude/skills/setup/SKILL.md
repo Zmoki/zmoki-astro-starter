@@ -35,9 +35,10 @@ Run `npm install`. Start from a clean Git tree, on a branch if the site is alrea
 - **PDF storage.** With no PDFs, set `documentsStore: ""` and make `src/content/documents.yaml` just `{}`.
 - **Sample content.** Replace or delete the sample post, blog categories, resource and person (a post's author needs a `role`), and the descriptions in `src/pages/blog/index.astro` and `src/pages/people/index.astro`. The resource's `formId` is the starter's own form.
 - **A blog with no posts yet.** Add `src/content/blog/.gitkeep`, or Git drops the folder. In `lighthouserc.cjs`, replace the sample post's URL with a page that exists, and change the link to it in `src/storybook/brand/Voice.astro`. The build warns that the collection is empty until the first post.
-- **Legal pages.** Fill in what you know, match the tools the site really uses, and tell the user what's left to complete and review.
+- **Legal pages.** Fill in what you know, match the tools the site really uses (videos count too), and tell the user what's left to complete and review.
+- **Dates.** Set `publishDate` and `contentModifiedDate` to today on every page that stays, including the `meta` in `src/pages/`.
 
-Never invent facts, testimonials or numbers. Where something is missing, leave a visible `[placeholder]` and list it at the end.
+Never invent facts, testimonials or numbers. Where something is missing, leave a visible `[placeholder]` and list it at the end. Give a post, resource or legal page with one `robots: ["noindex"]` until it's filled in.
 
 ## 3. Remove
 
@@ -51,7 +52,7 @@ git grep -nIE 'zmoki\.xyz|Zmoki/|Zmoki Astro|zmoki-(website|astro)-starter|Zarem
 
 Search for `starter` too (`git grep -niw starter`): the stories have sample text about it. Only `LICENSE` and the "Staying up to date" note in `SETUP.md` should name it. Keep `LICENSE`: it covers the starter's code. The `zmoki-` color prefix is only a name, so leave it.
 
-- `README.md`: rewrite it for this site.
+- `README.md`: rewrite it for this site. In `SETUP.md`, drop the steps for what was removed.
 - `src/INFRASTRUCTURE.md`: fill in the user's values.
 - `package.json`: set `name`, then run `npm install` to update the lockfile. Keep `version`.
 - `AGENTS.md`: update Project, and remove Releases and every mention of the changelog, unless the user wants to keep one. Then also delete `.github/workflows/changelog.yml`, which fails any PR that doesn't change `CHANGELOG.md`. Keep `CHANGELOG.md` itself: it shows which starter release this site came from.
@@ -69,4 +70,4 @@ npm run check:links && npm run check:sitemap && npm run check:sd && npm run chec
 
 Commit, then run `npm run check:redirects && npm run check:headers`, which fail on uncommitted generated files. Run `check` and `build` one after the other, not at once. Then start the site as `/run` says, with analytics and captcha off, and check the home page, one page per section and the 404 page: in a browser if you have one, else by reading their HTML. Give the user the URL.
 
-Finish with a short list for the user: what's set, what was removed, the placeholders left, and what only they can do (connect the host, DNS, provider accounts, legal review).
+Finish with a short list for the user: what's set, what was removed, the placeholders left (and which pages are noindex because of them), and what only they can do (connect the host, DNS, provider accounts, legal review).

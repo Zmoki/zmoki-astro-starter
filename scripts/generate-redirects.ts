@@ -133,9 +133,12 @@ function supportedRows(rows: Redirect[], codes: string[], host: string): Redirec
   });
 }
 
-// Vercel redirects are 3xx only; a 200 (proxy) goes in `rewrites`.
+// Vercel redirects are 3xx only; a 200 (proxy) goes in `rewrites`. It rejects a bare `*`, so
+// the wildcard is named for `:splat` to find.
 function emitVercelJson(rows: Redirect[]): EmitResult {
-  const supported = supportedRows(rows, ["200", "301", "302", "307", "308"], "Vercel");
+  const supported = supportedRows(rows, ["200", "301", "302", "307", "308"], "Vercel").map(
+    (row) => ({ ...row, source: row.source.replace(/\*$/, ":splat(.*)") }),
+  );
   const rewrites = supported
     .filter((r) => r.code === "200")
     .map(({ source, destination }) => ({ source, destination }));

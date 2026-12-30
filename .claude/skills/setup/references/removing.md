@@ -70,7 +70,7 @@ Edit:
 
 - `src/headers/headers.config.ts`: `TURNSTILE_CSP`, the `/thank-you/*` rule, and `https://challenges.cloudflare.com` in the Permissions-Policy (`autoplay=(self …)` becomes `autoplay=(self)`)
 - `src/env.d.ts`, `.env.example` and `.github/workflows/`: the captcha and Brevo variables
-- if resources stay: the form in `src/layouts/ResourceLayout.astro`, and `form` and `asset` in the schema and entries. Link the file in the resource's text instead
+- if resources stay: the form and the `slug` prop in `src/layouts/ResourceLayout.astro`, `assetHref` in `src/lib/documents.ts` (and its test), and `form` and `asset` in the schema and entries. Link the file in the resource's text instead
 - if Storybook stays: the Forms card in `src/storybook/brand/Overview.astro`, the Forms link in `src/storybook/components/Overview.astro`, `"forms"` in `src/lib/storybook.ts`, and the story order in `.storybook/main.ts`
 - `src/content/legal/privacy.mdx`: the email forms paragraph
 
@@ -94,7 +94,7 @@ Edit:
 - `src/headers/headers.config.ts`: the Storybook rule
 - `scripts/lib/dist-files.ts`: `STORYBOOK_DIR`
 - `src/design-tokens.mjs`: `customPaletteNames`
-- the `/brand` skill: it edits the guide's pages. Keep the parts on tokens and fonts, and delete `references/voice.md` and `references/adding-a-guide.md`
+- the `/brand` skill: it edits the guide's pages. Keep the parts on tokens and fonts, without the Storybook steps, and delete `references/voice.md` and `references/adding-a-guide.md`
 
 ## Analytics, a provider or documents
 
