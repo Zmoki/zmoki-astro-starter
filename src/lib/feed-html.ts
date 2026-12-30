@@ -16,6 +16,14 @@ function stripImports(content: string): string {
   return content.replace(/^import\s+.*?from\s+["'][^"']+["'];?\s*$/gm, "").trim();
 }
 
+// Code comes first, so a comment shown as an example stays.
+const COMMENT =
+  /(^[ \t]*(`{3,}|~{3,})[\s\S]*?^[ \t]*\2|`[^`\n]+`)|<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/gm;
+
+/** Drops HTML and MDX comments, or an image in one would be published. */
+const stripComments = (content: string): string =>
+  content.replace(COMMENT, (_match, code?: string) => code ?? "");
+
 /**
  * Replaces <Image> components, with the figure around them, with an "[Image: alt]"
  * placeholder. Regex-based, so it only handles the components this starter ships in posts.
@@ -32,7 +40,7 @@ function imagesToPlaceholders(content: string): string {
 }
 
 export const postToHtml = (body: string): string =>
-  parser.render(imagesToPlaceholders(calloutsToMarkdown(stripImports(body))));
+  parser.render(imagesToPlaceholders(calloutsToMarkdown(stripImports(stripComments(body)))));
 
 const IMG_SRC = /(<img\b[^>]*?\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
 

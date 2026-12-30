@@ -59,6 +59,11 @@ test("an <img> in a <picture> is left alone, as a block or inline", async () => 
   assert.equal(images(inline), 0);
 });
 
+test("an <img> in an HTML comment is left alone", async () => {
+  const tree = await markdownTree('<!-- <img src="./a.jpg"> -->', [plugin]);
+  assert.equal(images(tree), 0);
+});
+
 test("an inline <img> after a closed <picture> is still converted", async () => {
   const tree = await markdownTree(
     `<picture><img src="${origin}/a.jpg"></picture> <img src="${origin}/b.jpg">`,
@@ -80,4 +85,21 @@ test("in MDX, a literal <img> is unmarked as explicit JSX, except inside a <pict
   }[];
   assert.equal(standalone.data?._mdxExplicitJsx, false);
   assert.equal(picture.children?.[0].data._mdxExplicitJsx, true);
+});
+
+test("in MDX, a relative <img> becomes an image that keeps its attributes", () => {
+  const attributes = Object.entries({ src: "./a.jpg", alt: "A", width: "300" }).map(
+    ([name, value]) => ({ type: "mdxJsxAttribute", name, value }),
+  );
+  const tree = {
+    type: "root",
+    children: [{ type: "mdxJsxFlowElement", name: "img", attributes }],
+  } as unknown as Root;
+  remarkImgTags({ origin })(tree);
+  assert.deepEqual(tree.children[0], {
+    type: "image",
+    url: "./a.jpg",
+    alt: "A",
+    data: { hProperties: { width: "300" } },
+  });
 });

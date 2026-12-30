@@ -5,7 +5,8 @@ import { decodeEntities } from "../lib/html-text.ts";
 
 // Treats a raw <img> in content like `![]()`, so origin images are optimized, not published.
 // - .mdx: MDX marks literal JSX with `_mdxExplicitJsx` and never maps it to a component.
-//   Clearing the flag lets <Content components> map it, with its attributes.
+//   Clearing the flag lets <Content components> map it, with its attributes. A relative <img>
+//   becomes `![]()` with its attributes, or Astro wouldn't import the file.
 // - .md: an origin or relative <img> becomes `![]()`, keeping only src, alt and title.
 // An <img> inside a <picture> is left alone: the author chose its sources.
 
@@ -18,6 +19,7 @@ export interface Options {
 interface MdxJsxElement {
   type: "mdxJsxFlowElement" | "mdxJsxTextElement";
   name: string | null;
+  attributes?: { type: string; name?: string; value?: unknown }[];
   data?: Record<string, unknown>;
 }
 
@@ -39,13 +41,29 @@ function insidePicture(siblings: Nodes[], index: number): boolean {
   return before.lastIndexOf("<picture") > before.lastIndexOf("</picture");
 }
 
+/** The `![]()` for a JSX <img> with a relative src and only plain attributes. */
+function relativeImage({ attributes = [] }: MdxJsxElement): Image | undefined {
+  if (!attributes.every(({ name, value }) => name && typeof value === "string")) return;
+  const { src, alt, ...hProperties } = Object.fromEntries(
+    attributes.map(({ name, value }) => [name, value as string]),
+  );
+  if (!src?.startsWith(".")) return;
+  return { type: "image", url: src, alt: alt ?? "", data: { hProperties } };
+}
+
 export function remarkImgTags({ origin = IMAGE_ORIGIN }: Options = {}) {
   return (tree: Root) => {
     visit(tree, (node: Nodes, index, parent) => {
       const jsx = node as unknown as MdxJsxElement;
       if (jsx.type === "mdxJsxFlowElement" || jsx.type === "mdxJsxTextElement") {
         if (jsx.name === "picture") return SKIP;
-        if (jsx.name === "img") jsx.data = { ...jsx.data, _mdxExplicitJsx: false };
+        if (jsx.name !== "img") return;
+        const image = relativeImage(jsx);
+        if (image && parent && index !== undefined) {
+          (parent.children as Nodes[])[index] = image;
+        } else {
+          jsx.data = { ...jsx.data, _mdxExplicitJsx: false };
+        }
         return;
       }
       if (node.type !== "html" || !parent || index === undefined) return;
@@ -53,7 +71,8 @@ export function remarkImgTags({ origin = IMAGE_ORIGIN }: Options = {}) {
         return;
       const nodes: (Html | Image)[] = [];
       let last = 0;
-      for (const match of node.value.matchAll(/<img\b[^>]*>/gi)) {
+      for (const match of node.value.matchAll(/<!--[\s\S]*?-->|<img\b[^>]*>/gi)) {
+        if (match[0].startsWith("<!--")) continue;
         const src = attr(match[0], "src");
         if (!src || !(src.startsWith(".") || isOnImageOrigin(src, origin))) continue;
         if (match.index > last) {

@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
-- Images committed to the repo work everywhere a bucket image does: post covers, people's photos, and images in the feed, whose links used to be broken. ([#88](https://github.com/Zmoki/zmoki-astro-starter/pull/88))
+- Images committed to the repo work everywhere a bucket image does: post covers, people's photos, a raw `<img>` in `.mdx`, and images in the feed, whose links used to be broken. ([#88](https://github.com/Zmoki/zmoki-astro-starter/pull/88))
 - A `/setup` skill for new sites: it asks what the site needs, fills in the config, removes the features you don't want (blog, people, resources, forms, video, Storybook) and clears out the starter's own content. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - A `Callout` component (note, tip or warning), and a table of contents on posts with three or more sections. Any `.mdx` can use `Callout`, `Image` and `Video` with no import. ([#50](https://github.com/Zmoki/zmoki-astro-starter/issues/50))
 - Storybook, with the brand guide and a story for each component, published at `/-/astro/brand/` (noindex, Cloudflare only) under its own CSP; public pages keep theirs. `npm run dev:storybook` runs it locally; see the `/storybook` skill. **Breaking:** the brand pages moved from `src/pages/-/astro/brand/` to `src/storybook/` as stories, `BrandLayout` is gone, and sites on Netlify, Vercel or Amplify no longer publish the brand guide. ([#51](https://github.com/Zmoki/zmoki-astro-starter/issues/51))
