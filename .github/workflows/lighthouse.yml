@@ -89,6 +89,7 @@ jobs:
             const accessibility = Math.round(scores.accessibility.score * 100);
             const bestPractices = Math.round(scores['best-practices'].score * 100);
             const seo = Math.round(scores.seo.score * 100);
+            const agenticBrowsing = Math.round(scores['agentic-browsing'].score * 100);
 
             // Public report links written by the temporary-public-storage upload target
             let reportLinks = '';
@@ -112,6 +113,7 @@ jobs:
             | Accessibility | ${accessibility}/100 |
             | Best Practices | ${bestPractices}/100 |
             | SEO | ${seo}/100 |
+            | Agentic Browsing | ${agenticBrowsing}/100 |
             ${reportLinks}
 
             📊 [View CI run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
