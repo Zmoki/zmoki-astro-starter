@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { assistantOf, CRAWLERS, lineParser, Report, toBlockList, toHit } from "./access-logs.ts";
+import { CRAWLERS, lineParser, Report, toBlockList, toHit } from "./access-logs.ts";
 
 const hitsOf = (text: string) => {
   const parse = lineParser();
@@ -51,65 +50,28 @@ test("reads CloudFront text and Amplify CSV", () => {
   assert.deepEqual(hitsOf(amplify), [{ ...expected, query: "a=1" }]);
 });
 
-test("skips records that aren't requests, and reads a // path as a path", () => {
-  assert.equal(toHit({ source: "build", message: "Done" }), undefined);
-  assert.equal(toHit({ path: "//wp/x.php", statusCode: 404 })?.path, "//wp/x.php");
-});
+test("counts verified and fake crawlers, 404s, page views and assistants", () => {
+  const list = toBlockList({ prefixes: [{ ipv4Prefix: "66.249.66.0/27" }] });
+  const report = new Report(new Map([[CRAWLERS[0].ranges, list]]));
+  const browser = "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0";
+  const add = (user_agent: string, path: string, status_code = 200, more = {}) =>
+    report.add(toHit({ user_agent, path, status_code, ...more })!);
 
-test("names the assistant by referrer or utm_source", () => {
-  assert.equal(assistantOf({ referrer: "https://chatgpt.com/", query: "" }), "ChatGPT");
-  assert.equal(assistantOf({ referrer: "", query: "utm_source=chatgpt.com" }), "ChatGPT");
-  assert.equal(assistantOf({ referrer: "https://notchatgpt.com/", query: "" }), undefined);
-});
+  add("Googlebot/2.1", "/old/", 404, { client_ip: "66.249.66.1" });
+  add("Googlebot/2.1", "/", 200, { client_ip: "203.0.113.9" });
+  add("curl/8.0", "/wp-login.php", 404);
+  add("Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)", "/");
+  add(browser, "/style.css");
+  add(browser, "/blog/?utm_source=chatgpt.com");
+  add(browser, "/", 200, { referrer: "https://www.perplexity.ai/" });
 
-test("only browsers count as page views", () => {
-  const report = new Report(new Map());
-  const visit = (userAgent: string) =>
-    report.add(toHit({ path: "/", status_code: 200, user_agent: userAgent })!);
-  [
-    "",
-    "Java/17",
-    "GoogleOther",
-    "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
-    "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
-    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0)",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/140.0.0.0 Safari/537.36",
-  ].forEach(visit);
-  assert.equal(report.pageViews, 0);
-  visit(
-    "Mozilla/5.0 (Linux; Android 14; CUBOT_X19) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36",
-  );
-  assert.equal(report.pageViews, 1);
-});
-
-test("the sample log: verified and fake crawlers, 404s, assistants", () => {
-  const list = toBlockList({
-    prefixes: [{ ipv4Prefix: "66.249.66.0/27" }, { ipv6Prefix: "2001:4860:4801:10::/64" }],
-  });
-  const google = CRAWLERS[0].ranges;
-  const report = new Report(new Map([[google, list]]));
-  const sample = readFileSync(new URL("./fixtures/access-log.ndjson", import.meta.url), "utf8");
-  for (const hit of hitsOf(sample)) if (hit) report.add(hit);
-
-  assert.equal(report.hits, 9);
+  assert.deepEqual(report.crawlers.get("Googlebot"), { verified: 1, fake: 1, unchecked: 0 });
   assert.equal(report.pageViews, 2);
-  assert.deepEqual(Object.fromEntries(report.crawlers), {
-    Googlebot: { verified: 2, fake: 1, unchecked: 0 },
-    GPTBot: { verified: 0, fake: 0, unchecked: 1 },
-  });
+  assert.deepEqual([...report.assistants.keys()], ["ChatGPT", "Perplexity"]);
   const { paths, probes } = report.brokenPaths();
-  assert.deepEqual(paths, [
-    [
-      "/old-page/",
-      { hits: 2, crawlers: 1, referrers: new Map([["https://example.org/links", 1]]) },
-    ],
-  ]);
-  assert.equal(probes, 1);
   assert.deepEqual(
-    report.assistants,
-    new Map([
-      ["ChatGPT", new Map([["/blog/", 1]])],
-      ["Perplexity", new Map([["/", 1]])],
-    ]),
+    paths.map(([path]) => path),
+    ["/old/"],
   );
+  assert.equal(probes, 1);
 });

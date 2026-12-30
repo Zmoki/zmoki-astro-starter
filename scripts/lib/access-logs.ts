@@ -162,7 +162,7 @@ const ASSISTANTS: Record<string, RegExp> = {
 };
 
 /** The AI assistant a visit came from, by its referrer or utm_source. */
-export function assistantOf({ referrer, query }: Pick<Hit, "referrer" | "query">) {
+function assistantOf({ referrer, query }: Pick<Hit, "referrer" | "query">) {
   const from = [URL.parse(referrer)?.hostname, new URLSearchParams(query).get("utm_source")];
   return Object.keys(ASSISTANTS).find((name) =>
     from.some((host) => host && ASSISTANTS[name].test(host.toLowerCase())),
