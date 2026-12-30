@@ -26,20 +26,22 @@ Then list what you'll set and what you'll remove, and wait for a yes before dele
 
 ## 2. Configure
 
-Start from a clean Git tree, on a branch if the site is already live, and commit after each step. Follow `SETUP.md` from Site config to Deploy, with these additions:
+Start from a clean Git tree, on a branch if the site is already live, and commit after each step. Follow `SETUP.md` from Site config to Deploy, with these additions. Skip the content of sections you'll remove in step 3.
 
-- **Home page.** `src/pages/index.astro` advertises the starter. Write a new one from the user's answers with `Hero` and `Section`. Keep the `meta` export and the `siteIdentity` JSON-LD, and drop `lists` if there's no blog. Then delete `src/icons/`, which only the old page used.
+- **Home page.** `src/pages/index.astro` advertises the starter. Write a new one from the user's answers with `Hero` and `Section`. Keep the `meta` export and the `siteIdentity` JSON-LD, and drop `lists` if there's no blog. Update what `src/ANALYTICS.md` (the bands) and `src/STRUCTURED-DATA.md` say about the page. Then delete `src/icons/`, which only the old page used.
 - **Header button and calls to action.** The button in `src/layouts/BaseLayout.astro` uses `site.asks.use_template`. Rename the key in `site.asks`, and update the button and its label. Remove `seo_checklist` with the sample resource.
-- **Image storage.** The default bucket is the starter's. Set the user's own, or `""` for images in the repo. With `""`, remove `image` from `src/content/people.yaml`, since a photo there must come from the bucket, and `cover` from posts.
+- **Logo.** If the brand waits, the starter's mark stays as the favicon, the nav logo and the logo search engines see. List it as a placeholder.
+- **Image storage.** The default bucket is the starter's. Set the user's own, or `""` for images in the repo. With `""`, post covers and people's photos aren't available, since both must come from the bucket: remove `cover` from posts and `image` from `src/content/people.yaml`, and tell the user.
 - **PDF storage.** With no PDFs, set `documentsStore: ""` and make `src/content/documents.yaml` just `{}`.
-- **Sample content.** Replace or delete the sample post, resource and person. The resource's `formId` is the starter's own form. If you delete the post, take its URL out of `lighthouserc.cjs`.
+- **Sample content.** Replace or delete the sample post, blog categories, resource and person (a post's author needs a `role`), and the descriptions in `src/pages/blog/index.astro` and `src/pages/people/index.astro`. The resource's `formId` is the starter's own form.
+- **A blog with no posts yet.** Add `src/content/blog/.gitkeep`, or Git drops the folder. In `lighthouserc.cjs`, replace the sample post's URL with a page that exists, and change the link to it in `src/storybook/brand/Voice.astro`. The build warns that the collection is empty until the first post.
 - **Legal pages.** Fill in what you know, match the tools the site really uses, and tell the user what's left to complete and review.
 
 Never invent facts, testimonials or numbers. Where something is missing, leave a visible `[placeholder]` and list it at the end.
 
 ## 3. Remove
 
-For each section the user doesn't want, follow its entry in [references/removing.md](./references/removing.md). One commit per feature, so any of them can be reverted.
+For each section the user doesn't want, follow its entry in [references/removing.md](./references/removing.md). One commit per feature, so any of them can be reverted; text that mixes several features can wait for a last docs commit.
 
 ## 4. Clear out the starter
 
@@ -47,13 +49,13 @@ For each section the user doesn't want, follow its entry in [references/removing
 git grep -nIE 'zmoki\.xyz|Zmoki/|Zmoki Astro|zmoki-(website|astro)-starter|Zarema' -- ':!CHANGELOG.md' ':!package-lock.json' ':!.claude/skills'
 ```
 
-Only `LICENSE` and the "Staying up to date" note in `SETUP.md` should remain. Keep `LICENSE`: it covers the starter's code. The `zmoki-` color prefix is only a name, so leave it.
+Search for `starter` too (`git grep -niw starter`): the stories have sample text about it. Only `LICENSE` and the "Staying up to date" note in `SETUP.md` should name it. Keep `LICENSE`: it covers the starter's code. The `zmoki-` color prefix is only a name, so leave it.
 
 - `README.md`: rewrite it for this site.
 - `src/INFRASTRUCTURE.md`: fill in the user's values.
-- `package.json`: set `name`. Keep `version`.
-- `AGENTS.md`: update Project, and remove Releases and the Changelog rule unless the user wants them. In that case also delete `.github/workflows/changelog.yml`, which fails any PR that doesn't change `CHANGELOG.md`.
-- `src/storybook/brand/Voice.astro`: its house style is an example.
+- `package.json`: set `name`, then run `npm install` to update the lockfile. Keep `version`.
+- `AGENTS.md`: update Project, and remove Releases and every mention of the changelog, unless the user wants to keep one. Then also delete `.github/workflows/changelog.yml`, which fails any PR that doesn't change `CHANGELOG.md`. Keep `CHANGELOG.md` itself: it shows which starter release this site came from.
+- `src/storybook/brand/Voice.astro`, if it stays: its house style is an example. Rewrite it with the user, or list it as a placeholder.
 
 ## 5. Verify
 
@@ -65,6 +67,6 @@ npm install && npm run format && npm run check && npm run lint && npm test && np
 npm run check:links && npm run check:sitemap && npm run check:sd && npm run check:origin
 ```
 
-Commit, then run `npm run check:redirects && npm run check:headers`, which fail on uncommitted generated files. Open the site (`/run`) and look at the home page, one page per section and the 404 page.
+Commit, then run `npm run check:redirects && npm run check:headers`, which fail on uncommitted generated files. Run `check` and `build` one after the other, not at once. Then open the site (`/run`) and look at the home page, one page per section and the 404 page.
 
 Finish with a short list for the user: what's set, what was removed, the placeholders left, and what only they can do (connect the host, DNS, provider accounts, legal review).

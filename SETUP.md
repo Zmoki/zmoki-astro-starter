@@ -36,7 +36,7 @@ The home page is written directly in `src/pages/index.astro`.
 - `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
-Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
+Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; with a bucket, also give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
 
 ## 4. Analytics, forms and captcha (optional)
 

@@ -16,7 +16,7 @@ export const site = {
     { label: "Brand", href: "/#brand" },
     { label: "Blog", href: "/blog/" },
     { label: "SEO Checklist", href: "/resources/new-website-seo-checklist/" },
-  ],
+  ] as { label: string; href: string }[],
 
   /** The site owner, in the footer and image credits. Authors are in src/content/people.yaml. */
   organization: {

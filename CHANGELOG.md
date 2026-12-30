@@ -44,7 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Fixed
 
-- `npm run check` failed on every host but Cloudflare, and `check:links` failed when the owner's site is the site itself; the footer now links the owner only when it's another site. ([#PR](URL))
+- Problems a new site ran into: `npm run check` failed on every host but Cloudflare and with an empty `nav`; `check:links` failed when the owner's site is the site itself; a call to action with a `mailto:` link never fired `cta_clicked`; renaming the sample blog category broke the Storybook build; and a post `cover` with a local path shipped as a broken image instead of failing the build. ([#PR](URL))
 - Published image URLs (JSON-LD, sitemap, feed) render one file each; they also rendered a full srcset that nothing used, adding files and build time. ([#73](https://github.com/Zmoki/zmoki-astro-starter/pull/73))
 - In `.md`, an `<img>` inside a one-line `<picture>…</picture>` is no longer turned into `![]()`. ([#69](https://github.com/Zmoki/zmoki-astro-starter/pull/69))
 

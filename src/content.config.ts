@@ -23,7 +23,7 @@ const blog = defineCollection({
     // A landscape photo, 16:9, at least 1200px wide, as a full URL. See the /images skill.
     cover: z
       .object({
-        image: z.string(),
+        image: z.url({ message: "must be a full URL: a local file isn't supported here" }),
         alt: z.string().min(1),
       })
       .optional(),

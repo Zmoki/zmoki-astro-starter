@@ -1,15 +1,19 @@
 # Removing a feature
 
+Work in this order, so you don't edit files you're about to delete: Storybook, Resources, Forms and captcha, Blog, People, Video. Commit each on its own, except where one leaves the checks failing without the next (Resources with Forms, Blog with People).
+
 For each feature:
 
 1. Delete its files, and make the edits listed. Skip what's already gone.
-2. Run `npm run check`, `npm run lint` and `npm test`. They catch leftover imports, unused code, and components missing from the Storybook guide. Fix what they report.
-3. Search for the feature's name in `src/`, `scripts/`, `.github/`, `AGENTS.md`, `README.md`, `SETUP.md`, `src/*.md` and `.claude/skills/`, and remove what no longer applies. No check covers text or config.
+2. Run `npm run check`, `npm run lint` and `npm test`. They catch leftover imports, unused locals, and components missing from the Storybook guide. Fix what they report.
+3. Search the whole repo, dotfiles included, for the words in the entry's **Search** line, and remove what no longer applies: docs, skills, comments, config, exports nothing imports. No check covers those.
 4. If `package.json` changed, run `npm install`. If headers or redirects changed, run `npm run build:headers` and `npm run build:redirects`.
 
 A component goes together with its story in `src/storybook/components/` and its entry in `component-guide.ts` there.
 
 ## Blog
+
+**Search:** `blog`, `post`, `rss`, `feed`, `cover`, `timeline`
 
 Delete:
 
@@ -33,44 +37,54 @@ Without a blog, people exist only for their profiles. If there are no profiles e
 
 ## People
 
+**Search:** `people`, `person`, `profile`
+
 **Keeping the blog:** posts need an author, so keep `src/content/people.yaml` and `src/lib/people.ts`, and remove only the profile pages:
 
 - delete `src/pages/people/`, and `profile` from `people.yaml` and its schema
-- edit `src/lib/page-collections.ts`, `src/lib/standalone-pages.ts`, `src/lib/crumbs.ts`, `profilePage` in `src/lib/structured-data.ts`, `getProfiles` and `profilePath` in `src/lib/people.ts`, and the profile links in `PostLayout.astro`
+- edit `src/lib/page-collections.ts`, `src/lib/standalone-pages.ts`, `src/lib/crumbs.ts`, `profilePage` in `src/lib/structured-data.ts`, `getProfiles` and `profilePath` in `src/lib/people.ts`, and the profile links in `PostLayout.astro`. `company`, `image` and `socials` appear only on profiles, so they can go too
 
-**Without the blog:** also delete `people.yaml`, `src/lib/people.ts` and the `people` collection.
+**Without the blog:** delete `src/pages/people/`, `src/content/people.yaml`, `src/lib/people.ts` and the `people` collection, and edit the same `src/lib/` files.
 
 ## Resources
 
+**Search:** `resource`, `gate`, `checklist`
+
 Delete `src/content/resources/`, `src/pages/resources/`, `src/layouts/ResourceLayout.astro`.
 
-Edit `src/content.config.ts`, `src/lib/page-collections.ts` (`resources`, `isResourcePage`), and `nav` and `asks` in `src/site.config.ts`.
+Edit `src/content.config.ts`, `src/lib/page-collections.ts` (`resources`, `isResourcePage`), and `nav` and `asks` in `src/site.config.ts`. The `/resources/` link style is in `src/markdown/rehype-external-links.ts` (and its test) and `tailwind.config.mjs`; `assetHref` is in `src/lib/documents.ts`.
 
 The email form exists only to gate a resource, so remove Forms and captcha too, unless the site will use the form elsewhere.
 
 ## Forms and captcha
 
+**Search:** `form`, `captcha`, `turnstile`, `brevo`, `thank-you`
+
 Delete:
 
 - `src/components/Form.astro`, `src/components/forms/`, `src/components/Captcha.astro`, `src/components/captcha/`, `src/FORMS.md`
-- `src/pages/thank-you/`
+- `src/pages/thank-you/` (it needs Resources too, so it goes with whichever you remove first)
 - `src/storybook/brand/Forms.astro` and its story
 
 Edit:
 
-- `src/headers/headers.config.ts`: `TURNSTILE_CSP`, the `/thank-you/*` rule, and `https://challenges.cloudflare.com` in the Permissions-Policy
+- `src/headers/headers.config.ts`: `TURNSTILE_CSP`, the `/thank-you/*` rule, and `https://challenges.cloudflare.com` in the Permissions-Policy (`autoplay=(self …)` becomes `autoplay=(self)`)
 - `src/env.d.ts`, `.env.example` and `.github/workflows/`: the captcha and Brevo variables
 - if resources stay: the form in `src/layouts/ResourceLayout.astro`, and `form` and `asset` in the schema and entries
-- if Storybook stays: the Forms card in `src/storybook/brand/Overview.astro`, `"forms"` in `src/lib/storybook.ts`, and the story order in `.storybook/main.ts`
+- if Storybook stays: the Forms card in `src/storybook/brand/Overview.astro`, the Forms link in `src/storybook/components/Overview.astro`, `"forms"` in `src/lib/storybook.ts`, and the story order in `.storybook/main.ts`
 - `src/content/legal/privacy.mdx`: the email forms paragraph
 
 ## Video
 
+**Search:** `video`, `youtube`, `vimeo`. If the blog stays, the sample post embeds one.
+
 Delete `src/components/Video.astro`, `src/lib/video.ts` and its test.
 
-Edit `src/lib/content-components.ts`, `videoObject` in `src/lib/structured-data.ts`, the thumbnail hosts in `astro.config.mjs`, `VIDEO_CSP` and the players in `src/headers/headers.config.ts`, and, if Storybook stays, the video hosts in `src/lib/storybook.ts`.
+Edit `src/lib/content-components.ts`, `videoObject` in `src/lib/structured-data.ts`, the thumbnail hosts in `astro.config.mjs`, `VIDEO_CSP` and every `${players}` in `src/headers/headers.config.ts`, and, if Storybook stays, the video hosts in `src/lib/storybook.ts`.
 
 ## Storybook
+
+**Search:** `storybook`, `stories`, `brand/`
 
 Delete `.storybook/`, `src/storybook/`, `src/lib/storybook.ts`, `scripts/prepare-storybook.ts`, `scripts/publish-storybook.ts`, `patches/`, and the `/storybook` skill.
 
@@ -79,8 +93,11 @@ Edit:
 - `package.json`: the scripts `predev:storybook`, `dev:storybook`, `postbuild` and `postinstall`; the packages `storybook`, `@storybook-astro/framework`, `@storybook/builder-vite` and `patch-package`
 - `src/headers/headers.config.ts`: the Storybook rule
 - `scripts/lib/dist-files.ts`: `STORYBOOK_DIR`
-- the `/brand` skill: it edits the guide's pages. Keep the parts on tokens, fonts and voice
+- `src/design-tokens.mjs`: `customPaletteNames`
+- the `/brand` skill: it edits the guide's pages. Keep the parts on tokens and fonts, and delete `references/voice.md` and `references/adding-a-guide.md`
 
 ## Analytics, a provider or documents
 
 No need to remove these: without an id, or with an empty `documents.yaml`, they do nothing. To remove a provider anyway, delete its component and config, then its lines in the dispatcher (`Analytics.astro`, `Captcha.astro`), `providerSources` in `src/headers/headers.config.ts`, `src/env.d.ts` and `.env.example`. For Google Tag Manager, also the snippet in `src/lib/inline-scripts.ts`.
+
+`functions/documents/` is used only on Cloudflare, but keep it: `build:redirects` writes a file there.
