@@ -1,0 +1,95 @@
+---
+import GuidePage from "@/storybook/GuidePage.astro";
+import { componentGroups, componentsWithoutStories } from "@/storybook/components/component-guide";
+import { brandStoryHref, componentStoryHref } from "@/lib/storybook";
+
+const code = "bg-zmoki-stone-100 text-zmoki-stone-800 rounded px-1 font-mono text-base";
+const link = "text-zmoki-indigo-600 underline underline-offset-2";
+const heading = "text-2xl font-semibold md:text-3xl";
+---
+
+<GuidePage>
+  <header class="border-zmoki-indigo-100 bg-zmoki-indigo-600 mb-10 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
+    <h1 class="text-4xl font-semibold md:text-5xl">Components</h1>
+    <p class="mt-4 max-w-2xl text-xl md:text-2xl">
+      Which one do I use? Find it here, then open it to see how it looks.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class={heading}>How a page is built</h2>
+    <p class="text-zmoki-stone-600 mt-2 mb-6 max-w-2xl">
+      One <code class={code}>Hero</code>, then any number of <code class={code}>Section</code>s. The
+      Hero holds the page's only <code class={code}>&lt;h1&gt;</code>. They set all widths and
+      spacing, so a page never does. <code class={code}>BaseLayout</code> adds the nav and footer.
+    </p>
+    <div
+      role="img"
+      aria-label="A page from top to bottom: nav, Hero, a light Section, a tinted Section, a dark Section, footer"
+      class="border-zmoki-stone-300 bg-zmoki-cream-100 max-w-2xl overflow-hidden rounded-xl border text-center text-sm font-medium shadow-sm"
+    >
+      <div class="border-zmoki-stone-200 text-zmoki-stone-500 border-b bg-white py-2">nav</div>
+      <div class="px-6 pt-6">
+        <div class="border-zmoki-stone-200 rounded-xl border bg-white py-8 text-lg shadow-sm">
+          Hero
+        </div>
+      </div>
+      <div class="py-8">Section, light</div>
+      <div class="bg-white py-8">Section, tinted</div>
+      <div class="bg-zmoki-indigo-950 py-8 text-white">Section, dark</div>
+      <div class="border-zmoki-stone-200 text-zmoki-stone-500 border-t bg-white py-2">footer</div>
+    </div>
+  </section>
+
+  {componentGroups.map((group) => (
+    <section class="mb-12">
+      <h2 class={heading}>{group.title}</h2>
+      <p class="text-zmoki-stone-600 mt-2 mb-6">{group.summary}</p>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {group.components.map(({ name, use, story }) => (
+          <li>
+            <a
+              href={componentStoryHref(name, story)}
+              target="_top"
+              class="border-zmoki-stone-200 block h-full rounded-xl border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <h3 class={`text-xl font-semibold ${link}`}>{name}</h3>
+              <p class="text-zmoki-stone-600 mt-2 text-base">{use}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="mb-12">
+    <h2 class={heading}>Nothing to see</h2>
+    <p class="text-zmoki-stone-600 mt-2 mb-6">
+      These work behind the scenes, so they have no story.
+    </p>
+    <dl class="border-zmoki-stone-200 divide-zmoki-stone-200 divide-y rounded-xl border bg-white px-6 text-base shadow-sm">
+      {componentsWithoutStories.map(({ name, use }) => (
+        <div class="grid gap-1 py-4 sm:grid-cols-[10rem_1fr]">
+          <dt class="font-semibold">{name}</dt>
+          <dd class="text-zmoki-stone-600">{use}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <p class="text-zmoki-stone-600">
+    Styles that aren't components: cards are in{" "}
+    <a href={brandStoryHref("color")} target="_top" class={link}>
+      Color
+    </a>
+    , links and small labels in{" "}
+    <a href={brandStoryHref("typography")} target="_top" class={link}>
+      Typography
+    </a>
+    , fields in{" "}
+    <a href={brandStoryHref("forms")} target="_top" class={link}>
+      Forms
+    </a>
+    .
+  </p>
+</GuidePage>

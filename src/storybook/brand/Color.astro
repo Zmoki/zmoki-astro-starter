@@ -1,7 +1,6 @@
 ---
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import GuidePage from "@/storybook/GuidePage.astro";
 import { colors, paletteNames, customPaletteNames } from "@/design-tokens.mjs";
-import { site } from "@/site.config";
 
 // The same tokens Tailwind generates its utilities from, so this page can't drift.
 const palette = colors as Record<string, Record<string, string>>;
@@ -21,21 +20,17 @@ const families = (names: string[]) =>
   names.map((name) => ({ name, key: `zmoki-${name}`, shades: shadesFor(name) }));
 ---
 
-<BrandLayout title="Brand — Color" description={`${site.name} brand color palette and tokens`}>
+<GuidePage>
   <header class="border-zmoki-stone-200 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
-    <a href="/-/astro/brand/" class="text-zmoki-indigo-100 text-xs font-medium tracking-normal">
-      ← {site.name} brand
-    </a>
-    <h1 class="mt-2 text-4xl font-semibold md:text-5xl">Color</h1>
+    <h1 class="text-4xl font-semibold md:text-5xl">Color</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
       The palette is Tailwind's default colors, namespaced under the{" "}
       <code class="font-mono">zmoki-</code> prefix — every group available as{" "}
-      <code class="font-mono">zmoki-slate</code>,<code class="font-mono">zmoki-indigo</code>,{" "}
+      <code class="font-mono">zmoki-slate</code>, <code class="font-mono">zmoki-indigo</code>,{" "}
       <code class="font-mono">zmoki-stone</code>, and so on, each a full 50→950 scale. The system is{" "}
       <strong>warm and minimal</strong>: an ivory canvas (<code class="font-mono">zmoki-cream</code>
-      ), soft white cards, and a single
-      <code class="font-mono">zmoki-indigo</code> accent — the other ramps wait until you want more
-      color. No inline hex — only the utility classes.
+      ), soft white cards, and a single <code class="font-mono">zmoki-indigo</code> accent — the
+      other ramps wait until you want more color. No inline hex — only the utility classes.
     </p>
   </header>
 
@@ -145,14 +140,25 @@ const families = (names: string[]) =>
         </span>
       </li>
     </ul>
+    <div class="bg-zmoki-cream-100 mt-6 rounded-xl p-6">
+      <div class="border-zmoki-stone-200 max-w-sm rounded-xl border bg-white p-6 shadow-sm">
+        <h3 class="text-xl font-semibold">Card</h3>
+        <p class="text-zmoki-stone-500 mt-2 text-base">
+          The base surface: a soft border, a light shadow, rounded corners.
+        </p>
+      </div>
+    </div>
+    <pre class="border-zmoki-indigo-100 bg-zmoki-indigo-50 text-zmoki-stone-700 mt-4 overflow-x-auto rounded-xl border p-4 font-mono text-xs"><code>&lt;div class="rounded-xl border border-zmoki-stone-200 bg-white p-6 shadow-sm"&gt;…&lt;/div&gt;</code></pre>
     <p class="border-zmoki-stone-200 text-zmoki-stone-500 mt-5 border-t pt-4 text-sm">
       <strong class="text-zmoki-stone-900">Re-skinning?</strong> To recolor the whole site,
-      find/replace
+      find/replace{" "}
       <code class="bg-zmoki-stone-100 rounded px-1.5 py-0.5 font-mono">zmoki-indigo</code> with
       another Tailwind group. For a brand color that isn't in Tailwind, build a 50→950 scale from
-      your base on
+      your base on{" "}
       <a
         href="https://www.colorhexa.com/"
+        target="_blank"
+        rel="noopener"
         data-external="true"
         class="text-zmoki-indigo-600 font-medium underline"
       >
@@ -170,9 +176,11 @@ const families = (names: string[]) =>
       carrying white text (CTA, buttons, hero) usually need a{" "}
       <code class="bg-zmoki-stone-100 rounded px-1.5 py-0.5 font-mono">-600</code>/
       <code class="bg-zmoki-stone-100 rounded px-1.5 py-0.5 font-mono">-700</code> shade to qualify.
-      Check pairs with the
+      Check pairs with the{" "}
       <a
         href="https://www.figma.com/color-contrast-checker/"
+        target="_blank"
+        rel="noopener"
         data-external="true"
         class="text-zmoki-indigo-600 font-medium underline"
       >
@@ -181,4 +189,4 @@ const families = (names: string[]) =>
       .
     </p>
   </section>
-</BrandLayout>
+</GuidePage>

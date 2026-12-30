@@ -12,10 +12,11 @@ Social-share cards are rendered at build time: Satori (nodes → SVG), then resv
 | ---------------------------------- | --------------------------------------------------------------------------------------- |
 | `src/og/manifest.ts`               | Which pages get a card, and each card's text (`title`, `description`, `eyebrow`, `alt`) |
 | `src/og/card.ts`                   | How cards look: the `article` and `site` layouts                                        |
+| `src/og/render.ts`                 | Card → PNG, shared by the endpoint and Brand → OG images in Storybook                   |
 | `src/og/theme.ts`                  | Card colors (from design tokens) and `OG_FRAMES` (each frame's size, folder and scale)  |
 | `src/og/fonts.ts` + `fonts/*.woff` | The card font (Noto Sans Latin subset)                                                  |
 | `src/og/types.ts`                  | The `OgEntry` shape and the `OgTemplate` union                                          |
-| `src/pages/og/[...path].png.ts`    | The endpoint: `getStaticPaths` from the manifest → render → PNG                         |
+| `src/pages/og/[...path].png.ts`    | The endpoint: `getStaticPaths` from the manifest → `render.ts`                          |
 
 The manifest feeds both the endpoint and `BaseLayout.astro`, which lists one `og:image` group per frame, landscape first (consumers take the first they support), via `getOgImage(pathname)`. `twitter:image` is the landscape card. A page with no entry gets the `default` card.
 

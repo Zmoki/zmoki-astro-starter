@@ -16,11 +16,9 @@ export interface Props {
   crumbs?: BreadcrumbItem[];
   /** The band's name for analytics (data-band). */
   band?: string;
-  /** h2 only to show a Hero inside another page (the brand guide). */
-  heading?: "h1" | "h2";
 }
 
-const { shape = "page", title, text, crumbs, band = "hero", heading: Heading = "h1" } = Astro.props;
+const { shape = "page", title, text, crumbs, band = "hero" } = Astro.props;
 const hasEyebrow = Astro.slots.has("eyebrow");
 ---
 
@@ -29,7 +27,7 @@ const hasEyebrow = Astro.slots.has("eyebrow");
     <div class:list={["mx-auto w-full space-y-4", PAGE_WIDTHS.read]}>
       {crumbs && <Breadcrumbs crumbs={crumbs} />}
       <div class="border-zmoki-stone-200 flex flex-col gap-6 rounded-2xl border bg-white px-4 py-8 shadow-sm md:items-center md:p-16 md:text-center lg:p-20">
-        <Heading
+        <h1
           class="text-4xl font-semibold tracking-tight md:text-5xl xl:text-6xl"
           set:html={title}
         />
@@ -62,7 +60,7 @@ const hasEyebrow = Astro.slots.has("eyebrow");
             <slot name="eyebrow" />
           </div>
         )}
-        <Heading class="text-4xl font-semibold tracking-tight md:text-5xl" set:html={title} />
+        <h1 class="text-4xl font-semibold tracking-tight md:text-5xl" set:html={title} />
         {text && (
           <p
             class="text-zmoki-stone-900 mt-6 text-xl font-medium text-balance md:text-2xl"

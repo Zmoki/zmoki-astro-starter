@@ -1,0 +1,69 @@
+diff --git a/node_modules/@storybook-astro/framework/dist/chunk-MK3YMI6J.js b/node_modules/@storybook-astro/framework/dist/chunk-MK3YMI6J.js
+index 5ae00fb..be264e1 100644
+--- a/node_modules/@storybook-astro/framework/dist/chunk-MK3YMI6J.js
++++ b/node_modules/@storybook-astro/framework/dist/chunk-MK3YMI6J.js
+@@ -60,7 +60,8 @@ async function readUserAstroConfig(resolveFrom) {
+       integrations: extractIntegrations(config.integrations),
+       fonts: extractFonts(config.fonts),
+       vitePlugins: extractVitePlugins(config.vite?.plugins),
+-      compileOptions: extractCompileOptions(config)
++      compileOptions: extractCompileOptions(config),
++      image: config.image
+     };
+   } catch (err) {
+     if (!warnedConfigFiles.has(configFile)) {
+@@ -118,6 +119,9 @@ async function loadUserAstroFonts(resolveFrom) {
+ async function loadUserAstroCompileOptions(resolveFrom) {
+   return (await loadUserAstroConfigData(resolveFrom)).compileOptions;
+ }
++async function loadUserAstroImage(resolveFrom) {
++  return (await loadUserAstroConfigData(resolveFrom)).image;
++}
+ async function loadUserAstroVitePlugins(resolveFrom) {
+   return (await readUserAstroConfig(resolveFrom)).vitePlugins;
+ }
+@@ -144,6 +148,7 @@ export {
+   loadUserAstroIntegrations,
+   loadUserAstroFonts,
+   loadUserAstroCompileOptions,
++  loadUserAstroImage,
+   loadUserAstroVitePlugins,
+   appendUserVitePlugins
+ };
+diff --git a/node_modules/@storybook-astro/framework/dist/chunk-SHRQ3SOM.js b/node_modules/@storybook-astro/framework/dist/chunk-SHRQ3SOM.js
+index 50cd7d5..fd8609d 100644
+--- a/node_modules/@storybook-astro/framework/dist/chunk-SHRQ3SOM.js
++++ b/node_modules/@storybook-astro/framework/dist/chunk-SHRQ3SOM.js
+@@ -2,6 +2,7 @@ import {
+   appendUserVitePlugins,
+   importAstroConfig,
+   loadUserAstroCompileOptions,
++  loadUserAstroImage,
+   loadUserAstroIntegrations,
+   loadUserAstroVitePlugins
+ } from "./chunk-MK3YMI6J.js";
+@@ -896,7 +897,8 @@ async function createViteServer(integrations, resolveFrom = process.cwd(), fonts
+       // Use the passthrough image service so nested components that use <Image>
+       // from astro:assets render as plain <img> tags without triggering image
+       // optimization (which fails in the Storybook SSR context).
+-      image: { service: storybookImageServiceConfig() }
++      // Keep the rest of the user's image config, such as the allowed remote hosts.
++      image: { ...await loadUserAstroImage(resolveFrom), service: storybookImageServiceConfig() }
+     }
+   )({ mode: "development", command: "serve" });
+   const serverConfig = {
+diff --git a/node_modules/@storybook-astro/framework/dist/preset.js b/node_modules/@storybook-astro/framework/dist/preset.js
+index 6a7043e..026f723 100644
+--- a/node_modules/@storybook-astro/framework/dist/preset.js
++++ b/node_modules/@storybook-astro/framework/dist/preset.js
+@@ -888,6 +888,10 @@ function forStoryBuild(integration, { dropSession = false } = {}) {
+       ...setup && {
+         "astro:config:setup": (params) => setup({
+           ...params,
++          // Astro defines these as non-enumerable, so the spread above drops them.
++          addPageExtension: params.addPageExtension,
++          addContentEntryType: params.addContentEntryType,
++          addDataEntryType: params.addDataEntryType,
+           injectRoute: () => {
+           },
+           addMiddleware: () => {

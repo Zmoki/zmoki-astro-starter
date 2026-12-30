@@ -42,14 +42,17 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
     "# Format: a path pattern, then each header indented two spaces as `Name: value`.",
   ].join("\n");
 
-  // Cloudflare detaches a header with `! Name`; Netlify has no equivalent, so a
-  // remove-only rule is left out there.
+  // Cloudflare detaches a header with `! Name`, before the rule sets its own value;
+  // Netlify has no equivalent, so a remove-only rule is left out there.
   const blocks = rules
     .filter((rule) => platform === "cloudflare" || hasHeaders(rule))
     .map((rule) => {
-      const lines = Object.entries(rule.headers).map(([name, value]) => `  ${name}: ${value}`);
-      if (platform === "cloudflare")
-        lines.push(...(rule.removeHeaders ?? []).map((name) => `  ! ${name}`));
+      const lines = [
+        ...(platform === "cloudflare" ? (rule.removeHeaders ?? []) : []).map(
+          (name) => `  ! ${name}`,
+        ),
+        ...Object.entries(rule.headers).map(([name, value]) => `  ${name}: ${value}`),
+      ];
       return `${rule.source}\n${lines.join("\n")}`;
     });
   const body = blocks.length > 0 ? blocks.join("\n\n") : "# (no header rules defined yet)";

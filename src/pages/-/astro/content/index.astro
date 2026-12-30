@@ -3,7 +3,7 @@
 // build. Internal and noindex, beside the brand guide. Which collections show, and
 // their reference fields: src/lib/content-browser.ts.
 import { getCollection, getEntry } from "astro:content";
-import BrandLayout from "@/layouts/BrandLayout.astro";
+import InternalLayout from "@/layouts/InternalLayout.astro";
 import { collections } from "@/content.config";
 import {
   browserCollections,
@@ -103,7 +103,7 @@ const graph = {
 };
 ---
 
-<BrandLayout
+<InternalLayout
   title="Content browser"
   description="Every content collection, its schema and references."
 >
@@ -232,7 +232,7 @@ const graph = {
       )}
     </section>
   ))}
-</BrandLayout>
+</InternalLayout>
 
 <script>
   import cytoscape from "cytoscape";
