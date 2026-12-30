@@ -46,6 +46,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Fixed
 
+- `npm run lhci:desktop` tests desktop. It ran the mobile test, because Lighthouse ignored its setting. (PRLINK)
 - Links to the changelog work in a new site: `npm create astro` leaves `CHANGELOG.md` out of the copy. ([#90](https://github.com/Zmoki/zmoki-astro-starter/pull/90))
 - Vercel: header rules and wildcard redirects compile to patterns Vercel accepts. It rejects the bare `*` that `vercel.json` had. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - Problems a new site ran into: `npm run check` failed on every host but Cloudflare and with an empty `nav`; `check:links` failed when the owner's site is the site itself; a call to action with a `mailto:` link never fired `cta_clicked`; renaming the sample blog category broke the Storybook build; and a post `cover` on another host shipped as a broken image; it now fails the build. **Breaking:** move such covers to your `imagesCDNHost` or into the repo. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
