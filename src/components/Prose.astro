@@ -10,8 +10,9 @@ export interface Props {
 
 const { class: extra = "" } = Astro.props;
 
+// The scroll margin keeps a linked heading clear of the sticky header.
 const base =
-  "prose border-zmoki-stone-200 prose-headings:font-semibold max-w-none rounded-2xl border bg-white px-4 py-8 shadow-sm md:p-16";
+  "prose prose-headings:scroll-mt-24 border-zmoki-stone-200 prose-headings:font-semibold max-w-none rounded-2xl border bg-white px-4 py-8 shadow-sm md:p-16";
 ---
 
 <div data-band="content" class:list={[base, extra]}>
