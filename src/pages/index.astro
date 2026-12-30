@@ -28,9 +28,9 @@ import { STORYBOOK_PATH, brandPageHref, storybookPublished } from "@/lib/storybo
 export const meta = {
   path: "",
   ogKey: "index",
-  title: `${site.name} | Website template for AI assistants`,
+  title: "Astro starter template for Claude Code, Codex, and Cursor",
   description:
-    "A free Astro website template that your AI assistant sets up for you. It comes with a blog, technical SEO checked on every push, and a brand guide.",
+    "Free Astro website template with a blog and technical SEO checked on every push. Paste one prompt, and Claude Code, Codex, or Cursor sets it up for you.",
   publishDate: new Date("2026-07-04"),
   contentModifiedDate: new Date("2026-12-30"),
   lists: "blog/",
@@ -68,7 +68,7 @@ const steps = [
 
 const inside = [
   "A blog with categories, author profiles, and an RSS feed",
-  "Resource pages, with an optional email form in front of a download",
+  `Resource pages, with an optional email form in front of a download (<a href="${site.asks.seo_checklist}" class="text-zmoki-indigo-600 hover:text-zmoki-indigo-700 underline">see an example</a>)`,
   "Privacy and terms pages to fill in",
   "Blocks for images, YouTube and Vimeo videos, and callouts",
   "A brand guide with your colors, fonts, and tone of voice",
@@ -276,8 +276,8 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO", "Ag
   <JsonLd schema={identityLd} />
   <Hero
     shape="detail"
-    title={site.name}
-    text={`A website template <span class="text-zmoki-indigo-600">your AI</span> can make its own`}
+    title={`An Astro starter <span class="text-zmoki-indigo-600">your AI assistant</span> sets up for you`}
+    text="Technical SEO included, and checked on every push"
   >
     <p class="text-zmoki-stone-600 mt-4 text-lg">
       A free, open-source starter for personal and project websites, built with{" "}
@@ -352,7 +352,7 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO", "Ag
         <h3 class="text-2xl font-semibold">What's inside</h3>
         <ul class="text-zmoki-stone-600 mt-4 list-disc space-y-2 pl-5 text-base">
           {inside.map((item) => (
-            <li>{item}</li>
+            <li set:html={item} />
           ))}
         </ul>
         <p class="text-zmoki-stone-600 mt-4 text-base">
