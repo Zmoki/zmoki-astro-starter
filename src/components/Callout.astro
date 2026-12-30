@@ -1,7 +1,6 @@
 ---
-// An aside the reader shouldn't miss: a note, a tip or a warning.
+// An aside the reader shouldn't miss, for .mdx content and pages.
 import { Info, Lightbulb, TriangleAlert } from "@lucide/astro";
-import { blockBody } from "@/lib/blocks";
 
 export interface Props {
   type?: "note" | "tip" | "warning";
@@ -31,6 +30,7 @@ const types = {
 };
 
 const { type = "note", title } = Astro.props;
+// MDX props aren't type-checked.
 if (!Object.hasOwn(types, type)) {
   throw new Error(`<Callout type="${type}">: use ${Object.keys(types).join(", ")}.`);
 }
@@ -42,7 +42,7 @@ const { label, Icon, box, ink } = types[type];
     <Icon class="size-5 shrink-0" aria-hidden="true" />
     {title ?? label}
   </p>
-  <div class={blockBody}>
+  <div class="[&>:first-child]:mt-0! [&>:last-child]:mb-0!">
     <slot />
   </div>
 </div>

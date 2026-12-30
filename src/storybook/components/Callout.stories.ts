@@ -1,4 +1,4 @@
-import Callout from "@/components/blocks/Callout.astro";
+import Callout from "@/components/Callout.astro";
 import Prose from "@/components/Prose.astro";
 
 export default {

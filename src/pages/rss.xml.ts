@@ -4,7 +4,6 @@ import MarkdownIt from "markdown-it";
 import { site } from "@/site.config";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import { isOnImageOrigin, publishedImageUrl } from "@/lib/images";
-import { blocksToMarkdown } from "@/lib/feed-blocks";
 import { getOgImage } from "@/og/manifest";
 import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
 
@@ -55,7 +54,8 @@ async function publishOriginImages(html: string): Promise<string> {
 }
 
 /**
- * Replaces <Image> components with an "[Image: alt]" placeholder.
+ * Replaces <Image> components with an "[Image: alt]" placeholder, and a <Callout>'s
+ * tag with its title.
  * Regex-based, so it only handles the components this starter ships in posts.
  */
 function convertMdxComponentsToHtml(content: string): string {
@@ -80,6 +80,14 @@ function convertMdxComponentsToHtml(content: string): string {
     return `<p><em>[Image: ${alt}]</em></p>`;
   });
 
+  processed = processed.replace(/<Callout\b([^>]*)>/g, (_match, attrs) => {
+    const type = attrs.match(/type="([^"]+)"/)?.[1] ?? "note";
+    const title = attrs.match(/title="([^"]+)"/)?.[1] ?? type[0].toUpperCase() + type.slice(1);
+
+    return `\n\n**${title}**\n\n`;
+  });
+  processed = processed.replaceAll("</Callout>", "\n\n");
+
   return processed;
 }
 
@@ -93,7 +101,6 @@ export async function GET(context: { site: URL | undefined }) {
     sortedPosts.map(async (post) => {
       // Content Layer types `body` as optional.
       let processedContent = stripImports(post.body ?? "");
-      processedContent = blocksToMarkdown(processedContent);
       processedContent = convertMdxComponentsToHtml(processedContent);
       let contentHtml = parser.render(processedContent);
       contentHtml = convertRelativeUrlsToAbsolute(contentHtml, siteUrl);

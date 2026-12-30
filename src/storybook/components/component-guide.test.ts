@@ -9,14 +9,10 @@ const storyId = (exportName: string) =>
   exportName.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
 test("the components page lists every component once", () => {
-  const files = [components, new URL("blocks/", components)]
-    .flatMap((dir) => readdirSync(dir))
+  const files = readdirSync(components)
     .filter((file) => file.endsWith(".astro"))
     .map((file) => file.replace(".astro", ""));
-  const names = [
-    ...listed.flatMap(({ name, parts = [] }) => [name, ...parts]),
-    ...componentsWithoutStories.map(({ name }) => name),
-  ];
+  const names = [...listed, ...componentsWithoutStories].map(({ name }) => name);
   assert.deepEqual(names.sort(), files.sort());
 });
 

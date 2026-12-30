@@ -1,4 +1,4 @@
-// The components page's content. A test checks it against src/components/ and its blocks/.
+// The components page's content. A test checks it against src/components/.
 
 export interface GuideEntry {
   /** The component's file name and its story title. */
@@ -7,8 +7,6 @@ export interface GuideEntry {
   use: string;
   /** The story to open, by its id. */
   story: string;
-  /** Components used only inside this one, shown in its story. */
-  parts?: string[];
 }
 
 export const componentGroups: { title: string; summary: string; components: GuideEntry[] }[] = [
@@ -90,69 +88,19 @@ export const componentGroups: { title: string; summary: string; components: Guid
         story: "you-tube",
       },
       {
+        name: "Callout",
+        use: "Point out what the reader shouldn't miss, as a note, a tip or a warning.",
+        story: "note",
+      },
+      {
         name: "TableOfContents",
-        use: "Link to a post's sections. PostLayout places it when there are three or more.",
+        use: "Link to a post's sections. PostLayout adds it when there are three or more.",
         story: "default",
       },
       {
         name: "Time",
         use: "Show a date people can read, with the machine-readable one behind it.",
         story: "default",
-      },
-    ],
-  },
-  {
-    title: "Content blocks",
-    summary: "For posts and other .mdx content, with no import.",
-    components: [
-      {
-        name: "Callout",
-        use: "Point out what the reader shouldn't miss: a note, a tip or a warning.",
-        story: "note",
-      },
-      {
-        name: "KeyTakeaways",
-        use: "Sum up a long post in a few points, near the top.",
-        story: "default",
-      },
-      {
-        name: "PullQuote",
-        use: "Set one sentence large. For a longer quote use Markdown's >.",
-        story: "default",
-      },
-      {
-        name: "Stat",
-        use: "Make a point with one number. Name its source.",
-        story: "default",
-      },
-      {
-        name: "Accordion",
-        use: "Fold away answers only some readers need. Holds AccordionItems.",
-        story: "default",
-        parts: ["AccordionItem"],
-      },
-      {
-        name: "Tabs",
-        use: "Show one of several versions of the same step. Holds a Tab for each.",
-        story: "default",
-        parts: ["Tab"],
-      },
-      {
-        name: "Stepper",
-        use: "Walk through a process in order. Holds Steps.",
-        story: "default",
-        parts: ["Step"],
-      },
-      {
-        name: "Items",
-        use: "List titled points in any order, as a grid or a list. Holds an Item for each, with an optional icon.",
-        story: "grid",
-        parts: ["Item"],
-      },
-      {
-        name: "CallToAction",
-        use: "Ask for one thing. Use the banner at the end of a page, and card or inline between paragraphs.",
-        story: "card",
       },
     ],
   },

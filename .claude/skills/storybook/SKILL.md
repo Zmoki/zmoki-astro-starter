@@ -14,8 +14,7 @@ Storybook holds the brand guide (Brand: see `/brand`) and the components, one at
 A component's story is `src/storybook/components/<Name>.stories.ts`. Copy an existing one.
 
 - **Props** are `args`. Slots go in `args.slots`, as HTML strings: `{ slots: { default: "Text", eyebrow: "…" } }`.
-- **Components in a slot** (an `Accordion`'s items) are `{ component, props, slots }` objects; see `Accordion.stories.ts`. They have no story of their own: list them in the parent's `parts` in `component-guide.ts`.
-- **Content blocks** get `decorators: [Prose]`, so they look as they do in a post.
+- **Components used inside a post** get `decorators: [Prose]`, so they look as they do there.
 - **Props table:** Storybook reads each prop's JSDoc in the component's `Props`. Document a prop there, not in the story.
 - **Fixtures:** sample data shared by stories lives in `src/storybook/components/fixtures/`. Posts are cast to `Post` with only the fields the cards read. Collections still resolve, so a fixture can reference a real category.
 - **Images:** import a local file (`fixtures/tree-bark.jpg`). Stories render images unoptimized, so a remote image would publish its URL, and the image origin must never appear in `dist/` (`check:origin`).
