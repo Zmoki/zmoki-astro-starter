@@ -201,7 +201,7 @@ export class Report {
   hits = 0;
   first?: Date;
   last?: Date;
-  /** Page views by browsers: what GA4 would count at best. */
+  /** Page views by browsers: what an analytics tool would count at best. */
   pageViews = 0;
   crawlers = new Map<string, CrawlerCount>();
   notFound = new Map<string, NotFound>();
