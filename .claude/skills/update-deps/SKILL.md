@@ -38,7 +38,6 @@ Find where the vulnerable package sits with `npm ls <pkg>`, then:
    ```jsonc
    "overrides": {
      "tmp": "^0.2.7",
-     "uuid": "^11.1.1",
      "@tailwindcss/typography": { "postcss-selector-parser": "^6.1.5" }
    }
    ```
@@ -134,5 +133,5 @@ In a worktree, `gh pr merge --delete-branch` fails with `'main' is already used 
 
 - **Astro 7 Markdown** defaults to the Sätteri processor, which doesn't run remark/rehype plugins, so `astro.config.mjs` sets `unified()` from `@astrojs/markdown-remark`. Its plugins go inside `unified({...})`: Astro 7.4 deprecates the old `markdown.*Plugins` keys. MDX 8 needs `@astrojs/markdown-remark` 7.3 or later.
 - **Tailwind 4** runs as `@tailwindcss/vite`, and `global.css` loads `tailwind.config.mjs` with `@config`. After a bump, check Brand → Color in `npm run dev:storybook`.
-- **`@lhci/cli`** (dev-only) causes the remaining `npm audit` findings and most deprecation warnings; no fix exists upstream. Leave its `rimraf@3`: v4 breaks chrome-launcher's temp-profile cleanup.
+- **`svgo`** (through Astro) causes the remaining `npm audit` findings, in `css-select` and `css-what`; it has no fixed release yet. It only runs at build, on the repo's own SVGs.
 - **`@storybook-astro/framework` is pinned and patched** (`patches/`, applied by `postinstall`): what the patch fixes is in `/storybook` → Known quirks. Before bumping it, check whether both fixes landed upstream; if so, delete the patch and unpin. If not, bump the pin, rerun `npx patch-package @storybook-astro/framework` against the new version, and confirm `npm run build` still publishes Storybook and the Video story renders in `npm run dev:storybook`.
