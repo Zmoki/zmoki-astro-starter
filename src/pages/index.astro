@@ -10,22 +10,22 @@ import JsonLd from "@/components/JsonLd.astro";
 import { siteIdentity } from "@/lib/structured-data";
 import { siteUrls } from "@/lib/urls";
 import { ArrowRightLeft, Plus, Sparkles } from "@lucide/astro";
-// Each @thesvg/icons module has a default `.svg` plus `.variants`. Where the
-// default is drawn for a dark background, the pills use a light variant.
-import claudeCode from "@thesvg/icons/claude-code";
-import cursor from "@thesvg/icons/cursor";
-import codex from "@thesvg/icons/codex";
-import cloudflarePages from "@thesvg/icons/cloudflare-pages";
-import netlify from "@thesvg/icons/netlify";
-import vercel from "@thesvg/icons/vercel";
-import aws from "@thesvg/icons/amazon-web-services";
-import posthog from "@thesvg/icons/posthog";
-import googleTagManager from "@thesvg/icons/google-tag-manager";
-import brevo from "@thesvg/icons/brevo";
-import formspree from "@thesvg/icons/formspree";
-import github from "@thesvg/icons/github";
-import cloudflare from "@thesvg/icons/cloudflare";
-import recaptcha from "@thesvg/icons/recaptcha";
+// Brand marks as raw markup, drawn for a light background unless named -dark.
+import claudeCode from "@/icons/claude-code.svg?raw";
+import cursor from "@/icons/cursor.svg?raw";
+import codex from "@/icons/codex.svg?raw";
+import cloudflarePages from "@/icons/cloudflare-pages.svg?raw";
+import netlify from "@/icons/netlify.svg?raw";
+import vercel from "@/icons/vercel.svg?raw";
+import aws from "@/icons/amazon-web-services.svg?raw";
+import posthog from "@/icons/posthog.svg?raw";
+import googleTagManager from "@/icons/google-tag-manager.svg?raw";
+import brevo from "@/icons/brevo.svg?raw";
+import formspree from "@/icons/formspree.svg?raw";
+import githubDark from "@/icons/github-dark.svg?raw";
+import githubMono from "@/icons/github-mono.svg?raw";
+import cloudflare from "@/icons/cloudflare.svg?raw";
+import recaptcha from "@/icons/recaptcha.svg?raw";
 import { STORYBOOK_PATH, brandPageHref, storybookPublished } from "@/lib/storybook";
 // Also read by the OG card and the sitemap.
 export const meta = {
@@ -156,9 +156,9 @@ const platformAgnostic: {
     text: "<code>AGENTS.md</code> is the canonical spec. <code>CLAUDE.md</code> imports it, and Cursor or any other tool reads it directly, so any coding agent understands the codebase and can rebrand it on request.",
     mode: "swap",
     pills: [
-      { label: "Claude Code", icon: claudeCode.svg },
-      { label: "Cursor", icon: cursor.variants.mono },
-      { label: "Codex", icon: codex.svg },
+      { label: "Claude Code", icon: claudeCode },
+      { label: "Cursor", icon: cursor },
+      { label: "Codex", icon: codex },
     ],
   },
   {
@@ -166,10 +166,10 @@ const platformAgnostic: {
     text: "Redirects and response headers are authored once, platform-neutral, then compiled per host from a single <code>site.config.ts</code> setting. Switching hosts is a one-line change plus a rebuild.",
     mode: "swap",
     pills: [
-      { label: "Cloudflare Pages", icon: cloudflarePages.svg },
-      { label: "Netlify", icon: netlify.svg },
-      { label: "Vercel", icon: vercel.variants.light },
-      { label: "AWS Amplify", icon: aws.variants.light },
+      { label: "Cloudflare Pages", icon: cloudflarePages },
+      { label: "Netlify", icon: netlify },
+      { label: "Vercel", icon: vercel },
+      { label: "AWS Amplify", icon: aws },
     ],
   },
   {
@@ -178,8 +178,8 @@ const platformAgnostic: {
     mode: "extend",
     sparkles: true,
     pills: [
-      { label: "PostHog", icon: posthog.svg },
-      { label: "Google Tag Manager", icon: googleTagManager.svg },
+      { label: "PostHog", icon: posthog },
+      { label: "Google Tag Manager", icon: googleTagManager },
     ],
   },
   {
@@ -188,8 +188,8 @@ const platformAgnostic: {
     mode: "extend",
     sparkles: true,
     pills: [
-      { label: "Brevo", icon: brevo.svg },
-      { label: "Formspree", icon: formspree.svg },
+      { label: "Brevo", icon: brevo },
+      { label: "Formspree", icon: formspree },
     ],
   },
   {
@@ -197,8 +197,8 @@ const platformAgnostic: {
     text: "Bot protection is single-select and self-gating. A provider renders only when its site key is set, and only one widget ever loads at a time.",
     mode: "swap",
     pills: [
-      { label: "Cloudflare Turnstile", icon: cloudflare.svg },
-      { label: "reCAPTCHA", icon: recaptcha.svg },
+      { label: "Cloudflare Turnstile", icon: cloudflare },
+      { label: "reCAPTCHA", icon: recaptcha },
     ],
   },
   {
@@ -207,8 +207,8 @@ const platformAgnostic: {
     mode: "swap",
     sparkles: true,
     pills: [
-      { label: "R2", icon: cloudflare.svg },
-      { label: "S3", icon: aws.variants.light },
+      { label: "R2", icon: cloudflare },
+      { label: "S3", icon: aws },
     ],
   },
 ];
@@ -270,11 +270,7 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
     </p>
     <div class="mt-8 flex flex-wrap items-center gap-4">
       <Button href={site.asks.use_template} size="lg" class="pl-5">
-        <span
-          class="flex [&>svg]:h-5 [&>svg]:w-5"
-          aria-hidden="true"
-          set:html={github.variants.dark}
-        />
+        <span class="flex [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true" set:html={githubDark} />
         Get started
       </Button>
       <Button href="/blog/" variant="secondary" size="lg">
@@ -538,11 +534,7 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
         Grab the template, tell your AI agent what you want, and deploy.
       </p>
       <Button href={site.asks.use_template} variant="inverse" size="lg" class="mt-8">
-        <span
-          class="flex [&>svg]:h-5 [&>svg]:w-5"
-          aria-hidden="true"
-          set:html={github.variants.mono}
-        />
+        <span class="flex [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true" set:html={githubMono} />
         Use this template
       </Button>
       <p class="text-zmoki-indigo-300 mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">

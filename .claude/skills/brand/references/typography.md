@@ -71,7 +71,7 @@ Templates never name a family; they use the CSS variables:
   const headingFontStack = `var(${fonts.sans.variable})`;
   ```
 
-If you rename a `cssVariable` or add/remove a family, update the `<Font cssVariable="…" />` tags in both `src/layouts/BaseLayout.astro` and `src/layouts/InternalLayout.astro` (the sans face carries `preload`). Storybook reads the fonts from `astro.config.mjs`. Changing only `name` or weights needs no layout edit.
+If you rename a `cssVariable` or add/remove a family, update the `<Font cssVariable="…" />` tags in `src/layouts/BaseLayout.astro` (the sans face carries `preload`). Storybook reads the fonts from `astro.config.mjs`. Changing only `name` or weights needs no layout edit.
 
 ## 4. Brand specimen and docs
 
