@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Added
 
+- An `/access-logs` skill and `npm run logs`: which crawlers really came (checked against each vendor's IP list), which paths return 404, and which pages people reach from AI assistants. Reads logs from every supported host. ([#53](https://github.com/Zmoki/zmoki-astro-starter/issues/53))
 - A `Callout` component (note, tip or warning), and a table of contents on posts with three or more sections. Any `.mdx` can use `Callout`, `Image` and `Video` with no import. ([#50](https://github.com/Zmoki/zmoki-astro-starter/issues/50))
 - Storybook, with the brand guide and a story for each component, published at `/-/astro/brand/` (noindex, Cloudflare only) under its own CSP; public pages keep theirs. `npm run dev:storybook` runs it locally; see the `/storybook` skill. **Breaking:** the brand pages moved from `src/pages/-/astro/brand/` to `src/storybook/` as stories, `BrandLayout` is now `InternalLayout`, and sites on Netlify, Vercel or Amplify no longer publish the brand guide. ([#51](https://github.com/Zmoki/zmoki-astro-starter/issues/51))
 - A `Video` component for YouTube and Vimeo: a build-optimized thumbnail that loads the player on click, with `VideoObject` JSON-LD from the host's oEmbed. The starter's blog post embeds a Google Search Central video on redirects. ([#41](https://github.com/Zmoki/zmoki-astro-starter/issues/41))
