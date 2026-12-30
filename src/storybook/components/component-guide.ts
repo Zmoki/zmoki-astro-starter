@@ -12,7 +12,7 @@ export interface GuideEntry {
 export const componentGroups: { title: string; summary: string; components: GuideEntry[] }[] = [
   {
     title: "Page structure",
-    summary: "Every page starts with these.",
+    summary: "The frame of a page, and the text inside it.",
     components: [
       {
         name: "Hero",
@@ -26,7 +26,7 @@ export const componentGroups: { title: string; summary: string; components: Guid
       },
       {
         name: "Breadcrumbs",
-        use: "Show where a page sits in the site. Pass the trail to Hero as crumbs, or place it yourself on a page without one.",
+        use: "Show where a page sits in the site. Pass the trail to Hero as crumbs, and Hero renders it.",
         story: "default",
       },
       {
@@ -54,16 +54,16 @@ export const componentGroups: { title: string; summary: string; components: Guid
   },
   {
     title: "Blog lists",
-    summary: "For the blog index, its pages and category archives.",
+    summary: "For the blog index, category archives and profiles.",
     components: [
       {
         name: "PostList",
-        use: "Show a page of posts with its page links. Start here for any list of posts.",
+        use: "Show a long list of posts, one page at a time, with links to the other pages.",
         story: "default",
       },
       {
         name: "PostCard",
-        use: "Show one post on its own. Featured makes it larger and labels it.",
+        use: "Show a single post, or a short list without pages. Featured makes it larger and labels it.",
         story: "default",
       },
       {
