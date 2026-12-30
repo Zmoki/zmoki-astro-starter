@@ -20,14 +20,15 @@ You need [Node.js](https://nodejs.org/) 24 or newer. Paste this into Claude Code
 ```text
 Create a website for me from the Zmoki Astro Starter.
 
-1. Run: npm create astro@latest my-site -- --template Zmoki/zmoki-astro-starter --yes
-2. In the my-site folder, read AGENTS.md, then follow .claude/skills/setup/SKILL.md.
-3. Ask me what the site needs before you change anything.
+1. Ask me what to name the project folder.
+2. Run: npm create astro@latest <folder> -- --template Zmoki/zmoki-astro-starter --yes
+3. In that folder, read AGENTS.md, then follow .claude/skills/setup/SKILL.md.
+4. Ask me what the site needs before you change anything.
 ```
 
 It asks about your site, shows a plan, and after your yes fills in the config, removes the sections you don't need and runs the checks. Then connect the repo to your host, and every push to `main` deploys.
 
-**By hand:** run the command from the prompt, or click **Use this template** on [GitHub](https://github.com/Zmoki/zmoki-astro-starter) and run `npm install`. Then follow **[SETUP.md](./SETUP.md)**, with `npm run dev` for a preview.
+**By hand:** run the command from the prompt with your own folder name, or click **Use this template** on [GitHub](https://github.com/Zmoki/zmoki-astro-starter) and run `npm install`. Then follow **[SETUP.md](./SETUP.md)**, with `npm run dev` for a preview.
 
 ## What's inside
 
