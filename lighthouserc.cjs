@@ -15,6 +15,7 @@ module.exports = {
         "categories:accessibility": ["error", { minScore: 0.9 }],
         "categories:best-practices": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.9 }],
+        "categories:agentic-browsing": ["error", { minScore: 0.9 }],
       },
     },
     upload: {

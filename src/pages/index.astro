@@ -91,7 +91,7 @@ const seoScores = [
   {
     value: "100",
     label: "Lighthouse SEO",
-    note: "on this page, and 100 on the other three",
+    note: "on this page, and 100 on the other four",
     href: "#lighthouse",
   },
 ];
@@ -99,7 +99,7 @@ const seoScores = [
 const trustChips = [
   { label: "Ahrefs site health", value: "100" },
   { label: "Security headers", value: securityGrade },
-  { label: "Lighthouse", value: "4×100" },
+  { label: "Lighthouse", value: "5×100" },
 ];
 
 // Each `chip` is real output of this build.
@@ -269,7 +269,7 @@ const brandPages = [
   },
 ];
 
-const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
+const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO", "Agentic Browsing"];
 ---
 
 <BaseLayout title={meta.title} description={meta.description}>
@@ -505,10 +505,11 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
         Fast &amp; accessible
       </p>
       <h2 class="mt-3 text-3xl font-semibold md:text-4xl">
-        This page scores <span class="text-zmoki-green-600">100</span> in all four categories
+        This page scores <span class="text-zmoki-green-600">100</span> in all five categories
       </h2>
       <p class="text-zmoki-stone-600 mx-auto mt-4 max-w-2xl text-lg">
-        Those are its Lighthouse scores on desktop and mobile. CI runs Lighthouse on every push and
+        Those are its Lighthouse scores on desktop and mobile. Agentic Browsing, the newest
+        category, checks how well AI agents can read a page. CI runs Lighthouse on every push and
         fails below 90. Measure your own copy after a build with{" "}
         <code class="bg-zmoki-stone-200 text-zmoki-stone-900 rounded px-1.5 py-0.5 font-mono text-base">
           npm run lhci:mobile
@@ -516,9 +517,9 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
         .
       </p>
     </Fragment>
-    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-6 lg:grid-cols-5">
       {lighthouse.map((label) => (
-        <div class="border-zmoki-stone-200 flex flex-col items-center rounded-2xl border bg-white p-6 shadow-sm">
+        <div class="border-zmoki-stone-200 flex flex-col items-center rounded-2xl border bg-white p-6 shadow-sm max-lg:last:col-span-2">
           <div class="relative h-24 w-24">
             <svg class="h-24 w-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
               <circle
@@ -545,7 +546,7 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
               100
             </span>
           </div>
-          <div class="text-zmoki-stone-900 mt-4 text-2xl font-semibold">{label}</div>
+          <div class="text-zmoki-stone-900 mt-4 text-center text-xl font-semibold">{label}</div>
         </div>
       ))}
     </div>
