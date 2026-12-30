@@ -4,7 +4,8 @@
 export const PLATFORMS = ["cloudflare", "netlify", "vercel", "amplify"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
-// Cloudflare Pages and Amplify have no production flag, so any other branch is a preview.
+// Cloudflare Pages and Amplify have no production flag, so any other branch is a preview:
+// change this if production deploys from another one, or its pages get noindex.
 const PRODUCTION_BRANCH = "main";
 
 /** Recognizes a preview URL without the build's env vars, e.g. in CI. */

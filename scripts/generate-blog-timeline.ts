@@ -28,7 +28,11 @@ const rows = readdirSync(BLOG_DIR)
   .flatMap((name) => {
     const file = join(BLOG_DIR, name);
     const [, frontmatter] = readFileSync(file, "utf-8").split(/^---\s*$/m);
-    const { publishDate, contentModifiedDate } = parseYaml(frontmatter);
+    const { publishDate, contentModifiedDate } = parseYaml(frontmatter ?? "") ?? {};
+    if (!publishDate || !contentModifiedDate) {
+      console.warn(`⚠️  Skipped ${file}: it needs publishDate and contentModifiedDate.`);
+      return [];
+    }
     const published = isoDay(publishDate);
     const modified = new Set([isoDay(contentModifiedDate), ...commitDays(file)]);
     modified.delete(published);
