@@ -1,10 +1,10 @@
 import TypographyPage from "./Typography.astro";
-import { brandParameters } from "./story-parameters";
+import { guideParameters } from "../guide-parameters";
 
 export default {
   title: "Brand/Typography",
   component: TypographyPage,
-  parameters: brandParameters,
+  parameters: guideParameters,
 };
 
 export const Typography = {};

@@ -1,5 +1,5 @@
 ---
-import BrandPage from "@/brand/BrandPage.astro";
+import GuidePage from "@/storybook/GuidePage.astro";
 import { colors, fonts } from "@/design-tokens.mjs";
 import { site } from "@/site.config";
 import { brandStoryHref } from "@/lib/storybook";
@@ -71,7 +71,7 @@ const sections = [
   },
   {
     title: "Components",
-    summary: "Nav, footer, hero, cards, links, and buttons as reusable blocks.",
+    summary: "Which component to use for what, with a link to each.",
     href: brandStoryHref("components"),
     accent: "bg-zmoki-indigo-600",
   },
@@ -91,7 +91,7 @@ const sections = [
 ];
 ---
 
-<BrandPage>
+<GuidePage>
   <header class="border-zmoki-stone-200 bg-zmoki-indigo-600 mb-8 overflow-hidden rounded-2xl border text-white shadow-sm">
     <div class="px-6 py-10 md:px-10 md:py-14">
       <p class="text-zmoki-indigo-100 text-xs font-medium tracking-normal">{site.name}</p>
@@ -168,4 +168,4 @@ const sections = [
       ),
     )}
   </div>
-</BrandPage>
+</GuidePage>

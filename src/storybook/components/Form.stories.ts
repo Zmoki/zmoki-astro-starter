@@ -1,4 +1,4 @@
-import Form from "./Form.astro";
+import Form from "@/components/Form.astro";
 
 export default {
   title: "Components/Form",

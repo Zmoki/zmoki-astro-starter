@@ -14,17 +14,17 @@ Stack: Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX, Satori + resvg 
 
 Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by any tool (Claude Code loads them as `/name`). **Before doing one of these tasks, read its skill and follow it.** It's the source of truth for that task; this file only summarizes.
 
-| Skill              | Use it to                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `/run`             | start the dev server and check a change in the browser                               |
-| `/brand`           | change colors, typography, voice and tone, or the brand guide pages in `src/brand/`  |
-| `/redirects`       | add or edit redirects                                                                |
-| `/og-images`       | change the social-share cards                                                        |
-| `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                    |
-| `/structured-data` | add or edit schema.org JSON-LD                                                       |
-| `/images`          | host, optimize and publish content images and post covers                            |
-| `/storybook`       | add or edit stories, run Storybook, or change how it's published                     |
-| `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits |
+| Skill              | Use it to                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `/run`             | start the dev server and check a change in the browser                                        |
+| `/brand`           | change colors, typography, voice and tone, or the brand guide pages in `src/storybook/brand/` |
+| `/redirects`       | add or edit redirects                                                                         |
+| `/og-images`       | change the social-share cards                                                                 |
+| `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                             |
+| `/structured-data` | add or edit schema.org JSON-LD                                                                |
+| `/images`          | host, optimize and publish content images and post covers                                     |
+| `/storybook`       | add or edit stories, run Storybook, or change how it's published                              |
+| `/update-deps`     | update npm packages, GitHub Actions and the Node version in staged, verified commits          |
 
 ## Snapshot docs
 
@@ -43,7 +43,7 @@ This file explains how the code works and points to them, and to the skills; it 
 
 ```
 npm run dev              # dev server
-npm run dev:storybook    # Storybook for src/components/, on port 6006
+npm run dev:storybook    # Storybook (src/storybook/), on port 6006
 npm run build            # production build; also compiles redirects + headers, emits OG cards and publishes Storybook
 npm run preview          # serve dist/
 npm run check            # type check (astro check; plain tsc can't read .astro)

@@ -1,4 +1,4 @@
-import Pagination from "./Pagination.astro";
+import Pagination from "@/components/Pagination.astro";
 
 const hrefs = Array.from({ length: 12 }, (_, i) => (i === 0 ? "/blog/" : `/blog/page/${i + 1}/`));
 

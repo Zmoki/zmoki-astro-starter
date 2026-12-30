@@ -27,7 +27,7 @@ export const storybookCsp = [
   "base-uri 'self'",
 ].join("; ");
 
-/** The brand guide's pages, as Storybook story ids (stories in src/brand/). */
+/** The brand guide's pages, as Storybook story ids (stories in src/storybook/). */
 export type BrandPageId =
   "overview" | "color" | "typography" | "forms" | "components" | "voice" | "og-images";
 
@@ -43,3 +43,7 @@ export const brandPageHref = (id: BrandPageId) => `${STORYBOOK_PATH}${brandStory
  * iframe, so it works both published and in dev:storybook, which serves from "/".
  */
 export const brandStoryHref = (id: BrandPageId) => `./${brandStoryQuery(id)}`;
+
+/** A component story's URL from inside a story, with target="_top". */
+export const componentStoryHref = (name: string, story: string) =>
+  `./?path=/story/components-${name.toLowerCase()}--${story}`;

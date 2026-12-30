@@ -1,4 +1,4 @@
-import Video from "./Video.astro";
+import Video from "@/components/Video.astro";
 
 export default {
   title: "Components/Video",

@@ -1,4 +1,4 @@
-import PostCard from "./PostCard.astro";
+import PostCard from "@/components/PostCard.astro";
 import { posts } from "./fixtures/posts";
 
 export default { title: "Components/PostCard", component: PostCard };

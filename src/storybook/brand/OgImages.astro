@@ -1,5 +1,5 @@
 ---
-import BrandPage from "@/brand/BrandPage.astro";
+import GuidePage from "@/storybook/GuidePage.astro";
 
 // The examples are the real /og/*.png cards, so this page can't drift from
 // production. Card design lives in src/og/ (see the /og-images skill); here, edit
@@ -48,7 +48,7 @@ const specs = [
 ];
 ---
 
-<BrandPage>
+<GuidePage>
   <header class="border-zmoki-indigo-100 bg-zmoki-indigo-600 mb-8 rounded-2xl border px-6 py-10 text-white shadow-sm md:px-10">
     <h1 class="text-4xl font-semibold md:text-5xl">OG images</h1>
     <p class="mt-4 max-w-2xl text-xl md:text-2xl">
@@ -161,4 +161,4 @@ listed as the page's second og:image.</code></pre>
       Full workflow: the <span class="font-mono">/og-images</span> skill.
     </p>
   </section>
-</BrandPage>
+</GuidePage>

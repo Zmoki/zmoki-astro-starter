@@ -1,4 +1,4 @@
-import Breadcrumbs from "./Breadcrumbs.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
 
 export default {
   title: "Components/Breadcrumbs",

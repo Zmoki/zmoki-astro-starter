@@ -77,9 +77,8 @@ If you rename a `cssVariable` or add/remove a family, update the `<Font cssVaria
 
 Family names render from step 1 automatically. Edit the copy that describes the typeface's character:
 
-- `src/brand/Typography.astro`: intro prose, the font-pairing cards (weight/character notes), the prose specimen.
-- `src/brand/Overview.astro`: the Typography card `summary`.
-- `src/brand/Components.astro`: check the heading specimens still read well.
+- `src/storybook/brand/Typography.astro`: intro prose, the font-pairing cards (weight/character notes), the prose specimen.
+- `src/storybook/brand/Overview.astro`: the Typography card `summary`.
 - `SETUP.md` → Brand and `AGENTS.md` → Styling, if they describe the type.
 
 ## 5. OG card font

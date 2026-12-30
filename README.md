@@ -25,7 +25,7 @@ An Astro starter for personal and project websites (posts, resources, legal page
 - Analytics (PostHog and Google Tag Manager built in, several at once), forms (Brevo) and captcha (Cloudflare Turnstile) sit behind small dispatchers, so swapping one is a single component.
 - Content images can live on any bucket or CDN; Astro optimizes them at build.
 
-**Brand system.** An internal style guide in Storybook, next to every component's stories, at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards). It renders from the same design tokens the site uses. Fonts are self-hosted.
+**Brand system.** An internal style guide in Storybook, next to a story for every component, at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards). It renders from the same design tokens the site uses. Fonts are self-hosted.
 
 **Fast and locked down.** Static output, Lighthouse 100 in all four categories (checked in CI), and security headers including a strict CSP with no inline scripts.
 
@@ -76,7 +76,7 @@ src/
 ├── components/        # components, plus analytics/, forms/, captcha/ providers
 ├── layouts/           # Base, Post, Resource, Legal, Internal
 ├── pages/             # routes
-├── brand/             # the brand guide's pages, shown in Storybook
+├── storybook/         # the brand guide and component stories
 ├── lib/               # URLs, page registry, robots, inline scripts
 ├── og/                # social card templates and manifest
 ├── headers/           # response-header rules

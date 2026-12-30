@@ -1,0 +1,105 @@
+// The components page's content. A test checks it against src/components/.
+
+export interface GuideEntry {
+  /** The component's file name and its story title. */
+  name: string;
+  /** When to use it, in one sentence. */
+  use: string;
+  /** The story to open, by its id. */
+  story: string;
+}
+
+export const componentGroups: { title: string; summary: string; components: GuideEntry[] }[] = [
+  {
+    title: "Page structure",
+    summary: "Every page starts with these.",
+    components: [
+      {
+        name: "Hero",
+        use: "Open every page with one. Use the page shape for posts and hubs, and detail for a landing page with something beside the title.",
+        story: "page",
+      },
+      {
+        name: "Section",
+        use: "Hold everything after the Hero. Pick a tone for the background and a width: wide for layouts, read for text.",
+        story: "light",
+      },
+      {
+        name: "Breadcrumbs",
+        use: "Show where a page sits in the site. Pass the trail to Hero as crumbs, or place it yourself on a page without one.",
+        story: "default",
+      },
+      {
+        name: "Prose",
+        use: "Wrap rendered Markdown or MDX, so headings, lists, tables and code get their styles.",
+        story: "default",
+      },
+    ],
+  },
+  {
+    title: "Actions",
+    summary: "What a visitor can do.",
+    components: [
+      {
+        name: "Button",
+        use: "Ask for an action. Use primary for the main one, secondary beside it, and inverse on an indigo band. With an href it's a link.",
+        story: "primary",
+      },
+      {
+        name: "Form",
+        use: "Ask for an email before giving a resource. It renders the form provider the site uses.",
+        story: "default",
+      },
+    ],
+  },
+  {
+    title: "Blog lists",
+    summary: "For the blog index, its pages and category archives.",
+    components: [
+      {
+        name: "PostList",
+        use: "Show a page of posts with its page links. Start here for any list of posts.",
+        story: "default",
+      },
+      {
+        name: "PostCard",
+        use: "Show one post on its own. Featured makes it larger and labels it.",
+        story: "default",
+      },
+      {
+        name: "Pagination",
+        use: "Link the pages of a long list that isn't made of posts. PostList already includes it.",
+        story: "middle",
+      },
+    ],
+  },
+  {
+    title: "Content",
+    summary: "Inside posts and pages.",
+    components: [
+      {
+        name: "Image",
+        use: "Show any content image. It's optimized at build and carries its license data. Set priority only on the main image at the top.",
+        story: "default",
+      },
+      {
+        name: "Video",
+        use: "Embed YouTube or Vimeo. Nothing loads from the video host's player until the visitor clicks.",
+        story: "you-tube",
+      },
+      {
+        name: "Time",
+        use: "Show a date people can read, with the machine-readable one behind it.",
+        story: "default",
+      },
+    ],
+  },
+];
+
+/** Components that render nothing to look at, so they have no story. */
+export const componentsWithoutStories: { name: string; use: string }[] = [
+  { name: "Analytics", use: "Loads the analytics providers. BaseLayout already renders it." },
+  { name: "Captcha", use: "Adds the captcha to a form. The form provider renders it." },
+  { name: "JsonLd", use: "Prints structured data for search engines." },
+  { name: "MarkdownImage", use: "Renders images written in Markdown, through Image." },
+];

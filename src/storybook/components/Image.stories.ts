@@ -1,4 +1,4 @@
-import Image from "./Image.astro";
+import Image from "@/components/Image.astro";
 import treeBark from "./fixtures/tree-bark.jpg";
 
 // A local asset: Storybook doesn't optimize images, so a remote one would publish

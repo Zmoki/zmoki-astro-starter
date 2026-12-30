@@ -1,4 +1,4 @@
-import Section from "./Section.astro";
+import Section from "@/components/Section.astro";
 
 export default {
   title: "Components/Section",

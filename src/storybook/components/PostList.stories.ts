@@ -1,4 +1,4 @@
-import PostList from "./PostList.astro";
+import PostList from "@/components/PostList.astro";
 import { posts } from "./fixtures/posts";
 
 export default { title: "Components/PostList", component: PostList };

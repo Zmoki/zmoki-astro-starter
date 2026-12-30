@@ -4,21 +4,21 @@ description: Work on the site's brand guidelines. The living guideline is the Br
 
 # Brand
 
-The brand guideline is the Brand section of Storybook: pages in `src/brand/`, each rendered as a story. Open it with `npm run dev:storybook`; it's published, noindex, at `/-/astro/brand/` on Cloudflare (`/storybook`). It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
+The brand guideline is the Brand section of Storybook: pages in `src/storybook/brand/`, plus Components → Overview, each rendered as a story. Open it with `npm run dev:storybook`; it's published, noindex, at `/-/astro/brand/` on Cloudflare (`/storybook`). It's the source of truth for how the site looks and sounds. Change a guideline page and the code it describes in the same pass, so they never drift. If they disagree, that's the bug to fix.
 
 The pages read the site name from `site.name` (`src/site.config.ts`); the rest of the copy is written in the pages themselves.
 
 ## Guideline pages
 
-| Storybook page        | File                         | Covers                                   |
-| --------------------- | ---------------------------- | ---------------------------------------- |
-| Brand → Overview      | `src/brand/Overview.astro`   | Home: section cards and summaries        |
-| Brand → Color         | `src/brand/Color.astro`      | Palette, swatches, usage conventions     |
-| Brand → Typography    | `src/brand/Typography.astro` | Typefaces, roles, prose specimen         |
-| Brand → Forms         | `src/brand/Forms.astro`      | Inputs, labels, action button, states    |
-| Components → Overview | `src/brand/Components.astro` | Nav, footer, hero, cards, links, buttons |
-| Brand → Voice         | `src/brand/Voice.astro`      | Voice pillars, house style, rewrites     |
-| Brand → OG images     | `src/brand/OgImages.astro`   | OG / social cards: templates and anatomy |
+| Storybook page        | File                                      | Covers                                   |
+| --------------------- | ----------------------------------------- | ---------------------------------------- |
+| Brand → Overview      | `src/storybook/brand/Overview.astro`      | Home: section cards and summaries        |
+| Brand → Color         | `src/storybook/brand/Color.astro`         | Palette, swatches, usage, cards          |
+| Brand → Typography    | `src/storybook/brand/Typography.astro`    | Typefaces, roles, prose specimen         |
+| Brand → Forms         | `src/storybook/brand/Forms.astro`         | Inputs, labels, action button, states    |
+| Components → Overview | `src/storybook/components/Overview.astro` | Which component to use, linked to each   |
+| Brand → Voice         | `src/storybook/brand/Voice.astro`         | Voice pillars, house style, rewrites     |
+| Brand → OG images     | `src/storybook/brand/OgImages.astro`      | OG / social cards: templates and anatomy |
 
 Each page has a `<Name>.stories.ts` beside it. Link between pages with `brandStoryHref()` (`src/lib/storybook.ts`) and `target="_top"`, since a story renders in an iframe.
 

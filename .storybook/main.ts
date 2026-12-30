@@ -1,7 +1,7 @@
 import type { StorybookConfig } from "@storybook-astro/framework";
 
 const config: StorybookConfig = {
-  stories: ["../src/**/*.stories.ts"],
+  stories: ["../src/storybook/**/*.stories.ts"],
   framework: { name: "@storybook-astro/framework", options: {} },
   // The brand guide first: Storybook opens on its overview.
   storySorts: [

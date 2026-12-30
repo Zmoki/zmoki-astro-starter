@@ -1,4 +1,4 @@
-import Prose from "./Prose.astro";
+import Prose from "@/components/Prose.astro";
 
 export default {
   title: "Components/Prose",

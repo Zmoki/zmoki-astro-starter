@@ -1,4 +1,4 @@
-import Hero from "./Hero.astro";
+import Hero from "@/components/Hero.astro";
 
 export default {
   title: "Components/Hero",

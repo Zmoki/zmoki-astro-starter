@@ -2,7 +2,7 @@
 
 Shift the accent, recolor the canvas and greys, or add a custom brand color.
 
-The guideline is Brand → Color in Storybook (`src/brand/Color.astro`). Open it first (`npm run dev:storybook`); it renders live from the tokens. Update its convention copy along with the tokens.
+The guideline is Brand → Color in Storybook (`src/storybook/brand/Color.astro`). Open it first (`npm run dev:storybook`); it renders live from the tokens. Update its convention copy along with the tokens.
 
 Every color is a `zmoki-*` scale (`50`→`950`) defined in `src/design-tokens.mjs`. All of Tailwind's default palettes are already there as `zmoki-<name>`. The starter uses three: `zmoki-cream` (the ivory canvas, a custom scale), `zmoki-stone` (warm greys for ink and borders) and `zmoki-indigo` (the accent).
 
