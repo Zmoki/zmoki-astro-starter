@@ -1,3 +1,11 @@
+/** Top-nav links: anchors or routes. */
+const nav: { label: string; href: string }[] = [
+  { label: "SEO", href: "/#seo" },
+  { label: "Brand", href: "/#brand" },
+  { label: "Blog", href: "/blog/" },
+  { label: "SEO Checklist", href: "/resources/new-website-seo-checklist/" },
+];
+
 /** Everything personal to this site. See SETUP.md. */
 export const site = {
   /** Production URL, no trailing slash. */
@@ -10,13 +18,7 @@ export const site = {
   description:
     "An AI-native Astro starter for personal and project sites — blog, RSS, analytics, structured data, and OG images, ready to adapt with any AI coding agent.",
 
-  /** Top-nav links: anchors or routes. */
-  nav: [
-    { label: "SEO", href: "/#seo" },
-    { label: "Brand", href: "/#brand" },
-    { label: "Blog", href: "/blog/" },
-    { label: "SEO Checklist", href: "/resources/new-website-seo-checklist/" },
-  ],
+  nav,
 
   /** The site owner, in the footer and image credits. Authors are in src/content/people.yaml. */
   organization: {

@@ -1,6 +1,6 @@
 # Setup checklist
 
-Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can work through this file with you.
+Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can do it with you: ask it to run `/setup`, which also removes the sections you don't need.
 
 > **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. To hear about new ones, watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases**; `CHANGELOG.md` says what changed.
 
@@ -36,7 +36,7 @@ The home page is written directly in `src/pages/index.astro`.
 - `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
-Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
+Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; with a bucket, also give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
 
 ## 4. Analytics, forms and captcha (optional)
 

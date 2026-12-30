@@ -56,9 +56,10 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
   return { output, count: rules.length };
 }
 
+// Vercel rejects a bare `*`: its patterns are path-to-regexp.
 function emitVercelJson(rules: HeaderRule[]): EmitResult {
   const headers = rules.filter(hasHeaders).map((rule) => ({
-    source: rule.source,
+    source: rule.source.replaceAll("*", "(.*)"),
     headers: Object.entries(rule.headers).map(([key, value]) => ({ key, value })),
   }));
   return { output: mergeVercelJson({ headers }), count: headers.length };

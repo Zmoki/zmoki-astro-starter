@@ -57,9 +57,8 @@ cover:
   alt: "Describe the photo"
 ```
 
-- `image` and `alt` are both required when `cover` is set (schema-enforced).
+- `image` and `alt` are both required when `cover` is set. `image` must be a full URL on the image origin; a committed file doesn't work yet.
 - For Discover, use a landscape photo at least 1200px wide, 16:9, not text-heavy ([docs](https://developers.google.com/search/docs/appearance/google-discover)). `max-image-preview:large` is already set.
-- Use a full URL on the origin so it gets optimized.
 - Without `cover`, `BlogPosting.image` falls back to the OG card and there's no image-sitemap entry.
 
 ## Reachability and CI caching

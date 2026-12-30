@@ -38,6 +38,8 @@ const origins = [
   },
 ].filter(({ url }) => (url || "").trim());
 
+if (!origins.length) console.log("✓ No image origin or documents store is set: nothing to check.");
+
 const texts = distFiles()
   .filter((file) => !BINARY.has(extname(file).toLowerCase()) && !HOST_RULES.has(file))
   .map((file) => ({ file, text: readFileSync(file, "utf8") }));

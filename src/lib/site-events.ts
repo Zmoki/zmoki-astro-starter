@@ -28,14 +28,13 @@ document.addEventListener("click", (event) => {
   const link = target.closest<HTMLAnchorElement>("a[href]");
   if (!link) return;
   const href = link.getAttribute("href") ?? "";
+  const url = new URL(link.href);
+  const cta = asks.get(url.origin + url.pathname);
+  if (cta) window.track?.("cta_clicked", { cta, href, location: bandOf(link) });
   if (href.startsWith("mailto:")) {
     window.track?.("contact_email_clicked", {
       email: href.replace("mailto:", ""),
       location: bandOf(link),
     });
-    return;
   }
-  const url = new URL(link.href);
-  const cta = asks.get(url.origin + url.pathname);
-  if (cta) window.track?.("cta_clicked", { cta, href, location: bandOf(link) });
 });
