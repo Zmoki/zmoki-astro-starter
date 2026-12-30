@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
-- The sample SEO checklist is `noindex` and out of the top nav, because it's a demo.
+- The sample SEO checklist is `noindex` and out of the top nav, because it's a demo. ([#94](https://github.com/Zmoki/zmoki-astro-starter/pull/94))
 
 ## [3.0.0] - 2026-12-30
 
