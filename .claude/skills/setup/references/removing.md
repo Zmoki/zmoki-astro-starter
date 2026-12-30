@@ -6,14 +6,14 @@ For each feature:
 
 1. Delete its files, and make the edits listed. Skip what's already gone.
 2. Run `npm run check`, `npm run lint` and `npm test`. They catch leftover imports, unused locals, and components missing from the Storybook guide. Fix what they report.
-3. Search the whole repo, dotfiles included, for the words in the entry's **Search** line, and remove what no longer applies: docs, skills, comments, config, exports nothing imports. No check covers those.
+3. Run `git grep -niwE '<pattern>'` with the entry's **Search** pattern, and remove what no longer applies: docs, skills, comments, config, exports nothing imports. No check covers those.
 4. If `package.json` changed, run `npm install`. If headers or redirects changed, run `npm run build:headers` and `npm run build:redirects`.
 
 A component goes together with its story in `src/storybook/components/` and its entry in `component-guide.ts` there.
 
 ## Blog
 
-**Search:** `blog`, `post`, `rss`, `feed`, `cover`, `timeline`
+**Search:** `blog|posts?|rss|feeds?|covers?|timeline|BlogPosting`
 
 Delete:
 
@@ -37,7 +37,7 @@ Without a blog, people exist only for their profiles. If there are no profiles e
 
 ## People
 
-**Search:** `people`, `person`, `profile`
+**Search:** `people|person|profiles?|ProfilePage`
 
 **Keeping the blog:** posts need an author, so keep `src/content/people.yaml` and `src/lib/people.ts`, and remove only the profile pages:
 
@@ -48,35 +48,35 @@ Without a blog, people exist only for their profiles. If there are no profiles e
 
 ## Resources
 
-**Search:** `resource`, `gate`, `checklist`
+**Search:** `resources?|gated?|checklist`
 
-Delete `src/content/resources/`, `src/pages/resources/`, `src/layouts/ResourceLayout.astro`.
+Delete `src/content/resources/`, `src/pages/resources/`, `src/layouts/ResourceLayout.astro`, `src/pages/thank-you/`.
 
 Edit `src/content.config.ts`, `src/lib/page-collections.ts` (`resources`, `isResourcePage`), and `nav` and `asks` in `src/site.config.ts`. The `/resources/` link style is in `src/markdown/rehype-external-links.ts` (and its test) and `tailwind.config.mjs`; `assetHref` is in `src/lib/documents.ts`.
 
-The email form exists only to gate a resource, so remove Forms and captcha too, unless the site will use the form elsewhere.
+The email form exists only to gate a resource, so remove Forms and captcha too. If the site will use the form elsewhere, keep them, and write a new thank-you page for it to redirect to.
 
 ## Forms and captcha
 
-**Search:** `form`, `captcha`, `turnstile`, `brevo`, `thank-you`
+**Search:** `forms?|captcha|turnstile|brevo|thank-you`
 
 Delete:
 
 - `src/components/Form.astro`, `src/components/forms/`, `src/components/Captcha.astro`, `src/components/captcha/`, `src/FORMS.md`
-- `src/pages/thank-you/` (it needs Resources too, so it goes with whichever you remove first)
+- `src/pages/thank-you/`
 - `src/storybook/brand/Forms.astro` and its story
 
 Edit:
 
 - `src/headers/headers.config.ts`: `TURNSTILE_CSP`, the `/thank-you/*` rule, and `https://challenges.cloudflare.com` in the Permissions-Policy (`autoplay=(self …)` becomes `autoplay=(self)`)
 - `src/env.d.ts`, `.env.example` and `.github/workflows/`: the captcha and Brevo variables
-- if resources stay: the form in `src/layouts/ResourceLayout.astro`, and `form` and `asset` in the schema and entries
+- if resources stay: the form in `src/layouts/ResourceLayout.astro`, and `form` and `asset` in the schema and entries. Link the file in the resource's text instead
 - if Storybook stays: the Forms card in `src/storybook/brand/Overview.astro`, the Forms link in `src/storybook/components/Overview.astro`, `"forms"` in `src/lib/storybook.ts`, and the story order in `.storybook/main.ts`
 - `src/content/legal/privacy.mdx`: the email forms paragraph
 
 ## Video
 
-**Search:** `video`, `youtube`, `vimeo`. If the blog stays, the sample post embeds one.
+**Search:** `videos?|VideoObject|youtube|vimeo`. If the blog stays, the sample post embeds one.
 
 Delete `src/components/Video.astro`, `src/lib/video.ts` and its test.
 
@@ -84,7 +84,7 @@ Edit `src/lib/content-components.ts`, `videoObject` in `src/lib/structured-data.
 
 ## Storybook
 
-**Search:** `storybook`, `stories`, `brand/`
+**Search:** `storybook|stories|story`
 
 Delete `.storybook/`, `src/storybook/`, `src/lib/storybook.ts`, `scripts/prepare-storybook.ts`, `scripts/publish-storybook.ts`, `patches/`, and the `/storybook` skill.
 
@@ -98,6 +98,6 @@ Edit:
 
 ## Analytics, a provider or documents
 
-No need to remove these: without an id, or with an empty `documents.yaml`, they do nothing. To remove a provider anyway, delete its component and config, then its lines in the dispatcher (`Analytics.astro`, `Captcha.astro`), `providerSources` in `src/headers/headers.config.ts`, `src/env.d.ts` and `.env.example`. For Google Tag Manager, also the snippet in `src/lib/inline-scripts.ts`.
+No need to remove these: without an id, or with `{}` in `documents.yaml`, they do nothing. To remove a provider anyway, delete its component and config, then its lines in the dispatcher (`Analytics.astro`, `Captcha.astro`), `providerSources` in `src/headers/headers.config.ts`, `src/env.d.ts` and `.env.example`. For Google Tag Manager, also the snippet in `src/lib/inline-scripts.ts`.
 
 `functions/documents/` is used only on Cloudflare, but keep it: `build:redirects` writes a file there.

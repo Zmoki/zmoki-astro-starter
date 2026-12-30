@@ -6,6 +6,11 @@ import { isOnImageOrigin } from "./lib/image-origin.ts";
 // e.g. ["noindex"], which also drops the page from the sitemap.
 const robots = z.array(z.string()).optional();
 
+// The CSP blocks images from other hosts.
+const originImage = z.string().refine((src) => isOnImageOrigin(src), {
+  message: "must be a full URL on the image origin (site.platform.imagesCDNHost)",
+});
+
 // A post in a subfolder could take an archive's URL (/blog/page/{n}/, /blog/category/{id}/).
 const nestedPosts = globSync("src/content/blog/*/**/*.{md,mdx}");
 if (nestedPosts.length) {
@@ -20,10 +25,10 @@ const blog = defineCollection({
     description: z.string(),
     publishDate: z.coerce.date(),
     contentModifiedDate: z.coerce.date(),
-    // A landscape photo, 16:9, at least 1200px wide, as a full URL. See the /images skill.
+    // A landscape photo, 16:9, at least 1200px wide. See the /images skill.
     cover: z
       .object({
-        image: z.url({ message: "must be a full URL: a local file isn't supported here" }),
+        image: originImage,
         alt: z.string().min(1),
       })
       .optional(),
@@ -89,12 +94,10 @@ const people = defineCollection({
     url: z.url().optional(),
     /** A short first-person blurb: the author box under posts and the profile page. */
     bio: z.string().optional(),
-    /** A photo, as a full URL on the image origin: the CSP blocks images from other hosts. */
+    /** A photo. */
     image: z
       .object({
-        src: z.string().refine((src) => isOnImageOrigin(src), {
-          message: "must be a full URL on the image origin (site.platform.imagesCDNHost)",
-        }),
+        src: originImage,
         alt: z.string().min(1),
       })
       .optional(),

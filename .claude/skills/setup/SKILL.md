@@ -26,7 +26,7 @@ Then list what you'll set and what you'll remove, and wait for a yes before dele
 
 ## 2. Configure
 
-Start from a clean Git tree, on a branch if the site is already live, and commit after each step. Follow `SETUP.md` from Site config to Deploy, with these additions. Skip the content of sections you'll remove in step 3.
+Run `npm install`. Start from a clean Git tree, on a branch if the site is already live; if there's no repository yet, run `git init` and commit the untouched copy first. Commit after each step. Follow `SETUP.md` from Site config to Deploy, with these additions. Skip the content of sections you'll remove in step 3.
 
 - **Home page.** `src/pages/index.astro` advertises the starter. Write a new one from the user's answers with `Hero` and `Section`. Keep the `meta` export and the `siteIdentity` JSON-LD, and drop `lists` if there's no blog. Update what `src/ANALYTICS.md` (the bands) and `src/STRUCTURED-DATA.md` say about the page. Then delete `src/icons/`, which only the old page used.
 - **Header button and calls to action.** The button in `src/layouts/BaseLayout.astro` uses `site.asks.use_template`. Rename the key in `site.asks`, and update the button and its label. Remove `seo_checklist` with the sample resource.
@@ -67,6 +67,6 @@ npm install && npm run format && npm run check && npm run lint && npm test && np
 npm run check:links && npm run check:sitemap && npm run check:sd && npm run check:origin
 ```
 
-Commit, then run `npm run check:redirects && npm run check:headers`, which fail on uncommitted generated files. Run `check` and `build` one after the other, not at once. Then open the site (`/run`) and look at the home page, one page per section and the 404 page.
+Commit, then run `npm run check:redirects && npm run check:headers`, which fail on uncommitted generated files. Run `check` and `build` one after the other, not at once. Then start the site as `/run` says, with analytics and captcha off, and check the home page, one page per section and the 404 page: in a browser if you have one, else by reading their HTML. Give the user the URL.
 
 Finish with a short list for the user: what's set, what was removed, the placeholders left, and what only they can do (connect the host, DNS, provider accounts, legal review).
