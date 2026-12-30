@@ -9,8 +9,12 @@ export interface Props {
 
 import Button from "@/components/Button.astro";
 import Captcha from "@/components/Captcha.astro";
+import { providerEnv } from "@/lib/provider-env";
 
-const BREVO_ACCOUNT_ID = "75687697";
+// Fill in the "", or set the variable on the host. Without it the form can't be sent.
+const BREVO_ACCOUNT_ID = providerEnv.PUBLIC_BREVO_ACCOUNT_ID || "";
+
+const connected = !!BREVO_ACCOUNT_ID;
 
 const defaultButtonText = "Subscribe";
 const { formId, buttonText = defaultButtonText, resourceSlug = "" } = Astro.props;
@@ -21,7 +25,7 @@ const { formId, buttonText = defaultButtonText, resourceSlug = "" } = Astro.prop
   data-form-id={formId}
   data-resource-slug={resourceSlug}
   method="POST"
-  action={`https://${BREVO_ACCOUNT_ID}.sibforms.com/serve/${formId}`}
+  action={connected ? `https://${BREVO_ACCOUNT_ID}.sibforms.com/serve/${formId}` : undefined}
   class="border-zmoki-stone-200 flex flex-col gap-4 rounded-2xl border bg-white px-4 py-8 shadow-sm md:flex-row md:gap-8 md:p-8 xl:gap-12 xl:p-12"
 >
   <section class="prose prose-headings:font-semibold !leading-tight md:w-1/2">
@@ -72,9 +76,12 @@ const { formId, buttonText = defaultButtonText, resourceSlug = "" } = Astro.prop
       </label>
     </div>
 
-    <Button type="submit">
+    <Button type="submit" disabled={!connected} class="disabled:opacity-60">
       <Fragment set:html={buttonText} />
     </Button>
+    {!connected && (
+      <p class="text-zmoki-stone-600 text-sm">This form isn't connected to a provider yet.</p>
+    )}
 
     <!-- Brevo's honeypot and locale fields -->
     <input type="text" name="email_address_check" value="" style="display: none;" />

@@ -29,6 +29,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
+- The starter's own PostHog, Turnstile and Brevo ids are no longer the defaults, so a copy can't send its visitors' data to them. Write yours in the same config files, or set them on the host (`.env.example`). A form without a provider says so and can't be sent. ([#85](https://github.com/Zmoki/zmoki-astro-starter/pull/85))
 - Vercel: `200` redirect rows become `rewrites` instead of being skipped. `check:origin` also checks the documents store. **Breaking:** on Vercel, the build now owns `rewrites` in `vercel.json`; move hand-written rewrites into a CSV as `200` rows. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
 - The content-date rule: `contentModifiedDate` changes for a substantive edit, not a typo or link fix, so the sitemap's `<lastmod>` stays trustworthy; `publishDate` is the day a page first went public. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))
 - `og:type="article"` and the `article:*_time` tags now need the new `article` prop on `BaseLayout` (posts set it); resources and legal pages are `website`. The Twitter tags use `name=` instead of `property=`. Only the body and heading faces are preloaded (weights 400 and 600, upright). ([#71](https://github.com/Zmoki/zmoki-astro-starter/pull/71))

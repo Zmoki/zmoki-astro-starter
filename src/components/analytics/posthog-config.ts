@@ -1,8 +1,10 @@
 // PostHog config. A plain TS module so the provider script and the CSP
 // (src/headers/headers.config.ts) read the same host.
+import { providerEnv } from "../../lib/provider-env.ts";
 
-export const POSTHOG_PROJECT_TOKEN = "phc_B5Nb3sdRsE7uugTkBUCYjfppXvKDMi8k6YtCPGyHvHeo";
-export const POSTHOG_HOST = "https://a.starter.zmoki.xyz";
+// Both are needed. Fill in the "", or set the variable on the host.
+export const POSTHOG_PROJECT_TOKEN = providerEnv.PUBLIC_POSTHOG_TOKEN || "";
+export const POSTHOG_HOST = providerEnv.PUBLIC_POSTHOG_HOST || "";
 
 export const posthogConfigured = !!POSTHOG_PROJECT_TOKEN && !!POSTHOG_HOST;
 
