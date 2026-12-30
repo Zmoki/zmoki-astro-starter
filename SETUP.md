@@ -1,6 +1,6 @@
 # Setup checklist
 
-Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can work through this file with you.
+Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can do it with you: ask it to run `/setup`, which also removes the sections you don't need.
 
 > **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. To hear about new ones, watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases**; `CHANGELOG.md` says what changed.
 

@@ -1,4 +1,5 @@
 import { site } from "../site.config.ts";
+import type { Platform } from "./deploy.ts";
 import { VIDEO_PLAYER_ORIGINS, VIDEO_THUMBNAIL_HOSTS } from "./video.ts";
 
 export const STORYBOOK_PATH = "/-/astro/brand/";
@@ -7,7 +8,7 @@ export const STORYBOOK_PATH = "/-/astro/brand/";
  * Storybook needs its own CSP: inline scripts, and framing its own story iframe. Only
  * Cloudflare can replace the site's policy for one path.
  */
-export const storybookPublished = site.platform.deploy === "cloudflare";
+export const storybookPublished = (site.platform.deploy as Platform) === "cloudflare";
 
 export const storybookCsp = [
   "default-src 'self'",

@@ -1,0 +1,86 @@
+# Removing a feature
+
+For each feature:
+
+1. Delete its files, and make the edits listed. Skip what's already gone.
+2. Run `npm run check`, `npm run lint` and `npm test`. They catch leftover imports, unused code, and components missing from the Storybook guide. Fix what they report.
+3. Search for the feature's name in `src/`, `scripts/`, `.github/`, `AGENTS.md`, `README.md`, `SETUP.md`, `src/*.md` and `.claude/skills/`, and remove what no longer applies. No check covers text or config.
+4. If `package.json` changed, run `npm install`. If headers or redirects changed, run `npm run build:headers` and `npm run build:redirects`.
+
+A component goes together with its story in `src/storybook/components/` and its entry in `component-guide.ts` there.
+
+## Blog
+
+Delete:
+
+- `src/content/blog/`, `src/content/blog-categories.yaml`, `src/pages/blog/`, `src/pages/rss.xml.ts`, `src/redirects/blog.csv`
+- `src/layouts/PostLayout.astro`, `src/lib/blog.ts`, `src/lib/feed-callouts.ts` and its test, `scripts/generate-blog-timeline.ts`
+- components `PostCard`, `PostList`, `Pagination`, `TableOfContents`, and `src/storybook/components/fixtures/posts.ts`
+
+Edit:
+
+- `src/content.config.ts`: `blog`, `blogCategories` and the nested-posts check
+- `src/lib/page-collections.ts`: the `blog` entry, `getPostsNewestFirst`, and the archive code (`listingRecord`, `archiveRecords`)
+- `src/lib/standalone-pages.ts`, `src/lib/crumbs.ts`, `blogPosting` in `src/lib/structured-data.ts`
+- `src/layouts/BaseLayout.astro`: the RSS `<link>`
+- `src/pages/thank-you/[...slug].astro`: the "While you wait" posts
+- `src/pages/people/[...slug].astro`: the list of posts
+- `src/site.config.ts` (`nav`), and links to `/blog/` on the home page and in stories
+- `lighthouserc.cjs`: the blog URLs. List a few of the pages that stay
+- `package.json`: the `timeline:blog` script, `@astrojs/rss`, `markdown-it`, `sanitize-html`, `@types/sanitize-html`
+
+Without a blog, people exist only for their profiles. If there are no profiles either, remove People too.
+
+## People
+
+**Keeping the blog:** posts need an author, so keep `src/content/people.yaml` and `src/lib/people.ts`, and remove only the profile pages:
+
+- delete `src/pages/people/`, and `profile` from `people.yaml` and its schema
+- edit `src/lib/page-collections.ts`, `src/lib/standalone-pages.ts`, `src/lib/crumbs.ts`, `profilePage` in `src/lib/structured-data.ts`, `getProfiles` and `profilePath` in `src/lib/people.ts`, and the profile links in `PostLayout.astro`
+
+**Without the blog:** also delete `people.yaml`, `src/lib/people.ts` and the `people` collection.
+
+## Resources
+
+Delete `src/content/resources/`, `src/pages/resources/`, `src/layouts/ResourceLayout.astro`.
+
+Edit `src/content.config.ts`, `src/lib/page-collections.ts` (`resources`, `isResourcePage`), and `nav` and `asks` in `src/site.config.ts`.
+
+The email form exists only to gate a resource, so remove Forms and captcha too, unless the site will use the form elsewhere.
+
+## Forms and captcha
+
+Delete:
+
+- `src/components/Form.astro`, `src/components/forms/`, `src/components/Captcha.astro`, `src/components/captcha/`, `src/FORMS.md`
+- `src/pages/thank-you/`
+- `src/storybook/brand/Forms.astro` and its story
+
+Edit:
+
+- `src/headers/headers.config.ts`: `TURNSTILE_CSP`, the `/thank-you/*` rule, and `https://challenges.cloudflare.com` in the Permissions-Policy
+- `src/env.d.ts`, `.env.example` and `.github/workflows/`: the captcha and Brevo variables
+- if resources stay: the form in `src/layouts/ResourceLayout.astro`, and `form` and `asset` in the schema and entries
+- if Storybook stays: the Forms card in `src/storybook/brand/Overview.astro`, `"forms"` in `src/lib/storybook.ts`, and the story order in `.storybook/main.ts`
+- `src/content/legal/privacy.mdx`: the email forms paragraph
+
+## Video
+
+Delete `src/components/Video.astro`, `src/lib/video.ts` and its test.
+
+Edit `src/lib/content-components.ts`, `videoObject` in `src/lib/structured-data.ts`, the thumbnail hosts in `astro.config.mjs`, `VIDEO_CSP` and the players in `src/headers/headers.config.ts`, and, if Storybook stays, the video hosts in `src/lib/storybook.ts`.
+
+## Storybook
+
+Delete `.storybook/`, `src/storybook/`, `src/lib/storybook.ts`, `scripts/prepare-storybook.ts`, `scripts/publish-storybook.ts`, `patches/`, and the `/storybook` skill.
+
+Edit:
+
+- `package.json`: the scripts `predev:storybook`, `dev:storybook`, `postbuild` and `postinstall`; the packages `storybook`, `@storybook-astro/framework`, `@storybook/builder-vite` and `patch-package`
+- `src/headers/headers.config.ts`: the Storybook rule
+- `scripts/lib/dist-files.ts`: `STORYBOOK_DIR`
+- the `/brand` skill: it edits the guide's pages. Keep the parts on tokens, fonts and voice
+
+## Analytics, a provider or documents
+
+No need to remove these: without an id, or with an empty `documents.yaml`, they do nothing. To remove a provider anyway, delete its component and config, then its lines in the dispatcher (`Analytics.astro`, `Captcha.astro`), `providerSources` in `src/headers/headers.config.ts`, `src/env.d.ts` and `.env.example`. For Google Tag Manager, also the snippet in `src/lib/inline-scripts.ts`.

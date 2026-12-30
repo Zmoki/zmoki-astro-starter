@@ -63,7 +63,7 @@ npm create astro@latest my-new-site -- --template Zmoki/zmoki-astro-starter
 - or **Use this template → Create a new repository** on [GitHub](https://github.com/Zmoki/zmoki-astro-starter), if you want a hosted repo for push-to-deploy from the start;
 - or clone it and drop the history: `git clone https://github.com/Zmoki/zmoki-astro-starter.git my-new-site && cd my-new-site && rm -rf .git && git init`.
 
-Then run `npm install` and `npm run dev`, and work through **[SETUP.md](./SETUP.md)**, or ask your AI agent to go through it with you. To see what changed in the starter since you copied it, read **[CHANGELOG.md](./CHANGELOG.md)**.
+Then run `npm install` and `npm run dev`, and ask your AI agent to run `/setup`. It asks what your site needs, fills in the config and removes the rest. To do it by hand, work through **[SETUP.md](./SETUP.md)**. To see what changed in the starter since you copied it, read **[CHANGELOG.md](./CHANGELOG.md)**.
 
 ## Project structure
 

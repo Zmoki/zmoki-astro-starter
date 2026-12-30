@@ -52,7 +52,9 @@ const canonicalURL =
 const ogImage = await getOgImage(pagePathname);
 const pageImageUrl = urls.currentAbsoluteUrl(ogImage.path);
 
-const ownerSiteLabel = new URL(site.organization.url).host;
+// Null when this is the owner's own site: the footer would link to itself.
+const ownerHost = new URL(site.organization.url).host;
+const ownerSiteLabel = ownerHost === new URL(site.domain).host ? null : ownerHost;
 ---
 
 <!doctype html>
@@ -172,8 +174,13 @@ const ownerSiteLabel = new URL(site.organization.url).host;
     <footer data-band="footer" class="border-zmoki-stone-200 border-t bg-white">
       <div class="text-zmoki-stone-500 mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm md:flex-row md:items-center md:justify-between lg:px-8">
         <p>
-          &copy; {site.copyright.year} · {site.organization.name} ·{" "}
-          <a href={site.organization.url}>{ownerSiteLabel}</a>
+          &copy; {site.copyright.year} · {site.organization.name}
+          {ownerSiteLabel && (
+            <>
+              {" "}
+              · <a href={site.organization.url}>{ownerSiteLabel}</a>
+            </>
+          )}
         </p>
         <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href="/legal/privacy/">Privacy</a>

@@ -4,7 +4,7 @@ The map of this repo for AI coding agents and humans: what exists, where it live
 
 ## Project
 
-An Astro starter for personal and project websites: posts, resources and legal pages, with technical SEO, swappable vendors and a brand guide built in. Everything site-specific lives in **`src/site.config.ts`**; the rest is the reusable shell. Turning the starter into a new site: **`SETUP.md`**.
+An Astro starter for personal and project websites: posts, resources and legal pages, with technical SEO, swappable vendors and a brand guide built in. Everything site-specific lives in **`src/site.config.ts`**; the rest is the reusable shell. Turning the starter into a new site: **`/setup`**, with the settings in **`SETUP.md`**.
 
 Stack: Astro 7 (static output), TypeScript, Tailwind CSS 4, MDX, Satori + resvg for OG images, Lighthouse CI. Node is pinned in `.node-version`.
 
@@ -14,6 +14,7 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown for any tool 
 
 | Skill              | Use it to                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------- |
+| `/setup`           | set up a new site from the starter, or remove a feature it doesn't need                       |
 | `/run`             | start the dev server and check a change in the browser                                        |
 | `/brand`           | change colors, typography, voice and tone, or the brand guide pages in `src/storybook/brand/` |
 | `/redirects`       | add or edit redirects                                                                         |
