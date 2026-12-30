@@ -30,5 +30,5 @@ No stories for components with nothing to see: `Analytics`, `Captcha`, `JsonLd`,
 - **MDX breaks `storybook build`** without `patches/@storybook-astro+framework+2.0.0.patch` (applied by `postinstall`): the framework drops Astro's non-enumerable integration hooks. The framework is pinned to that version; updating it: `/update-deps`.
 - **Fonts:** the preview loads them from the font provider; the publish step downloads the files so the published Storybook self-hosts them.
 - **`dev:storybook` doesn't load `astro.config`**: no content collections and no remote image domains. Stories that need them (PostCard with a category, PostList, Video) fail or render partly there; check them in the published build (`npm run build`, then `wrangler pages dev dist`). `siteUrls()` falls back to `site.domain` for the missing `site`.
-- **Brand pages link with `target="_top"`**, since a story renders in an iframe; `.storybook/manager.ts` hides the addon panel on them. Their OG card images 404 in `dev:storybook`: the cards are built by the site.
+- **Brand pages link with `target="_top"`**, since a story renders in an iframe; `.storybook/manager.ts` hides the addon panel on them.
 - `[ERROR] Failed to create the dev server app` near the end of a build is noise if the build exits 0.

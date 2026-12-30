@@ -1,16 +1,26 @@
 ---
+import { renderCardPng } from "@/og/render";
+import { OG_FRAMES } from "@/og/theme";
+import type { OgEntry } from "@/og/types";
+import { site } from "@/site.config";
 import GuidePage from "@/storybook/GuidePage.astro";
 
-// The examples are the real /og/*.png cards, so this page can't drift from
-// production. Card design lives in src/og/ (see the /og-images skill); here, edit
-// only the data below.
+// The examples are drawn by the site's own card renderer, with sample text, so they
+// match production and need no built site. Card design lives in src/og/ (see the
+// /og-images skill); here, edit only the data below.
+const landscape = OG_FRAMES.find((frame) => frame.name === "landscape")!;
+const cardSrc = async (entry: Omit<OgEntry, "key" | "alt">) => {
+  const png = await renderCardPng({ ...entry, key: "sample", alt: "" }, landscape);
+  return `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
+};
+
 const sectionLabel = "mb-4 px-1 text-sm font-medium tracking-normal text-zmoki-stone-500";
 const codeChip = "bg-zmoki-stone-100 text-zmoki-stone-800 rounded px-1 font-mono text-base";
 
 const templates = [
   {
     name: "site",
-    src: "/og/index.png",
+    src: await cardSrc({ template: "site", title: site.name, description: site.description }),
     alt: "Site OG card — brand mark, name, and tagline",
     usedFor: "Home, blog index, and the default fallback",
     tagline: "Brand mark · name · tagline",
@@ -23,7 +33,12 @@ const templates = [
   },
   {
     name: "article",
-    src: "/og/blog/1-set-up-your-site.png",
+    src: await cardSrc({
+      template: "article",
+      title: "Set up your site",
+      description: "Make the starter yours: domain, brand, content and deploy.",
+      eyebrow: `16 Dec 2026 · ${site.organization.name}`,
+    }),
     alt: "Article OG card — eyebrow, title, description, and brand footer",
     usedFor: "Every blog post, resource page, and legal page",
     tagline: "Eyebrow · title · description · brand footer",
@@ -43,7 +58,7 @@ const specs = [
   ["Rendered", "Build-time — Satori (vdom → SVG) → resvg (SVG → PNG)"],
   ["Committed", "Nothing — emitted to dist/og/ on build; dev renders on request"],
   ["Title cap", "90 chars (truncated with … — cards have no line-clamp)"],
-  ["Description cap", "140 chars"],
+  ["Description cap", "160 chars"],
   ["Colors", "From the brand tokens — a re-skin recolors the cards automatically"],
 ];
 ---
@@ -100,7 +115,6 @@ listed as the page's second og:image.</code></pre>
           alt={t.alt}
           width="1200"
           height="630"
-          loading="lazy"
           class="border-zmoki-stone-200 h-auto w-full rounded-xl border shadow-sm"
         />
 

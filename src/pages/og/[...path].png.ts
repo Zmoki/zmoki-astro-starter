@@ -1,12 +1,9 @@
 // One PNG per OG manifest entry and frame (landscape at /og/<key>.png, square at
-// /og/square/<key>.png): Satori renders SVG, resvg turns it into PNG.
+// /og/square/<key>.png), drawn by src/og/render.ts.
 // See the /og-images skill.
 import type { APIRoute, GetStaticPaths } from "astro";
-import satori from "satori";
-import { Resvg } from "@resvg/resvg-js";
 import { getOgEntries } from "@/og/manifest";
-import { renderCard } from "@/og/card";
-import { fonts } from "@/og/fonts";
+import { renderCardPng } from "@/og/render";
 import { OG_FRAMES, type OgFrame } from "@/og/theme";
 import type { OgEntry } from "@/og/types";
 
@@ -35,13 +32,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const GET: APIRoute = async ({ props }) => {
   const { entry, frame } = props as { entry: OgEntry; frame: OgFrame };
 
-  const svg = await satori(renderCard(entry, frame) as never, {
-    width: frame.width,
-    height: frame.height,
-    fonts,
-  });
-
-  const png = new Resvg(svg, { fitTo: { mode: "width", value: frame.width } }).render().asPng();
+  const png = await renderCardPng(entry, frame);
 
   return new Response(new Uint8Array(png), {
     headers: {
