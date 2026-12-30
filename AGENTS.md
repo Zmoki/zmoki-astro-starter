@@ -89,7 +89,7 @@ From an agent or other non-interactive shell, Astro starts `dev` and `preview` i
 
 Pick the version by the semver rule at the top of `CHANGELOG.md` (major = people who copied the starter must change their own code or content). `package.json` `version` is the latest release.
 
-1. In a PR, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, update the link references at the bottom, set `package.json` `version`, and run `npm install --package-lock-only`.
+1. In a PR, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, gather the **Breaking:** sentences into a `### Breaking changes` list at the top, drop fixes to things that were never released, update the link references at the bottom, set `package.json` `version`, and run `npm install --package-lock-only`.
 2. After it merges, tag and publish (people watching the repo for releases get notified):
 
    ```bash
