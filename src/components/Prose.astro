@@ -16,20 +16,5 @@ const base =
 </div>
 
 <script>
-  // Runs once per page and binds the buttons in every panel (rehypeCodeBlockCopy adds them).
-  document.querySelectorAll<HTMLButtonElement>("[data-copy-button]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const code = button.parentElement?.querySelector("pre code");
-      if (!code?.textContent) return;
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-      } catch {
-        // No clipboard access (plain http, or denied): select the code to copy by hand.
-        getSelection()?.selectAllChildren(code);
-        return;
-      }
-      button.textContent = "Copied";
-      setTimeout(() => (button.textContent = "Copy"), 2000);
-    });
-  });
+  import "@/lib/copy-button";
 </script>

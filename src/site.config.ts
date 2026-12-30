@@ -1,5 +1,6 @@
 /** Top-nav links: anchors or routes. */
 const nav: { label: string; href: string }[] = [
+  { label: "How it works", href: "/#how-it-works" },
   { label: "SEO", href: "/#seo" },
   { label: "Brand", href: "/#brand" },
   { label: "Blog", href: "/blog/" },
@@ -16,7 +17,7 @@ export const site = {
 
   /** The default meta description. */
   description:
-    "An AI-native Astro starter for personal and project sites — blog, RSS, analytics, structured data, and OG images, ready to adapt with any AI coding agent.",
+    "A free Astro starter for personal and project websites, with a blog, technical SEO, and a brand guide. Your AI assistant sets it up for you.",
 
   nav,
 

@@ -1,37 +1,64 @@
 # zmoki-astro-starter
 
-An Astro starter for personal and project websites (posts, resources, legal pages), built to be **maintained through an AI coding agent**. The technical SEO is done and guarded by CI, every vendor is swappable, and the brand guide lives inside the site. Built from [zmoki.xyz](https://zmoki.xyz) and made generic.
+A free website template that your AI assistant sets up for you. It's for personal and project websites, and comes with a blog, resource pages, legal pages, technical SEO and a brand guide. It grew out of [zmoki.xyz](https://zmoki.xyz).
 
 **Live demo: [starter.zmoki.xyz](https://starter.zmoki.xyz/)**
 
-[![Security Headers](https://img.shields.io/badge/security%20headers-A-brightgreen)](https://securityheaders.com/?q=https%3A%2F%2Fstarter.zmoki.xyz%2F&followRedirects=on)
+[![Security Headers](https://img.shields.io/badge/security%20headers-A%2B-brightgreen)](https://securityheaders.com/?q=https%3A%2F%2Fstarter.zmoki.xyz%2F&followRedirects=on)
 [![Lighthouse](https://img.shields.io/badge/lighthouse-100%2F100%2F100%2F100-brightgreen)](https://starter.zmoki.xyz/)
 
-## Features
+## What is Astro?
 
-**Technical SEO, guarded by CI**
+[Astro](https://astro.build/) is an open-source framework for websites that are mostly content: blogs, portfolios, documentation, company sites. You write text in Markdown and layouts in components, and Astro builds them into HTML pages, with no JavaScript in the browser unless a page needs it.
 
-- Sitemap with image entries, built from one registry of page types; CI fails if an indexable page is missing or a noindex page is listed.
-- Canonical, Open Graph and JSON-LD URLs from one helper, so they can't drift apart. Cross-posts can point their canonical at the original.
-- Robots rules per page (frontmatter) and per path (response headers).
-- schema.org JSON-LD, validated on every build.
-- Social cards for every page, landscape and square, rendered at build in the site's own colors.
-- Post covers ready for Google Discover.
-- CI fails on broken internal links.
+A starter is a ready-made Astro project, so you begin with a working site instead of an empty folder. This one builds every page ahead of time. There's no server, database or admin panel: content is files in the repo.
+
+## Start a site
+
+You need [Node.js](https://nodejs.org/) 24 or newer. Paste this into Claude Code, Codex, Cursor or another AI assistant that can run commands on your computer:
+
+```text
+Create a website for me from the Zmoki Astro Starter.
+
+1. Ask me what to name the project folder.
+2. Run: npm create astro@latest <folder> -- --template Zmoki/zmoki-astro-starter --yes
+3. In that folder, read AGENTS.md, then follow .claude/skills/setup/SKILL.md.
+4. Ask me what the site needs before you change anything.
+```
+
+It asks about your site, shows a plan, and after your yes fills in the config, removes the sections you don't need and runs the checks. Then connect the repo to your host, and every push to `main` deploys.
+
+**By hand:** run the command from the prompt with your own folder name, or click **Use this template** on [GitHub](https://github.com/Zmoki/zmoki-astro-starter) and run `npm install`. Then follow **[SETUP.md](./SETUP.md)**, with `npm run dev` for a preview.
+
+## What's inside
+
+**Content**
+
+- A blog with categories, author profiles, cover photos, a table of contents and an RSS feed.
+- Resource pages, with an optional email form in front of a download.
+- Privacy and terms placeholders.
+- Images, YouTube and Vimeo videos, and callouts in any Markdown page (`.mdx`).
+
+**Technical SEO, checked in CI**
+
+- A sitemap with images. CI fails if it misses an indexable page or lists a noindex one.
+- Canonical URLs, robots rules, and schema.org structured data validated after every build.
+- Social cards for every page, rendered in the site's own colors.
+- Broken internal links fail CI.
 
 **No vendor lock-in**
 
-- Deploys to Cloudflare Pages, Netlify, Vercel or AWS Amplify. Redirects and headers are written once and compiled for the host.
-- Analytics (PostHog and Google Tag Manager built in, several at once), forms (Brevo) and captcha (Cloudflare Turnstile) sit behind small dispatchers, so swapping one is a single component.
-- Content images can live in the repo or on any bucket or CDN; Astro optimizes them at build.
+- **Hosts:** Cloudflare Pages, Netlify, Vercel or AWS Amplify. Redirects and headers are written once and compiled for yours.
+- **Analytics:** PostHog and Google Tag Manager are built in. **Forms:** Brevo. **Captcha:** Cloudflare Turnstile. All are off until you add your ids, and another provider is one component. A new form service also needs its own setup.
+- **Images** can live in the repo or on any bucket or CDN.
 
-**Brand system.** An internal style guide in Storybook, next to a story for every component, at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards). It renders from the same design tokens the site uses. Fonts are self-hosted.
+**Brand guide.** Colors, typography, voice and every component, in Storybook. It uses the same design tokens as the site, and is [published with it](https://starter.zmoki.xyz/-/astro/brand/) on Cloudflare.
 
-**Fast and locked down.** Static output, Lighthouse 100 in all four categories (checked in CI), and security headers including a strict CSP with no inline scripts.
+**Fast and locked down.** Self-hosted fonts, a strict Content Security Policy, and Lighthouse in CI, which fails below 90.
 
-## Working with an AI agent
+## Working with an AI assistant
 
-[`AGENTS.md`](./AGENTS.md) is the technical guide every coding agent reads (`CLAUDE.md` imports it), and `.claude/skills/` holds nine task playbooks in plain Markdown. A session looks like this:
+[`AGENTS.md`](./AGENTS.md) explains the code to any assistant (`CLAUDE.md` imports it), and `.claude/skills/` holds a playbook for each common task, in plain Markdown. A session looks like this:
 
 ```
 > Re-skin the site to a green accent
@@ -51,19 +78,6 @@ An Astro starter for personal and project websites (posts, resources, legal page
   Claude changes platform.deploy in src/site.config.ts and regenerates
   the redirect and header files.
 ```
-
-## Start a site from this template
-
-Pick one:
-
-```bash
-npm create astro@latest my-new-site -- --template Zmoki/zmoki-astro-starter
-```
-
-- or **Use this template → Create a new repository** on [GitHub](https://github.com/Zmoki/zmoki-astro-starter), if you want a hosted repo for push-to-deploy from the start;
-- or clone it and drop the history: `git clone https://github.com/Zmoki/zmoki-astro-starter.git my-new-site && cd my-new-site && rm -rf .git && git init`.
-
-Then run `npm install` and `npm run dev`, and ask your AI agent to run `/setup`. It asks what your site needs, fills in the config and removes the rest. To do it by hand, work through **[SETUP.md](./SETUP.md)**. To see what changed in the starter since you copied it, read **[CHANGELOG.md](./CHANGELOG.md)**.
 
 ## Project structure
 
@@ -88,7 +102,6 @@ src/
 
 ## Docs
 
-- **[SETUP.md](./SETUP.md)**: the checklist for a new site
+- **[SETUP.md](./SETUP.md)**: the settings of a new site, step by step
 - **[AGENTS.md](./AGENTS.md)**: how the code fits together, commands, CI and conventions
-- **[CHANGELOG.md](./CHANGELOG.md)**: what changed in each release
-- **`.claude/skills/`**: playbooks for recurring tasks
+- **[Changelog](https://github.com/Zmoki/zmoki-astro-starter/blob/main/CHANGELOG.md)**: what changed in each release
