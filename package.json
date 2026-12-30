@@ -27,12 +27,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "rm -rf dist node_modules",
+    "logs": "node scripts/access-logs.ts",
     "timeline:blog": "node scripts/generate-blog-timeline.mjs",
     "lhci:mobile": "lhci autorun --collect.settings.chromeFlags='--headless' --collect.settings.emulatedFormFactor=mobile",
     "lhci:desktop": "lhci autorun --collect.settings.chromeFlags='--headless' --collect.settings.emulatedFormFactor=desktop",
     "lhci:collect": "lhci collect",
     "lhci:assert": "lhci assert",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "postinstall": "patch-package"
   },
   "engines": {

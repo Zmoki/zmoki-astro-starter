@@ -21,6 +21,7 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by an
 | `/redirects`       | add or edit redirects                                                                         |
 | `/og-images`       | change the social-share cards                                                                 |
 | `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                             |
+| `/access-logs`     | read the host's access logs: crawlers, 404s, visits from AI assistants                        |
 | `/structured-data` | add or edit schema.org JSON-LD                                                                |
 | `/images`          | host, optimize and publish content images and post covers                                     |
 | `/storybook`       | add or edit stories, run Storybook, or change how it's published                              |
@@ -60,6 +61,7 @@ npm run check:links      # after build: no broken internal links, no hard-coded 
 npm run check:sitemap    # after build: every indexable page is in sitemap.xml, and only those
 npm run check:origin     # after build: the image origin appears in no built file
 npm run lhci:mobile      # Lighthouse CI (also lhci:desktop)
+npm run logs -- <files>  # crawlers, 404s and AI visits from access logs (/access-logs)
 npm run timeline:blog    # write blog-timeline.csv
 ```
 
