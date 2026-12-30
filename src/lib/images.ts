@@ -23,6 +23,8 @@ export function remoteImageSize(src: string): ReturnType<typeof inferRemoteSize>
  */
 export async function publishedImageUrl(src: ImageMetadata | string): Promise<string> {
   if (typeof src === "string" && !isOnImageOrigin(src)) return src;
+  // Astro doesn't rasterize SVGs.
+  if (typeof src !== "string" && src.format === "svg") return new URL(src.src, site.domain).href;
   const natural = typeof src === "string" ? await remoteImageSize(src) : src;
   const width = Math.min(PUBLISHED_WIDTH, natural.width);
   const height = Math.round((natural.height * width) / natural.width);

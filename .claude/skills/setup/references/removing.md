@@ -18,12 +18,12 @@ A component goes together with its story in `src/storybook/components/` and its 
 Delete:
 
 - `src/content/blog/`, `src/content/blog-categories.yaml`, `src/pages/blog/`, `src/pages/rss.xml.ts`, `src/redirects/blog.csv`
-- `src/layouts/PostLayout.astro`, `src/lib/blog.ts`, `src/lib/feed-callouts.ts` and its test, `scripts/generate-blog-timeline.ts`
+- `src/layouts/PostLayout.astro`, `src/lib/blog.ts`, `src/lib/feed-html.ts`, `src/lib/feed-callouts.ts` and its test, `scripts/generate-blog-timeline.ts`
 - components `PostCard`, `PostList`, `Pagination`, `TableOfContents`, and `src/storybook/components/fixtures/posts.ts`
 
 Edit:
 
-- `src/content.config.ts`: `blog`, `blogCategories` and the nested-posts check
+- `src/content.config.ts`: `blog`, `blogCategories`, `bodyImages`, `postLoader` and the nested-posts check
 - `src/lib/page-collections.ts`: the `blog` entry, `getPostsNewestFirst`, and the archive code (`listingRecord`, `archiveRecords`)
 - `src/lib/standalone-pages.ts`, `src/lib/crumbs.ts`, `blogPosting` in `src/lib/structured-data.ts`
 - `src/layouts/BaseLayout.astro`: the RSS `<link>`

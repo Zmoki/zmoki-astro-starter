@@ -8,13 +8,13 @@ Content images (photos: png/jpg/webp) are optimized at build by `astro:assets`: 
 
 Originals live in one of two places:
 
-- **Committed**: a file in `src/images/`, imported. Builds never fetch.
+- **Committed**: a file in `src/images/`. Import it in a component; give its relative path in Markdown, frontmatter and `people.yaml`. Builds never fetch.
 - **Remote origin**: a bucket/CDN (e.g. an R2 bucket on a custom domain) set as `site.platform.imagesCDNHost` in `src/site.config.ts`. Astro downloads and optimizes at build.
 
 Key files:
 
 - `src/components/Image.astro`: the only image component.
-- `src/lib/images.ts`: `publishedImageUrl(src)`, the URL of a 1200px WebP rendition under `/_astro`.
+- `src/lib/images.ts`: `publishedImageUrl(src)`, the URL of a 1200px WebP rendition under `/_astro` (an SVG stays as it is).
 
 ## The origin is never published
 
@@ -40,11 +40,12 @@ The origin is a build input. A leaked origin gets crawled in place of the site's
 - A caption (the default slot) wraps the image in `<figure>` + `<figcaption>`.
 - Every image emits a schema.org `ImageObject` license JSON-LD (license, acquireLicensePage, creditText, copyrightNotice, creator) from `site.copyright.images.license` and `site.organization`. Override per image with `author={{ name, url }}` (credits a Person) and/or `licenseUrl="…"`, or drop it with `schema={false}` for a photo the site doesn't own (people's photos).
 
-**Markdown `![alt](…)`** and a raw `<img>` work with local files (`./photo.jpg`) and origin URLs:
+**Markdown `![alt](…)`** and a raw `<img>` work with local files (`../../images/photo.jpg`) and origin URLs:
 
 - In `.mdx` they go through `<Image>` (`src/components/MarkdownImage.astro`).
 - In `.md`, Astro optimizes them itself: WebP only, no license JSON-LD. A raw `<img>` keeps only `src`, `alt` and `title`.
 - Any other URL stays a plain `<img>` with no license JSON-LD, and the CSP blocks it unless you add its host to `img-src` in `src/headers/headers.config.ts`.
+- The feed links their published renditions. `bodyImages` in `src/content.config.ts` finds the local ones.
 - An `<img>` inside a `<picture>`, or in a component or page, isn't touched. With an origin URL, the CSP blocks it and `check:origin` fails.
 
 ## Post cover and Google Discover
@@ -53,11 +54,11 @@ A post's optional `cover` (`{ image, alt }` in blog frontmatter) is a real photo
 
 ```yaml
 cover:
-  image: "https://images.example.com/photo.jpg"
+  image: "../../images/photo.jpg" # or "https://images.example.com/photo.jpg"
   alt: "Describe the photo"
 ```
 
-- `image` and `alt` are both required when `cover` is set. `image` must be a full URL on the image origin; a committed file doesn't work yet.
+- `image` and `alt` are both required when `cover` is set. `image` is a path relative to the post or a full URL on the image origin; a missing file or another host fails the build. A person's `image.src` in `people.yaml` works the same way.
 - For Discover, use a landscape photo at least 1200px wide, 16:9, not text-heavy ([docs](https://developers.google.com/search/docs/appearance/google-discover)). `max-image-preview:large` is already set.
 - Without `cover`, `BlogPosting.image` falls back to the OG card and there's no image-sitemap entry.
 

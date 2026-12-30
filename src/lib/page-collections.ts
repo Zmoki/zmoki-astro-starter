@@ -40,7 +40,7 @@ export interface PageRecord {
   byline: string;
   robots?: string[];
   /** The post's cover. */
-  imageLoc?: string;
+  imageLoc?: ImageMetadata | string;
   /** OG card template. Default: "article". */
   card?: "article" | "site";
 }

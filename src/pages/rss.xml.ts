@@ -1,61 +1,25 @@
 import rss from "@astrojs/rss";
 import sanitizeHtml from "sanitize-html";
-import MarkdownIt from "markdown-it";
 import { site } from "@/site.config";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import { isOnImageOrigin } from "@/lib/image-origin";
 import { publishedImageUrl } from "@/lib/images";
-import { calloutsToMarkdown } from "@/lib/feed-callouts";
+import { imageSources, postToHtml, replaceImageSources } from "@/lib/feed-html";
+import type { Post } from "@/lib/blog";
 import { getOgImage } from "@/og/manifest";
 import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
-
-const parser = new MarkdownIt({
-  html: true, // for the placeholders of imagesToPlaceholders
-  linkify: true,
-  breaks: true,
-});
-// Also link www.example.com.
-parser.linkify.set({ fuzzyLink: true });
-
-function stripImports(content: string): string {
-  return content.replace(/^import\s+.*?from\s+["'][^"']+["'];?\s*$/gm, "").trim();
-}
 
 const absolutizeUrls = (html: string, siteUrl: string): string =>
   html.replace(/\b(href|src)=["'](\/[^"']+)["']/g, `$1="${siteUrl}$2"`);
 
-const IMG_SRC = /(<img\b[^>]*?\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
-
-/** Points images on the origin at their published renditions. */
-async function publishOriginImages(html: string): Promise<string> {
-  // markdown-it escapes & in attributes.
-  const urlOf = (m: (string | undefined)[]) =>
-    (m[2] ?? m[3] ?? m[4] ?? "").replaceAll("&amp;", "&");
+/** Points committed images and images on the origin at their published renditions. */
+async function publishImages(html: string, post: Post): Promise<string> {
   const published = new Map<string, string>();
-  for (const match of html.matchAll(IMG_SRC)) {
-    const url = urlOf(match);
-    if (isOnImageOrigin(url) && !published.has(url))
-      published.set(url, await publishedImageUrl(url));
+  for (const src of imageSources(html)) {
+    const image = post.data.bodyImages[src] ?? (isOnImageOrigin(src) && src);
+    if (image) published.set(src, await publishedImageUrl(image));
   }
-  return html.replace(IMG_SRC, (tag, before: string, ...groups: (string | undefined)[]) => {
-    const url = published.get(urlOf([tag, before, ...groups]));
-    return url ? `${before}"${url}"` : tag;
-  });
-}
-
-/**
- * Replaces <Image> components, with the figure around them, with an "[Image: alt]"
- * placeholder. Regex-based, so it only handles the components this starter ships in posts.
- */
-function imagesToPlaceholders(content: string): string {
-  const placeholder = (_: string, attrs: string) =>
-    `<p><em>[Image: ${attrs.match(/alt=["']([^"']+)["']/)?.[1] ?? "Image"}]</em></p>`;
-  return content
-    .replace(
-      /<figure[^>]*>[\s\S]*?<Image\s+([^>]+)\s*\/?>[\s\S]*?<figcaption[^>]*>[\s\S]*?<\/figcaption>[\s\S]*?<\/figure>/g,
-      placeholder,
-    )
-    .replace(/<Image\s+([^>]+)\s*\/?>/g, placeholder);
+  return replaceImageSources(html, (src) => published.get(src));
 }
 
 export async function GET(context: { site: URL | undefined }) {
@@ -65,8 +29,7 @@ export async function GET(context: { site: URL | undefined }) {
 
   const items = await Promise.all(
     sortedPosts.map(async (post) => {
-      const markdown = imagesToPlaceholders(calloutsToMarkdown(stripImports(post.body ?? "")));
-      const html = await publishOriginImages(absolutizeUrls(parser.render(markdown), siteUrl));
+      const html = await publishImages(absolutizeUrls(postToHtml(post.body ?? ""), siteUrl), post);
 
       const ogImageUrl = `${siteUrl}${(await getOgImage(`/blog/${post.id}/`)).path}`;
 
