@@ -27,8 +27,8 @@ No stories for components with nothing to see: `Analytics`, `Captcha`, `JsonLd`,
 ## Known quirks
 
 - **Controls don't re-render Astro stories** in the published build: each story is pre-rendered at build. Add a story per state instead.
-- **MDX breaks `storybook build`** without `patches/@storybook-astro+framework+2.0.0.patch` (applied by `postinstall`): the framework drops Astro's non-enumerable integration hooks. The framework is pinned to that version; updating it: `/update-deps`.
+- **MDX breaks `storybook build`** without `patches/@storybook-astro+framework+2.0.0.patch` (applied by `postinstall`): the framework drops Astro's non-enumerable integration hooks. The patch also passes `image` from `astro.config` to `dev:storybook`, for Video's thumbnails. The framework is pinned to that version; updating it: `/update-deps`.
 - **Fonts:** the preview loads them from the font provider; the publish step downloads the files so the published Storybook self-hosts them.
-- **`dev:storybook` doesn't load `astro.config`**: no content collections and no remote image domains. Stories that need them (PostCard with a category, PostList, Video) fail or render partly there; check them in the published build (`npm run build`, then `wrangler pages dev dist`). `siteUrls()` falls back to `site.domain` for the missing `site`.
+- **`dev:storybook` reads content once, at start** (`scripts/prepare-storybook.ts`): restart it after editing `src/content/`. It also renders without `site` from `astro.config`, so `siteUrls()` falls back to `site.domain`.
 - **Brand pages link with `target="_top"`**, since a story renders in an iframe; `.storybook/manager.ts` hides the addon panel on them.
 - `[ERROR] Failed to create the dev server app` near the end of a build is noise if the build exits 0.

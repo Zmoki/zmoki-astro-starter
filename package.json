@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
+    "predev:storybook": "node scripts/prepare-storybook.ts",
     "dev:storybook": "storybook dev -p 6006",
     "start": "astro dev",
     "build": "astro build",
