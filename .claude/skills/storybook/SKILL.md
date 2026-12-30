@@ -7,7 +7,7 @@ description: Add, edit or debug Storybook stories for the site's Astro component
 Storybook holds the brand guide (Brand: see `/brand`) and the components, one at a time, with the site's styles and fonts. It runs on `@storybook-astro/framework` (config in `.storybook/`). Everything it shows is in `src/storybook/`: `brand/` and `components/`.
 
 - **Locally:** `npm run dev:storybook` (port 6006). Edits reload.
-- **Published:** `npm run build` builds it into `dist/-/astro/brand/` (`scripts/publish-storybook.ts`), noindex, on Cloudflare only. Storybook's pages need inline scripts and to frame their own story iframe. Only Cloudflare can swap the site's CSP and `X-Frame-Options` for one path, so `headers.config.ts` adds that rule from `src/lib/storybook.ts`. On other hosts the build skips it.
+- **Published:** `npm run build` builds it into `dist/-/astro/brand/` (`scripts/publish-storybook.ts`), noindex, on Cloudflare only. Storybook needs its own CSP, and only Cloudflare can replace the site's for one path (`src/lib/storybook.ts`).
 
 ## Writing a story
 

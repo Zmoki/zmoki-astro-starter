@@ -27,7 +27,7 @@ Section headings, the `<h1>` and the "Who's speaking" intro are in the markup. T
 3. **Make the page follow its own rules**: its intro and section blurbs should obey the new voice (sentence-case headings, plain words, …).
 4. **Update the Voice & tone card `summary`** in `src/storybook/brand/Overview.astro`.
 
-Leave the do/don't accent colors (`zmoki-emerald-700` = do, `zmoki-rose-700` = don't) unless a re-skin changes conventions. No `contentModifiedDate` bump: that rule is for content collections only.
+Leave the do/don't accent colors (`zmoki-emerald-700` = do, `zmoki-rose-700` = don't) unless a re-skin changes conventions.
 
 ## Verify
 

@@ -15,7 +15,7 @@ An Astro starter for personal and project websites (posts, resources, legal page
 - Canonical, Open Graph and JSON-LD URLs from one helper, so they can't drift apart. Cross-posts can point their canonical at the original.
 - Robots rules per page (frontmatter) and per path (response headers).
 - schema.org JSON-LD, validated on every build.
-- A 1200×630 social card for every page, rendered at build time in the site's own colors.
+- Social cards for every page, landscape and square, rendered at build in the site's own colors.
 - Post covers ready for Google Discover.
 - CI fails on broken internal links.
 
@@ -72,12 +72,13 @@ src/
 ├── site.config.ts     # everything site-specific (edit this first)
 ├── design-tokens.mjs  # colors and font families
 ├── content.config.ts  # content collection schemas
-├── content/           # blog/, resources/, legal/
+├── content/           # blog/, resources/, legal/, and the people, category and document lists
 ├── components/        # components, plus analytics/, forms/, captcha/ providers
-├── layouts/           # Base, Post, Resource, Legal, Internal
+├── layouts/           # Base, Post, Resource, Legal
 ├── pages/             # routes
 ├── storybook/         # the brand guide and component stories
 ├── lib/               # URLs, page registry, robots, inline scripts
+├── markdown/          # Markdown plugins
 ├── og/                # social card templates and manifest
 ├── headers/           # response-header rules
 ├── redirects/         # redirect CSVs

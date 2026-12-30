@@ -26,8 +26,6 @@ Adapt the components in `src/components/` and the form fields. See each componen
 4. Keep `zmoki-*` utilities only, and the card recipe (`border border-zmoki-stone-200` + `shadow-sm` + rounded) unless the change is about that recipe.
 5. New text/fill pairs must pass WCAG AA (`references/colors.md`), especially white text on a new fill.
 
-If a recipe appears in several places, change it in the component and document that one recipe. Don't hand-copy variants.
-
 ## Verify
 
 Run the verify block from `SKILL.md` and `npm test`, then check in `npm run dev:storybook` and on the site (`/run`):

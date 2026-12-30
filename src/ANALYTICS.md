@@ -2,8 +2,6 @@
 
 Every event the site fires, through `window.track?.(event, props)`. Change this file in the same commit as any event. How tracking works and how to add an event: the `/analytics` skill.
 
-With analytics off (dev, PRs, previews), the console provider logs each call as `[analytics] track …`.
-
 ## Site-wide
 
 Delegated from the document in `src/lib/site-events.ts`, so links and buttons in content count too. `location` is the closest ancestor's `data-band`, else `body`: `header` and `footer` (the site chrome), `hero` (every page's Hero), `content` (rendered Markdown), `posts` (a profile's post list), or a home band (`seo`, `platform-agnostic`, `lighthouse`, `brand`, `cta`). A Section's `band` prop names a new one.

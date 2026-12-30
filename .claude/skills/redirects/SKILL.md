@@ -4,11 +4,9 @@ description: Add or edit URL redirects. Use when the user wants to redirect a le
 
 # Redirects
 
-Redirects are written once as platform-neutral CSV and compiled into the host's format.
-
 - **Source**: `src/redirects/*.csv`, one file per group (`blog.csv`, `other.csv`, …). Add files freely; they merge in filename order. Documents (`src/content/documents.yaml`) add their rules first: a 301 from each legacy path to `/documents/{id}.pdf`, and a 200 rewrite to the store (on Cloudflare, an entry in `functions/documents/_documents.json` for the Pages Function instead).
-- **Builder**: `scripts/generate-redirects.ts`, run by `npm run build:redirects` and automatically before `npm run build` (`prebuild`).
-- **Output**: chosen by `platform.deploy` in `src/site.config.ts`. Generated; never edit it by hand.
+- **Builder**: `npm run build:redirects` (`scripts/generate-redirects.ts`), also run before `npm run build`.
+- **Output**: chosen by `platform.deploy` in `src/site.config.ts`:
 
 | `platform`               | Generated artifact  | Format                                              |
 | ------------------------ | ------------------- | --------------------------------------------------- |
@@ -18,7 +16,7 @@ Redirects are written once as platform-neutral CSV and compiled into the host's 
 | `"amplify"`              | `redirects.json`    | `[{source,target,status}]` custom rules (below)     |
 
 - On Vercel the build owns `rewrites` too: write a rewrite as a `200` row, not in `vercel.json`.
-- **Amplify Hosting** keeps redirects as app settings, not a repo file. `redirects.json` is in the shape `aws amplify update-app --custom-rules` takes, and ends with `/<*>` → `/404.html` (`404-200`), so an unknown path gets the 404 page with a 404 status instead of the home page. Only 200/301/302 rows are kept, and wildcards (`*`, `:splat`) and placeholders (`:name`) become Amplify's `<*>` and `<name>`. To apply it on every push to `main`, set the repo variables `AMPLIFY_ROLE_ARN` (a GitHub OIDC role allowed `amplify:UpdateApp`), `AMPLIFY_APP_ID` and `AMPLIFY_REGION`; CI's `amplify-redirects` job then runs, and replaces every custom rule on the app, console ones included. Otherwise paste it into the console. This is classic Amplify Hosting; the newer Amplify Gen 3 isn't supported yet.
+- **Amplify Hosting** keeps redirects as app settings, not a repo file. `redirects.json` is in the shape `aws amplify update-app --custom-rules` takes, and ends with `/<*>` → `/404.html` (`404-200`), so an unknown path gets the 404 page with a 404 status instead of the home page. Only 200/301/302 rows are kept, and wildcards (`*`, `:splat`) and placeholders (`:name`) become Amplify's `<*>` and `<name>`. To apply it on every push to `main`, set the repo variables `AMPLIFY_ROLE_ARN` (a GitHub OIDC role allowed `amplify:UpdateApp`), `AMPLIFY_APP_ID` and `AMPLIFY_REGION`; CI's `amplify-redirects` job then runs, and replaces every custom rule on the app, console ones included. Otherwise paste it into the console. Amplify Gen 3 isn't supported yet.
 - After switching platforms, the build warns about the previous platform's artifact. Delete it.
 
 ## CSV format
@@ -43,13 +41,11 @@ Blog-post moves go in `blog.csv`; resources, external links and one-offs in `oth
 
 1. Edit or add a CSV under `src/redirects/`.
 2. Run `npm run build:redirects`.
-3. Commit the CSV and the regenerated artifact together.
-
-The artifact is committed so redirect changes show in PR diffs (and Vercel reads `vercel.json` from the repo). CI's `npm run check:redirects` regenerates it and fails if it differs from what's committed.
+3. Commit the CSV and the regenerated file together. CI's `check:redirects` fails if the file is stale.
 
 Use `301` for permanent moves (passes SEO signal) and `302` only for provisional ones. URLs on this site end in `/`; match the real path.
 
-Don't add redirects at the CDN/DNS layer (e.g. Terraform-managed zone rules) or in the generated artifact. Author them here.
+Don't add redirects at the CDN/DNS layer (e.g. Terraform-managed zone rules) or in the generated artifact.
 
 ## Validation and limits
 
