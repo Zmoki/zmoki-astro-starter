@@ -1,0 +1,17 @@
+---
+// Questions or details the reader opens one by one. Holds AccordionItems, which are
+// native <details>, so the keyboard and find-in-page work without a script.
+import { setTitleLevel, type TitleLevel } from "@/lib/blocks";
+
+export interface Props {
+  /** The items' heading level. */
+  level?: TitleLevel;
+}
+
+const { level = 3 } = Astro.props;
+const html = setTitleLevel(await Astro.slots.render("default"), level);
+---
+
+<div class="border-zmoki-stone-200 divide-zmoki-stone-200 my-8 divide-y rounded-xl border">
+  <Fragment set:html={html} />
+</div>

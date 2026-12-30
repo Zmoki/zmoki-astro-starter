@@ -1,0 +1,59 @@
+---
+// One thing to do next. A click is tracked when the link is one of site.asks.
+// The inline variant is a <div>, since MDX may wrap its text in a <p>.
+import Button from "@/components/Button.astro";
+import { headingTag, linkAttrs, type TitleLevel } from "@/lib/blocks";
+
+export interface Props {
+  /** banner: a dark band, for the end of a page. card: a quiet box. inline: one line of text. */
+  variant?: "banner" | "card" | "inline";
+  href: string;
+  /** The link's text. */
+  action: string;
+  /** Required for banner and card. */
+  title?: string;
+  /** The title's heading level. */
+  level?: TitleLevel;
+}
+
+const { variant = "card", href, action, title, level = 2 } = Astro.props;
+if (!href || !action) throw new Error("<CallToAction> needs href and action.");
+if (variant !== "inline" && !title)
+  throw new Error(`<CallToAction variant="${variant}"> needs a title.`);
+const Title = headingTag(level);
+const banner = variant === "banner";
+---
+
+{variant === "inline" ? (
+  <div class="not-prose [&>p]:inline border-zmoki-indigo-600 text-zmoki-stone-700 my-8 border-l-4 pl-4">
+    <slot />{" "}
+    <a
+      {...linkAttrs(href)}
+      class="text-zmoki-indigo-600 font-semibold underline underline-offset-2"
+    >
+      {action}
+    </a>
+  </div>
+) : (
+  <div
+    data-tone={banner ? "dark" : undefined}
+    class:list={[
+      "not-prose my-8 rounded-2xl p-6 md:p-10",
+      banner
+        ? "bg-zmoki-indigo-950 text-center text-white"
+        : "border-zmoki-stone-200 bg-zmoki-stone-50 border",
+    ]}
+  >
+    <Title class:list={["text-2xl font-semibold md:text-3xl", !banner && "text-zmoki-stone-900"]}>
+      {title}
+    </Title>
+    {Astro.slots.has("default") && (
+      <div class:list={["mt-3 text-lg", banner ? "text-zmoki-indigo-100" : "text-zmoki-stone-700"]}>
+        <slot />
+      </div>
+    )}
+    <Button {...linkAttrs(href)} variant={banner ? "inverse" : "primary"} size="lg" class="mt-6">
+      {action}
+    </Button>
+  </div>
+)}

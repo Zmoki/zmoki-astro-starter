@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
 import Time from "@/components/Time.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
 import Prose from "@/components/Prose.astro";
 import Image from "@/components/Image.astro";
 import JsonLd from "@/components/JsonLd.astro";
@@ -28,6 +30,8 @@ export interface Props {
   prevPost?: CollectionEntry<"blog"> | null;
   nextPost?: CollectionEntry<"blog"> | null;
   robots?: string[];
+  /** From render(), for the table of contents. */
+  headings?: MarkdownHeading[];
 }
 
 const {
@@ -42,6 +46,7 @@ const {
   prevPost,
   nextPost,
   robots,
+  headings = [],
 } = Astro.props;
 const isContentModified = contentModifiedDate.getTime() > publishDate.getTime();
 
@@ -109,6 +114,8 @@ const blogPostingLd = blogPosting({
         />
       )}
 
+      <TableOfContents headings={headings} />
+
       <Prose class="prose-xl xl:prose-2xl xl:px-28 xl:py-16">
         <slot />
       </Prose>
@@ -147,7 +154,7 @@ const blogPostingLd = blogPosting({
         )}
       </aside>
 
-      <nav class="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
+      <nav aria-label="More posts" class="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
         {prevPost && (
           <a
             href={`/blog/${prevPost.id}/`}

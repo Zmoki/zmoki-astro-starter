@@ -1,0 +1,24 @@
+---
+// One point of Items.
+import { blockBody } from "@/lib/blocks";
+import { getBlockIcon, type BlockIcon } from "@/lib/block-icons";
+
+export interface Props {
+  title: string;
+  /** A name from src/lib/block-icons.ts. */
+  icon?: BlockIcon;
+}
+
+const { title, icon } = Astro.props;
+const Icon = icon && getBlockIcon(icon);
+---
+
+<li class="my-0!">
+  <block-title class="not-prose text-zmoki-stone-900 mb-2 flex items-center gap-2 text-xl font-semibold">
+    {Icon && <Icon class="text-zmoki-indigo-600 size-5 shrink-0" aria-hidden="true" />}
+    {title}
+  </block-title>
+  <div class:list={["text-lg", blockBody]}>
+    <slot />
+  </div>
+</li>

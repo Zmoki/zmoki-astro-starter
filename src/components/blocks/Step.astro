@@ -1,0 +1,19 @@
+---
+// One step of a Stepper.
+import { blockBody } from "@/lib/blocks";
+
+export interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<li class="border-zmoki-stone-200 before:bg-zmoki-indigo-600 relative my-0! ml-4 border-l pb-8 pl-8! [counter-increment:step] before:absolute before:top-0 before:-left-4 before:grid before:size-8 before:place-items-center before:rounded-full before:text-base before:font-semibold before:text-white before:content-[counter(step)] last:border-transparent last:pb-0">
+  <block-title class="not-prose text-zmoki-stone-900 mb-2 block text-xl font-semibold">
+    {title}
+  </block-title>
+  <div class:list={["text-lg", blockBody]}>
+    <slot />
+  </div>
+</li>

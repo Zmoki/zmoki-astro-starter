@@ -1,0 +1,35 @@
+---
+// Links to a post's sections. The layout places it, from the headings that render()
+// returns; those are Markdown headings only, not block titles.
+import type { MarkdownHeading } from "astro";
+
+export interface Props {
+  headings: MarkdownHeading[];
+  title?: string;
+}
+
+const { headings, title = "On this page" } = Astro.props;
+const sections = headings.filter((heading) => heading.depth === 2);
+// Fewer than three sections don't need a map.
+---
+
+{sections.length > 2 && (
+  <nav
+    aria-label={title}
+    class="border-zmoki-stone-200 rounded-2xl border bg-white px-4 py-6 shadow-sm md:px-16"
+  >
+    <p class="text-zmoki-stone-500 text-sm font-medium">{title}</p>
+    <ol role="list" class="mt-3 space-y-2">
+      {sections.map((section) => (
+        <li>
+          <a
+            href={`#${section.slug}`}
+            class="text-zmoki-indigo-600 text-lg underline-offset-2 hover:underline"
+          >
+            {section.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

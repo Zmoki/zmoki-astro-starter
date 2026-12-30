@@ -1,0 +1,79 @@
+---
+// The same step for different tools or cases, one at a time. Holds Tabs. Without
+// JavaScript every panel shows, under its label.
+import { blockId, tabPanels } from "@/lib/blocks";
+
+export interface Props {
+  /** What the tabs choose between, for screen readers: "Package manager". */
+  label: string;
+}
+
+const { label } = Astro.props;
+if (!label) throw new Error("<Tabs> needs a label that says what the tabs choose between.");
+const { tabs, html } = tabPanels(
+  await Astro.slots.render("default"),
+  blockId(Astro.request, "tabs"),
+);
+---
+
+<div data-tabs class="border-zmoki-stone-200 my-8 overflow-hidden rounded-xl border">
+  <div
+    role="tablist"
+    aria-label={label}
+    class="not-prose border-zmoki-stone-200 bg-zmoki-stone-50 noscript:hidden flex overflow-x-auto border-b px-2"
+  >
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={tab.tabId}
+        aria-controls={tab.id}
+        aria-selected={i === 0 ? "true" : "false"}
+        tabindex={i === 0 ? 0 : -1}
+        class="text-zmoki-stone-600 hover:text-zmoki-stone-900 aria-selected:border-zmoki-indigo-600 aria-selected:text-zmoki-indigo-700 focus-visible:outline-zmoki-indigo-500 shrink-0 cursor-pointer border-b-2 border-transparent px-4 py-3 text-base font-medium focus-visible:outline-2 focus-visible:-outline-offset-2"
+        set:html={tab.label}
+      />
+    ))}
+  </div>
+  <div class="noscript:[&>[hidden]]:block! noscript:[&>[hidden]]:[content-visibility:visible]!">
+    <Fragment set:html={html} />
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const tabs = [
+      ...root.querySelectorAll<HTMLButtonElement>(":scope > [role=tablist] > [role=tab]"),
+    ];
+    const panelOf = (tab: HTMLButtonElement) =>
+      document.getElementById(tab.getAttribute("aria-controls")!)!;
+
+    const select = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const selected = other === tab;
+        other.setAttribute("aria-selected", String(selected));
+        other.tabIndex = selected ? 0 : -1;
+        if (selected) panelOf(other).removeAttribute("hidden");
+        else panelOf(other).setAttribute("hidden", "until-found");
+      }
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const next = {
+          ArrowRight: tabs[(i + 1) % tabs.length],
+          ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+          Home: tabs[0],
+          End: tabs[tabs.length - 1],
+        }[event.key];
+        if (!next) return;
+        event.preventDefault();
+        select(next);
+        next.focus();
+      });
+      // Find-in-page matched text in a closed panel.
+      panelOf(tab).addEventListener("beforematch", () => select(tab));
+    });
+  }
+</script>

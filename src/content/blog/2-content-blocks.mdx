@@ -1,0 +1,137 @@
+---
+order: 2
+title: "Write posts with content blocks"
+description: "Callouts, tabs, steps and other blocks you can use in any post, with no imports."
+publishDate: "2026-12-30"
+contentModifiedDate: "2026-12-30"
+author: zarema-khalilova
+category: guides
+---
+
+Plain Markdown covers most of a post. When a passage needs more than a paragraph
+or a list, use a block. This post uses every one of them, so you can copy what you
+need from [its source](https://github.com/Zmoki/zmoki-astro-starter/blob/main/src/content/blog/2-content-blocks.mdx).
+
+<KeyTakeaways>
+
+- Blocks work in any `.mdx` file under `src/content/`, with no import.
+- Their names start with a capital letter. `<Callout>` works, `<callout>` doesn't.
+- You pick the heading level, so the page's outline stays in order.
+
+</KeyTakeaways>
+
+## Point something out
+
+A callout holds what the reader shouldn't miss. It comes as a note, a tip or a warning.
+
+<Callout>
+  Text inside a block is still Markdown, so **bold**, `code` and [links](/blog/) all work.
+</Callout>
+
+<Callout type="tip" title="Leave a blank line before a list">
+  Lists and code blocks inside a block need an empty line above and below them.
+</Callout>
+
+<Callout type="warning">
+  MDX prints a lowercase tag as plain HTML. The text shows up without its box, and the build stays
+  green.
+</Callout>
+
+One number can carry a point better than a sentence. Name where it comes from.
+
+<Stat value="200 ms" source="web.dev" href="https://web.dev/articles/inp">
+  The slowest a page can respond to a click or a tap and still count as good.
+</Stat>
+
+A pull quote sets one sentence apart.
+
+<PullQuote by="AGENTS.md" href="https://github.com/Zmoki/zmoki-astro-starter/blob/main/AGENTS.md">
+  Say each fact once, in the file that owns it, and link to it elsewhere.
+</PullQuote>
+
+## Fold away the details
+
+Use tabs when readers need only one version of the same step. The arrow keys move between them.
+
+<Tabs label="Package manager">
+  <Tab label="npm">
+
+```bash
+npm install
+```
+
+  </Tab>
+  <Tab label="pnpm">
+
+```bash
+pnpm install
+```
+
+  </Tab>
+</Tabs>
+
+Use an accordion for questions that only some readers have. Closed answers are still found by the browser's search.
+
+<Accordion>
+  <AccordionItem title="Where do the blocks live?" open>
+    In `src/components/blocks/`. The list that posts can use is in `src/lib/content-components.ts`.
+  </AccordionItem>
+  <AccordionItem title="How do I add my own block?">
+    Create the component, then add it to that list. Storybook shows it once it has a story.
+  </AccordionItem>
+</Accordion>
+
+## Lay out a process or a set
+
+Steps are for things that happen in order.
+
+<Stepper>
+  <Step title="Write the draft">Start with plain Markdown.</Step>
+  <Step title="Find the heavy passages">Look for the paragraphs readers would skim past.</Step>
+  <Step title="Swap in a block">Use one where it makes the point faster to read.</Step>
+</Stepper>
+
+Items are for points in any order. Icons come from [Lucide](https://lucide.dev/icons/), through the short list in `src/lib/block-icons.ts`.
+
+<Items>
+  <Item title="Fast" icon="gauge">
+    Only tabs ship a script.
+  </Item>
+  <Item title="Findable" icon="search">
+    All the text is in the HTML, open or closed.
+  </Item>
+</Items>
+
+<Items layout="list">
+  <Item title="Grid">Two columns of cards, for short points.</Item>
+  <Item title="List">One column with no boxes, for longer ones.</Item>
+</Items>
+
+## Ask for one thing
+
+A call to action has three sizes. The inline one sits between paragraphs.
+
+<CallToAction
+  variant="inline"
+  href="/resources/new-website-seo-checklist/"
+  action="Get the checklist"
+>
+  Launching a new site?
+</CallToAction>
+
+The card gives the ask its own box.
+
+<CallToAction title="Set up your own site" href="/blog/1-set-up-your-site/" action="Read the guide">
+  Go from template to deployed site in an afternoon.
+</CallToAction>
+
+The banner closes a page.
+
+<CallToAction
+  variant="banner"
+  title="Start with the template"
+  href="https://github.com/Zmoki/zmoki-astro-starter"
+  action="Use the template"
+>
+  Every block on this page comes with it.
+</CallToAction>

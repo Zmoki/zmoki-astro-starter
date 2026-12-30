@@ -1,0 +1,17 @@
+---
+// A process to follow in order. Holds Steps, numbered by the list.
+import { setTitleLevel, type TitleLevel } from "@/lib/blocks";
+
+export interface Props {
+  /** The steps' heading level. */
+  level?: TitleLevel;
+}
+
+const { level = 3 } = Astro.props;
+const html = setTitleLevel(await Astro.slots.render("default"), level);
+// role="list": Safari drops list semantics when the markers are hidden.
+---
+
+<ol role="list" class="my-8! list-none! space-y-0 pl-0! [counter-reset:step]">
+  <Fragment set:html={html} />
+</ol>

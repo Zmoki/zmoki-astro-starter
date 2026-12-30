@@ -4,6 +4,7 @@ import MarkdownIt from "markdown-it";
 import { site } from "@/site.config";
 import { getPostsNewestFirst } from "@/lib/page-collections";
 import { isOnImageOrigin, publishedImageUrl } from "@/lib/images";
+import { blocksToMarkdown } from "@/lib/feed-blocks";
 import { getOgImage } from "@/og/manifest";
 import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
 
@@ -92,6 +93,7 @@ export async function GET(context: { site: URL | undefined }) {
     sortedPosts.map(async (post) => {
       // Content Layer types `body` as optional.
       let processedContent = stripImports(post.body ?? "");
+      processedContent = blocksToMarkdown(processedContent);
       processedContent = convertMdxComponentsToHtml(processedContent);
       let contentHtml = parser.render(processedContent);
       contentHtml = convertRelativeUrlsToAbsolute(contentHtml, siteUrl);

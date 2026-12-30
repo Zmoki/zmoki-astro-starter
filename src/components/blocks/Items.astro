@@ -1,0 +1,23 @@
+---
+// Titled points side by side: features, reasons, options. Holds Items.
+import { setTitleLevel, type TitleLevel } from "@/lib/blocks";
+
+export interface Props {
+  /** grid: two columns of cards. list: one column, no boxes. */
+  layout?: "grid" | "list";
+  /** The items' heading level. */
+  level?: TitleLevel;
+}
+
+const { layout = "grid", level = 3 } = Astro.props;
+const html = setTitleLevel(await Astro.slots.render("default"), level);
+const layouts = {
+  grid: "grid gap-4 sm:grid-cols-2 [&>li]:rounded-xl [&>li]:border [&>li]:border-zmoki-stone-200 [&>li]:p-6!",
+  list: "grid gap-6 [&>li]:pl-0!",
+};
+// role="list": Safari drops list semantics when the markers are hidden.
+---
+
+<ul role="list" class:list={["my-8! list-none! pl-0!", layouts[layout]]}>
+  <Fragment set:html={html} />
+</ul>
