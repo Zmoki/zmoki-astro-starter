@@ -52,6 +52,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 - Published image URLs (JSON-LD, sitemap, feed) render one file each; they also rendered a full srcset that nothing used, adding files and build time. ([#73](https://github.com/Zmoki/zmoki-astro-starter/pull/73))
 - In `.md`, an `<img>` inside a one-line `<picture>…</picture>` is no longer turned into `![]()`. ([#69](https://github.com/Zmoki/zmoki-astro-starter/pull/69))
 
+### Security
+
+- Vulnerable npm packages updated, including Vite, whose dev server allowed remote code execution when open to the network. Lighthouse CI is now 0.18. ([#89](https://github.com/Zmoki/zmoki-astro-starter/pull/89))
+
 ## [2.0.0] - 2026-10-26
 
 ### Changed
