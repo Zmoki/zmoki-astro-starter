@@ -41,7 +41,7 @@ Commit images under `src/images/`, or host them on a bucket or CDN and set `plat
 
 ## 4. Analytics, forms and captcha (optional)
 
-Config is committed in the files below; no `.env` is needed. Analytics and captcha stay off until your host's production environment sets `PUBLIC_ANALYTICS_ENABLED=true` / `PUBLIC_CAPTCHA_ENABLED=true`. Run `npm run build:headers` after changing any provider config, so the CSP picks up its hosts.
+Write your ids in the files below; they start blank, and a provider without one stays off. On Cloudflare and Netlify you can set the variables in `.env.example` on the host instead. On Vercel and Amplify use the files, because those hosts read the committed CSP. Analytics and captcha stay off until your host's production environment sets `PUBLIC_ANALYTICS_ENABLED=true` / `PUBLIC_CAPTCHA_ENABLED=true`. Run `npm run build:headers` after changing any provider config, so the CSP picks up its hosts.
 
 - **PostHog**: `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `src/components/analytics/posthog-config.ts`.
 - **Google Tag Manager**: `GTM_CONTAINER_ID` in `src/components/analytics/gtm-config.ts`. Custom HTML tags won't run under the strict CSP; use built-in tags or custom templates, and add any extra hosts to `GTM_CSP`.

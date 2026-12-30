@@ -1,9 +1,10 @@
 // Google Tag Manager config. A plain TS module so the loader snippet
 // (src/lib/inline-scripts.ts) and the CSP (src/headers/headers.config.ts) read
 // the same values.
+import { providerEnv } from "../../lib/provider-env.ts";
 
-// Set to your GTM-XXXXXXX id to turn GTM on.
-export const GTM_CONTAINER_ID = "";
+// Your GTM-XXXXXXX id. Fill in the "", or set the variable on the host.
+export const GTM_CONTAINER_ID = providerEnv.PUBLIC_GTM_CONTAINER_ID || "";
 
 export const gtmConfigured = !!GTM_CONTAINER_ID;
 

@@ -187,13 +187,13 @@ Every text and background pair must pass WCAG AA. Font families are also in `des
 
 ### Swappable providers
 
-Analytics, forms and captcha follow the same pattern: a dispatcher component, one component per provider, and committed config (not env vars) in a `*-config.ts` module where the CSP needs the provider's hosts.
+Analytics, forms and captcha follow the same pattern: a dispatcher component, one component per provider, and its public ids in a `*-config.ts` module where the CSP needs the provider's hosts. An id is blank until set, in the file or by an env var (`src/lib/provider-env.ts`).
 
 - **Analytics** (`Analytics.astro`, `analytics/`): several providers at once. Call sites only use `window.track?.(event, props)` and `window.identify?.(id, props)`; each provider chains onto those, so a call reaches every provider. Built in: PostHog and Google Tag Manager. Off unless `PUBLIC_ANALYTICS_ENABLED=true`; while off, a console provider logs every call instead. Every event the site fires: `src/ANALYTICS.md`. Adding an event or a provider: `/analytics`.
 - **Forms** (`Form.astro`, `forms/`): one provider, the first in `Form.astro`'s list. Built in: Brevo (`BREVO_ACCOUNT_ID` in `forms/brevo.astro`). The form backend does most of the work, so swapping the frontend alone isn't enough; what it does and every form: `src/FORMS.md`.
 - **Captcha** (`Captcha.astro`, `captcha/`): one provider, since two widgets would send competing tokens. Built in: Cloudflare Turnstile. Off unless `PUBLIC_CAPTCHA_ENABLED=true`. It must match the captcha configured on the form backend; the widget's extra `g-recaptcha` class is what Brevo looks for.
 
-`PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` are the only env vars (declared in `src/env.d.ts`, which also types the `window` globals). Both turn on only for the literal string `"true"`; where they're set now: `src/INFRASTRUCTURE.md`.
+Every env var is declared in `src/env.d.ts`, which also types the `window` globals. `PUBLIC_ANALYTICS_ENABLED` and `PUBLIC_CAPTCHA_ENABLED` turn on only for the literal string `"true"`; where they're set now: `src/INFRASTRUCTURE.md`.
 
 ### Hosting
 

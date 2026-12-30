@@ -8,11 +8,11 @@ Analytics is provider-agnostic and can run several providers at once. Call sites
 
 The pieces:
 
-- `src/components/analytics/<p>-config.ts`: the provider's committed constants (public values, not env vars), a `<p>Configured` flag, and a `<P>_CSP` record of the hosts it needs per CSP directive.
+- `src/components/analytics/<p>-config.ts`: the provider's constants (public values, blank until set), a `<p>Configured` flag, and a `<P>_CSP` record of the hosts it needs per CSP directive.
 - `src/components/analytics/<p>.astro`: loads the vendor and chains onto `window.track` from a bundled `<script>`.
 - `src/components/Analytics.astro`: the dispatcher. Renders each provider whose flag is set, and only when `PUBLIC_ANALYTICS_ENABLED === "true"`. That switch is off by default; it is set in the host's production env and in CI for pushes to `main`. With it off, or no provider configured, it renders `analytics/console.astro`, which logs every call to the browser console.
 
-Built in: PostHog (`posthog-config.ts`) and Google Tag Manager (`gtm-config.ts`, empty by default).
+Built in: PostHog (`posthog-config.ts`) and Google Tag Manager (`gtm-config.ts`), both blank by default.
 
 ## Pick the task
 
@@ -25,7 +25,7 @@ Ask the user only if it's unclear:
 
 ## Step 1 — Enable a built-in provider
 
-Set the committed constant:
+Write the id in the config file (or set its variable on the host: SETUP.md, step 4):
 
 - **PostHog**: `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `src/components/analytics/posthog-config.ts`. Both are required.
 - **GTM**: `GTM_CONTAINER_ID` (e.g. `GTM-XXXXXXX`) in `src/components/analytics/gtm-config.ts`. Set up the actual tags (GA4, Ads, …) in the GTM UI, using a **Custom Event** trigger on the event name.
@@ -121,7 +121,7 @@ Check it with `npm run dev`: analytics is off there, so the console provider log
 
 - **Dev, PRs, previews**: already off; the console provider logs events instead. Nothing to do.
 - **Production**: unset `PUBLIC_ANALYTICS_ENABLED` in the host's env config.
-- **One provider**: blank its constant(s) (`GTM_CONTAINER_ID = ""`, or both PostHog constants). It then emits nothing. Run `npm run build:headers` so its hosts leave the CSP, and commit the artifact.
+- **One provider**: blank its id, in the config file or on the host. It then emits nothing. Run `npm run build:headers` so its hosts leave the CSP, and commit the artifact.
 
 ## Step 5 — Verify
 
