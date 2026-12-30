@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { DOCUMENTS_FILE, readDocuments, type DocumentRecord } from "../../src/lib/documents.ts";
 

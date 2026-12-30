@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, statSync } from "fs";
-import { join } from "path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { DIST_DIR, htmlFiles, routeForFile } from "./lib/dist-files.ts";
+import { exitWithProblem, reportProblem } from "./lib/report.ts";
 import { isNoindexPath } from "../src/lib/noindex.ts";
 import { isNoindex } from "../src/lib/robots.ts";
 
@@ -34,72 +35,47 @@ function builtFileForRoute(route: string): string | null {
   return candidates.find((c) => existsSync(c) && statSync(c).isFile()) ?? null;
 }
 
-function main(): void {
-  if (!existsSync(SITEMAP)) {
-    console.error(`✖ ${SITEMAP} not found — run \`npm run build\` first.`);
-    process.exit(1);
-  }
+if (!existsSync(SITEMAP)) exitWithProblem(`${SITEMAP} not found. Run \`npm run build\` first.`);
 
-  const sitemap = new Set(sitemapRoutes());
+const sitemap = new Set(sitemapRoutes());
 
-  // One pass over dist/: route → whether its <meta robots> is noindex.
-  const metaNoindex = new Map<string, boolean>();
-  const builtDirRoutes: string[] = [];
-  for (const file of htmlFiles()) {
-    const route = routeForFile(file);
-    metaNoindex.set(route, htmlIsNoindex(readFileSync(file, "utf8")));
-    if (route.endsWith("/")) builtDirRoutes.push(route);
-  }
+const metaNoindex = new Set<string>();
+const pages: string[] = [];
+for (const file of htmlFiles()) {
+  const route = routeForFile(file);
+  if (htmlIsNoindex(readFileSync(file, "utf8"))) metaNoindex.add(route);
+  if (route.endsWith("/")) pages.push(route);
+}
 
-  // Fail loud rather than check nothing if the directory-format assumption breaks.
-  if (!builtDirRoutes.length) {
-    console.error(
-      `✖ No directory-format pages found in ${DIST_DIR}/ — check:sitemap assumes Astro's default \`build.format: "directory"\`. Update this guard if the site uses \`file\`.`,
-    );
-    process.exit(1);
-  }
-
-  const isRouteNoindex = (route: string): boolean =>
-    isNoindexPath(route) || (metaNoindex.get(route) ?? false);
-
-  const indexable = builtDirRoutes.filter((route) => !isRouteNoindex(route));
-  const missing = indexable.filter((route) => !sitemap.has(route));
-
-  const stale: string[] = [];
-  const noindexed: string[] = [];
-  for (const route of sitemap) {
-    if (!builtFileForRoute(route)) stale.push(route);
-    else if (isRouteNoindex(route)) noindexed.push(route);
-  }
-
-  let failed = false;
-  if (missing.length) {
-    failed = true;
-    console.error(
-      `✖ ${missing.length} indexable page(s) missing from sitemap.xml — register the collection in src/lib/page-collections.ts (or add a standalone page to src/pages/sitemap.xml.ts), or mark the page noindex:\n`,
-    );
-    for (const route of missing.sort()) console.error(`  • ${route}`);
-    console.error("");
-  }
-  if (noindexed.length) {
-    failed = true;
-    console.error(
-      `✖ ${noindexed.length} sitemap <loc>(s) point at a noindex page — remove them from the sitemap, or drop the noindex:\n`,
-    );
-    for (const route of noindexed.sort()) console.error(`  • ${route}`);
-    console.error("");
-  }
-  if (stale.length) {
-    failed = true;
-    console.error(`✖ ${stale.length} sitemap <loc>(s) resolve to no built file:\n`);
-    for (const route of stale.sort()) console.error(`  • ${route}`);
-    console.error("");
-  }
-  if (failed) process.exit(1);
-
-  console.log(
-    `✓ Sitemap OK — ${sitemap.size} URL(s); all ${indexable.length} indexable page(s) covered, none noindex, every entry resolves.`,
+// Fail rather than check nothing if the site stops using directories.
+if (!pages.length) {
+  exitWithProblem(
+    `No directory-format pages in ${DIST_DIR}/. This check assumes Astro's default \`build.format: "directory"\`.`,
   );
 }
 
-main();
+const isRouteNoindex = (route: string) => isNoindexPath(route) || metaNoindex.has(route);
+
+const indexable = pages.filter((route) => !isRouteNoindex(route));
+const missing = indexable.filter((route) => !sitemap.has(route)).sort();
+const stale = [...sitemap].filter((route) => !builtFileForRoute(route)).sort();
+const noindexed = [...sitemap]
+  .filter((route) => builtFileForRoute(route) && isRouteNoindex(route))
+  .sort();
+
+if (missing.length) {
+  reportProblem(
+    `${missing.length} indexable page(s) missing from sitemap.xml. Register the collection in src/lib/page-collections.ts or the page in src/lib/standalone-pages.ts, or mark the page noindex:`,
+    missing,
+  );
+}
+if (noindexed.length) {
+  reportProblem(
+    `${noindexed.length} sitemap <loc>(s) point at a noindex page. Remove them from the sitemap, or drop the noindex:`,
+    noindexed,
+  );
+}
+if (stale.length) reportProblem(`${stale.length} sitemap <loc>(s) resolve to no file:`, stale);
+if (!process.exitCode) {
+  console.log(`✓ The sitemap lists all ${indexable.length} indexable pages, and only those.`);
+}

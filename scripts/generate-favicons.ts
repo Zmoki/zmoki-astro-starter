@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import sharp from "sharp";
 
 // Renders public/brand-mark.svg into the raster favicons, committed under

@@ -4,7 +4,7 @@
 // Any other URL stays a plain <img> with no license JSON-LD, since the site doesn't own it
 // (the CSP blocks it unless its host is in img-src, src/headers/headers.config.ts).
 import Image from "@/components/Image.astro";
-import { isOnImageOrigin } from "@/lib/images";
+import { isOnImageOrigin } from "@/lib/image-origin";
 
 interface Props {
   src: ImageMetadata | string;

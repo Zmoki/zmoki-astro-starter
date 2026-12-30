@@ -4,9 +4,7 @@
 import { site } from "@/site.config";
 import { formatShortDate } from "@/lib/dates";
 import { getPageRecords } from "@/lib/page-collections";
-import { meta as homeMeta } from "@/pages/index.astro";
-import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
-import { meta as peopleIndexMeta } from "@/pages/people/index.astro";
+import { getStandalonePages } from "@/lib/standalone-pages";
 import { OG_FRAMES } from "./theme";
 import type { OgEntry } from "./types";
 
@@ -49,22 +47,17 @@ const siteEntry = (key: string, title: string, description: string): OgEntry => 
 const DEFAULT_ENTRY: OgEntry = siteEntry("default", site.name, site.description);
 
 // Memoized: BaseLayout asks for an OG image on every page.
-let entriesPromise: Promise<RoutedEntry[]> | null = null;
-
-function buildEntries(): Promise<RoutedEntry[]> {
-  return (entriesPromise ??= computeEntries());
-}
+let entriesPromise: Promise<RoutedEntry[]> | undefined;
+const buildEntries = () => (entriesPromise ??= computeEntries());
 
 async function computeEntries(): Promise<RoutedEntry[]> {
   const records = await getPageRecords();
 
-  // Read here, not at module top level, to avoid an import cycle. Doubles as the
-  // build-time check that title and description are set together.
-  const standalonePages: StandalonePageMeta[] = [homeMeta, blogIndexMeta, peopleIndexMeta];
+  const standalonePages = getStandalonePages();
   for (const page of standalonePages) {
     if ((page.title === undefined) !== (page.description === undefined)) {
       throw new Error(
-        `Standalone page "${page.path || "/"}" has incomplete metadata — set title and description together, or neither (src/pages/${page.path}index.astro).`,
+        `Standalone page "${page.path || "/"}" must set title and description together, or neither (src/pages/${page.path}index.astro).`,
       );
     }
   }

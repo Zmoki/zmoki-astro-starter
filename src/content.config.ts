@@ -63,13 +63,8 @@ const resources = defineCollection({
         buttonText: z.string(),
         title: z.string(),
         description: z.string(),
-      })
-      .optional(),
-    platform: z
-      .object({
-        name: z.string(),
-        title: z.string(),
-        description: z.string(),
+        /** A smaller line under the description. */
+        note: z.string().optional(),
       })
       .optional(),
     // The gated file: a document (src/content/documents.yaml) or any public URL.

@@ -57,93 +57,45 @@ const root = (frame: OgFrame, children: Node[]): Node =>
     children,
   );
 
-function articleCard(entry: OgEntry, frame: OgFrame): Node {
-  const header = el(
-    "div",
-    { display: "flex", fontSize: px(frame, 24), color: theme.muted, fontWeight: 700 },
-    entry.eyebrow ?? "",
-  );
-  const body = el("div", { display: "flex", flexDirection: "column" }, [
-    el(
-      "div",
-      {
-        display: "flex",
-        fontSize: px(frame, 56),
-        fontWeight: 700,
-        lineHeight: 1.15,
-        color: theme.ink,
-      },
-      entry.title,
-    ),
-    el(
-      "div",
-      {
-        display: "flex",
-        marginTop: px(frame, 28),
-        fontSize: px(frame, 24),
-        lineHeight: 1.4,
-        color: theme.muted,
-      },
-      entry.description,
-    ),
+const text = (frame: OgFrame, size: number, value: string, style: Record<string, unknown>): Node =>
+  el("div", { display: "flex", fontSize: px(frame, size), ...style }, value);
+
+const heading = (
+  { title, description }: OgEntry,
+  frame: OgFrame,
+  titleSize: number,
+  lineHeight: number,
+): Node =>
+  el("div", { display: "flex", flexDirection: "column" }, [
+    text(frame, titleSize, title, { fontWeight: 700, lineHeight, color: theme.ink }),
+    text(frame, 24, description, {
+      marginTop: px(frame, 28),
+      lineHeight: 1.4,
+      color: theme.muted,
+    }),
   ]);
-  const footer = el(
-    "div",
-    { display: "flex", alignItems: "center", justifyContent: "space-between" },
-    [
-      el("div", { display: "flex", alignItems: "center" }, [
-        brandMark(px(frame, 52)),
-        el(
-          "div",
-          {
-            display: "flex",
-            marginLeft: px(frame, 20),
-            fontSize: px(frame, 28),
-            fontWeight: 700,
-            color: theme.ink,
-          },
-          site.name,
-        ),
-      ]),
-      el("div", { display: "flex", fontSize: px(frame, 24), color: theme.muted }, domain),
-    ],
-  );
-  return root(frame, [header, body, footer]);
+
+function articleCard(entry: OgEntry, frame: OgFrame): Node {
+  const brand = el("div", { display: "flex", alignItems: "center" }, [
+    brandMark(px(frame, 52)),
+    text(frame, 28, site.name, { marginLeft: px(frame, 20), fontWeight: 700, color: theme.ink }),
+  ]);
+  return root(frame, [
+    text(frame, 24, entry.eyebrow ?? "", { color: theme.muted, fontWeight: 700 }),
+    heading(entry, frame, 56, 1.15),
+    el("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, [
+      brand,
+      text(frame, 24, domain, { color: theme.muted }),
+    ]),
+  ]);
 }
 
-function siteCard(entry: OgEntry, frame: OgFrame): Node {
-  const header = el("div", { display: "flex" }, [brandMark(px(frame, 72))]);
-  const body = el("div", { display: "flex", flexDirection: "column" }, [
-    el(
-      "div",
-      {
-        display: "flex",
-        fontSize: px(frame, 74),
-        fontWeight: 700,
-        lineHeight: 1.1,
-        color: theme.ink,
-      },
-      entry.title,
-    ),
-    el(
-      "div",
-      {
-        display: "flex",
-        marginTop: px(frame, 28),
-        fontSize: px(frame, 24),
-        lineHeight: 1.4,
-        color: theme.muted,
-      },
-      entry.description,
-    ),
+const siteCard = (entry: OgEntry, frame: OgFrame): Node =>
+  root(frame, [
+    el("div", { display: "flex" }, [brandMark(px(frame, 72))]),
+    heading(entry, frame, 74, 1.1),
+    text(frame, 24, domain, { color: theme.muted }),
   ]);
-  const footer = el(
-    "div",
-    { display: "flex", fontSize: px(frame, 24), color: theme.muted },
-    domain,
-  );
-  return root(frame, [header, body, footer]);
-}
 
 export function renderCard(entry: OgEntry, frame: OgFrame): Node {
   return entry.template === "site" ? siteCard(entry, frame) : articleCard(entry, frame);

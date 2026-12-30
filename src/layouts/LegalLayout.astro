@@ -6,6 +6,14 @@ import { homeCrumb } from "@/lib/crumbs";
 import Time from "@/components/Time.astro";
 import Prose from "@/components/Prose.astro";
 
+export interface Props {
+  title: string;
+  description: string;
+  publishDate: Date;
+  contentModifiedDate: Date;
+  robots?: string[];
+}
+
 const { title, description, publishDate, contentModifiedDate, robots } = Astro.props;
 ---
 

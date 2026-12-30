@@ -2,8 +2,6 @@ import { getImage, inferRemoteSize } from "astro:assets";
 import { site } from "@/site.config";
 import { isOnImageOrigin } from "@/lib/image-origin";
 
-export { isOnImageOrigin };
-
 // The image origin is a build input, never a public URL: a leaked origin gets
 // crawled in place of the site's own URLs, and anyone can hotlink the originals.
 // Anything that hands out an image URL (JSON-LD, the sitemap, the feed) goes through

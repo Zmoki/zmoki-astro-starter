@@ -1,9 +1,7 @@
 import type { APIRoute } from "astro";
 import { isoDate } from "@/lib/dates";
 import { getPageRecords } from "@/lib/page-collections";
-import { meta as homeMeta } from "@/pages/index.astro";
-import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
-import { meta as peopleIndexMeta } from "@/pages/people/index.astro";
+import { getStandalonePages } from "@/lib/standalone-pages";
 import { isNoindex } from "@/lib/robots";
 import { isNoindexPath } from "@/lib/noindex";
 import { publishedImageUrl } from "@/lib/images";
@@ -16,8 +14,6 @@ const xmlEscape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const GET: APIRoute = async ({ site }) => {
-  // Read inside GET, not at module top level: the pages and the OG manifest import each other.
-  const standalonePages: StandalonePageMeta[] = [homeMeta, blogIndexMeta, peopleIndexMeta];
   const records = await getPageRecords();
 
   // Drops content-level noindex. Path-level noindex is filtered from the whole list below.
@@ -72,7 +68,7 @@ export const GET: APIRoute = async ({ site }) => {
   // isNoindexPath applies the X-Robots-Tag header rules.
   const urls: SitemapEntry[] = [
     // A page marked noindexWhenEmpty (the people index) is noindex while it lists nothing.
-    ...standalonePages
+    ...getStandalonePages()
       .filter((page) => !(page.noindexWhenEmpty && listed(page).length === 0))
       .map((page) => ({ path: page.path, lastmod: standaloneLastmod(page) })),
     ...collectionEntries,

@@ -3,7 +3,8 @@
 // don't resolve the `@/` alias.
 
 /** Supported hosts. The active one is `site.platform.deploy`. */
-export type Platform = "cloudflare" | "netlify" | "vercel" | "amplify";
+export const PLATFORMS = ["cloudflare", "netlify", "vercel", "amplify"] as const;
+export type Platform = (typeof PLATFORMS)[number];
 
 // Cloudflare Pages and Amplify have no "is production" flag, so any other branch
 // marks a preview. Change this if production deploys from another branch.

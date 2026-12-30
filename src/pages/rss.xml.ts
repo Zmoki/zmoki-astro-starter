@@ -3,16 +3,16 @@ import sanitizeHtml from "sanitize-html";
 import MarkdownIt from "markdown-it";
 import { site } from "@/site.config";
 import { getPostsNewestFirst } from "@/lib/page-collections";
-import { isOnImageOrigin, publishedImageUrl } from "@/lib/images";
+import { isOnImageOrigin } from "@/lib/image-origin";
+import { publishedImageUrl } from "@/lib/images";
 import { calloutsToMarkdown } from "@/lib/feed-callouts";
 import { getOgImage } from "@/og/manifest";
 import { meta as blogIndexMeta } from "@/pages/blog/index.astro";
 
-// HTML must stay enabled for the placeholders convertMdxComponentsToHtml emits.
 const parser = new MarkdownIt({
-  html: true, // Enable HTML tags in source
-  linkify: true, // Automatically convert URLs to links
-  breaks: true, // Convert '\n' in paragraphs into <br>
+  html: true, // for the placeholders of imagesToPlaceholders
+  linkify: true,
+  breaks: true,
 });
 // Also link scheme-less URLs such as www.example.com (off by default since linkify-it 6).
 parser.linkify.set({ fuzzyLink: true });
@@ -22,17 +22,8 @@ function stripImports(content: string): string {
   return content.replace(/^import\s+.*?from\s+["'][^"']+["'];?\s*$/gm, "").trim();
 }
 
-function convertRelativeUrlsToAbsolute(html: string, siteUrl: string): string {
-  html = html.replace(/href=["'](\/[^"']+)["']/g, (match, path) => {
-    return `href="${siteUrl}${path}"`;
-  });
-
-  html = html.replace(/src=["'](\/[^"']+)["']/g, (match, path) => {
-    return `src="${siteUrl}${path}"`;
-  });
-
-  return html;
-}
+const absolutizeUrls = (html: string, siteUrl: string): string =>
+  html.replace(/\b(href|src)=["'](\/[^"']+)["']/g, `$1="${siteUrl}$2"`);
 
 // An <img>'s src, quoted either way or unquoted.
 const IMG_SRC = /(<img\b[^>]*?\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
@@ -55,32 +46,18 @@ async function publishOriginImages(html: string): Promise<string> {
 }
 
 /**
- * Replaces <Image> components with an "[Image: alt]" placeholder.
- * Regex-based, so it only handles the components this starter ships in posts.
+ * Replaces <Image> components, with the figure around them, with an "[Image: alt]"
+ * placeholder. Regex-based, so it only handles the components this starter ships in posts.
  */
-function convertMdxComponentsToHtml(content: string): string {
-  let processed = content;
-
-  // Figures first, as a unit, so their captions are dropped too.
-  processed = processed.replace(
-    /<figure[^>]*>[\s\S]*?<Image\s+([^>]+)\s*\/?>[\s\S]*?<figcaption[^>]*>([\s\S]*?)<\/figcaption>[\s\S]*?<\/figure>/g,
-    (match, imageAttrs) => {
-      const altMatch = imageAttrs.match(/alt=["']([^"']+)["']/);
-      const alt = altMatch ? altMatch[1] : "Image";
-
-      return `<p><em>[Image: ${alt}]</em></p>`;
-    },
-  );
-
-  // Then standalone images.
-  processed = processed.replace(/<Image\s+([^>]+)\s*\/?>/g, (match, attrs) => {
-    const altMatch = attrs.match(/alt=["']([^"']+)["']/);
-    const alt = altMatch ? altMatch[1] : "Image";
-
-    return `<p><em>[Image: ${alt}]</em></p>`;
-  });
-
-  return processed;
+function imagesToPlaceholders(content: string): string {
+  const placeholder = (_: string, attrs: string) =>
+    `<p><em>[Image: ${attrs.match(/alt=["']([^"']+)["']/)?.[1] ?? "Image"}]</em></p>`;
+  return content
+    .replace(
+      /<figure[^>]*>[\s\S]*?<Image\s+([^>]+)\s*\/?>[\s\S]*?<figcaption[^>]*>[\s\S]*?<\/figcaption>[\s\S]*?<\/figure>/g,
+      placeholder,
+    )
+    .replace(/<Image\s+([^>]+)\s*\/?>/g, placeholder);
 }
 
 export async function GET(context: { site: URL | undefined }) {
@@ -91,23 +68,19 @@ export async function GET(context: { site: URL | undefined }) {
 
   const items = await Promise.all(
     sortedPosts.map(async (post) => {
-      // Content Layer types `body` as optional.
-      let processedContent = stripImports(post.body ?? "");
-      processedContent = calloutsToMarkdown(processedContent);
-      processedContent = convertMdxComponentsToHtml(processedContent);
-      let contentHtml = parser.render(processedContent);
-      contentHtml = convertRelativeUrlsToAbsolute(contentHtml, siteUrl);
-      contentHtml = await publishOriginImages(contentHtml);
+      const markdown = imagesToPlaceholders(calloutsToMarkdown(stripImports(post.body ?? "")));
+      const html = await publishOriginImages(absolutizeUrls(parser.render(markdown), siteUrl));
 
       // The post's OG card is its feed image.
       const ogImageUrl = `${siteUrl}${(await getOgImage(`/blog/${post.id}/`)).path}`;
 
       // Drop leftover captions and the empty figures they leave.
-      contentHtml = contentHtml.replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/gi, "");
-      contentHtml = contentHtml.replace(/<figure[^>]*>\s*<\/figure>/gi, "");
+      const withoutCaptions = html
+        .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/gi, "")
+        .replace(/<figure[^>]*>\s*<\/figure>/gi, "");
 
       // `video`/`source` stay allowed for raw <video> embeds in MDX.
-      const sanitizedContent = sanitizeHtml(contentHtml, {
+      const sanitizedContent = sanitizeHtml(withoutCaptions, {
         allowedTags: sanitizeHtml.defaults.allowedTags.concat([
           "img",
           "video",
@@ -134,7 +107,7 @@ export async function GET(context: { site: URL | undefined }) {
         link: `/blog/${post.id}/`,
         pubDate: post.data.publishDate,
         content: sanitizedContent,
-        customData: customData,
+        customData,
       };
     }),
   );
@@ -150,6 +123,6 @@ export async function GET(context: { site: URL | undefined }) {
     },
     // Self link, which feed validators expect.
     customData: `<atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />`,
-    items: items,
+    items,
   });
 }

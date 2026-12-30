@@ -378,17 +378,17 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
       </p>
     </Fragment>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {platformAgnostic.map((item) => (
-        <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
-          <h3 class="text-2xl font-semibold">{item.title}</h3>
-          <p
-            class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
-            set:html={item.text}
-          />
-          <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
-            {item.pills.map((pill, i) => {
-              const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
-              return (
+      {platformAgnostic.map((item) => {
+        const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
+        return (
+          <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
+            <h3 class="text-2xl font-semibold">{item.title}</h3>
+            <p
+              class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
+              set:html={item.text}
+            />
+            <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
+              {item.pills.map((pill, i) => (
                 <>
                   {i > 0 && <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />}
                   <span
@@ -399,28 +399,24 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
                     set:html={pill.icon}
                   />
                 </>
-              );
-            })}
-            {item.sparkles && (
-              <>
-                {item.mode === "swap" ? (
-                  <ArrowRightLeft size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                ) : (
-                  <Plus size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                )}
-                <span
-                  class="text-zmoki-green-600 flex items-center"
-                  role="img"
-                  aria-label="Add your own"
-                  title="Add your own"
-                >
-                  <Sparkles size={32} aria-hidden="true" />
-                </span>
-              </>
-            )}
+              ))}
+              {item.sparkles && (
+                <>
+                  <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />
+                  <span
+                    class="text-zmoki-green-600 flex items-center"
+                    role="img"
+                    aria-label="Add your own"
+                    title="Add your own"
+                  >
+                    <Sparkles size={32} aria-hidden="true" />
+                  </span>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   </Section>
 

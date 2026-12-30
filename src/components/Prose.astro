@@ -21,42 +21,14 @@ const base =
 
 <script>
   // Bundled, so it runs once per page and binds the buttons in every panel.
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-button="true"]').forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const wrapper = btn.closest(".relative");
-      const codeBlock = wrapper?.querySelector("pre code");
-      const code = codeBlock?.textContent ?? "";
-
-      // code_block_copied is tracked site-wide (src/lib/site-events.ts).
+  // code_block_copied is tracked site-wide (src/lib/site-events.ts).
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-button]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const code = button.parentElement?.querySelector("pre code")?.textContent;
       if (!code) return;
-
-      const original = btn.textContent;
-      const markCopied = () => {
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 2000);
-      };
-
-      try {
-        await navigator.clipboard.writeText(code);
-        markCopied();
-      } catch {
-        // Fallback for browsers without the async clipboard API.
-        const textArea = document.createElement("textarea");
-        textArea.value = code;
-        textArea.style.position = "fixed";
-        textArea.style.opacity = "0";
-        document.body.appendChild(textArea);
-        textArea.select();
-        try {
-          document.execCommand("copy");
-          markCopied();
-        } catch (fallbackErr) {
-          console.error("Failed to copy code:", fallbackErr);
-        }
-        document.body.removeChild(textArea);
-      }
+      await navigator.clipboard.writeText(code);
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 2000);
     });
   });
 </script>

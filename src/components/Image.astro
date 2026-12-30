@@ -7,7 +7,8 @@
 import { Picture } from "astro:assets";
 import JsonLd from "@/components/JsonLd.astro";
 import { imageObject } from "@/lib/structured-data";
-import { isOnImageOrigin, publishedImageUrl, remoteImageSize } from "@/lib/images";
+import { isOnImageOrigin } from "@/lib/image-origin";
+import { publishedImageUrl, remoteImageSize } from "@/lib/images";
 import { site } from "@/site.config";
 
 type ImageLayout = "constrained" | "fullWidth" | "fixed";
@@ -65,18 +66,6 @@ const finalHeight =
 const astroLayout: "constrained" | "fixed" | "full-width" =
   layout === "fullWidth" ? "full-width" : layout;
 
-// <Picture> props are a union of a string src and an ImageMetadata src. Casting src
-// to string picks one overload for the types. Astro checks typeof at runtime, so
-// an imported asset still optimizes.
-const shared = {
-  src: src as string,
-  alt,
-  width: finalWidth as number,
-  height: finalHeight as number,
-  loading: (priority ? "eager" : "lazy") as "eager" | "lazy",
-  ...(priority ? ({ fetchpriority: "high" } as const) : {}),
-};
-
 const hasCaption = Astro.slots.has("default");
 const imageLd =
   schema &&
@@ -89,39 +78,43 @@ const imageLd =
 // In a figure, <picture> is display: contents, so the <img> stays the centered flex item.
 const captionImgClasses =
   "border-zmoki-stone-200 max-w-[min(600px,100%)] rounded-xl border shadow-sm";
+
+// <Picture> props are a union of a string src and an ImageMetadata src. Casting src
+// to string picks one overload for the types. Astro checks typeof at runtime, so
+// an imported asset still optimizes.
+const shared = {
+  src: src as string,
+  alt,
+  width: finalWidth as number,
+  height: finalHeight as number,
+  loading: (priority ? "eager" : "lazy") as "eager" | "lazy",
+  ...(priority ? ({ fetchpriority: "high" } as const) : {}),
+  class: hasCaption ? [captionImgClasses, className].filter(Boolean).join(" ") : className,
+  ...rest,
+};
+const picture = {
+  ...shared,
+  layout: astroLayout,
+  formats: ["avif" as const],
+  fallbackFormat: "webp" as const,
+  ...(sizes ? { sizes } : {}),
+};
 ---
 
 {hasCaption ? (
   <figure class="!my-0 flex w-full flex-col items-center">
     {willOptimize ? (
-      <Picture
-        {...shared}
-        layout={astroLayout}
-        formats={["avif"]}
-        fallbackFormat="webp"
-        pictureAttributes={{ class: "contents" }}
-        {...(sizes ? { sizes } : {})}
-        class:list={[captionImgClasses, className]}
-        {...rest}
-      />
+      <Picture {...picture} pictureAttributes={{ class: "contents" }} />
     ) : (
-      <img {...shared} decoding="async" class:list={[captionImgClasses, className]} {...rest} />
+      <img {...shared} decoding="async" />
     )}
     <figcaption class="text-zmoki-stone-500 !mt-0 max-w-[520px] text-center text-sm">
       <slot />
     </figcaption>
   </figure>
 ) : willOptimize ? (
-  <Picture
-    {...shared}
-    layout={astroLayout}
-    formats={["avif"]}
-    fallbackFormat="webp"
-    {...(sizes ? { sizes } : {})}
-    class={className}
-    {...rest}
-  />
+  <Picture {...picture} />
 ) : (
-  <img {...shared} decoding="async" class={className} {...rest} />
+  <img {...shared} decoding="async" />
 )}
 {imageLd && <JsonLd schema={imageLd} />}

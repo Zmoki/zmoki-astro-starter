@@ -1,5 +1,6 @@
 import { colors as brandColors, fonts } from "./src/design-tokens.mjs";
 import twColors from "tailwindcss/colors";
+import typography from "@tailwindcss/typography";
 import plugin from "tailwindcss/plugin";
 
 // Headings use the body sans. The variable already includes the optimized fallback.
@@ -17,7 +18,7 @@ export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
-      typography: () => ({
+      typography: {
         DEFAULT: {
           css: {
             "--tw-prose-headings": ink,
@@ -52,18 +53,16 @@ export default {
             },
           },
         },
-      }),
-      // `font-serif` is available but unused.
+      },
       fontFamily: {
         sans: [`var(${fonts.sans.variable})`],
-        serif: ["Noto Serif", "Georgia", "serif"],
         mono: [`var(${fonts.mono.variable})`],
       },
       colors: brandColors,
     },
   },
   plugins: [
-    require("@tailwindcss/typography"),
+    typography,
     // Base-layer defaults, so every layout gets the same headings and links.
     plugin(({ addBase }) => {
       addBase({

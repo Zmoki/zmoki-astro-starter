@@ -1,5 +1,6 @@
-import { readFileSync } from "fs";
-import { DIST_DIR, htmlFiles } from "./lib/dist-files.ts";
+import { readFileSync } from "node:fs";
+import { htmlFiles } from "./lib/dist-files.ts";
+import { reportProblem } from "./lib/report.ts";
 
 // CI guard over dist/ (run after `npm run build`): each JSON-LD block must be
 // valid JSON, an object or array of objects, with a schema.org "@context" and a
@@ -34,8 +35,7 @@ function validateNode(node: unknown): string[] {
   const errors: string[] = [];
   const record = node as Record<string, unknown>;
   const context = record["@context"];
-  const hasSchemaContext = typeof context === "string" && context.includes("schema.org");
-  if (!hasSchemaContext) {
+  if (typeof context !== "string" || !context.includes("schema.org")) {
     errors.push('missing or non-schema.org "@context"');
   }
   if (typeof record["@type"] !== "string" || record["@type"].length === 0) {
@@ -48,53 +48,25 @@ function validateNode(node: unknown): string[] {
   return errors;
 }
 
-function main(): void {
-  let files: string[];
-  try {
-    files = htmlFiles();
-  } catch {
-    console.error(`✖ ${DIST_DIR}/ not found — run \`npm run build\` first.`);
-    process.exit(1);
-  }
+const files = htmlFiles();
+const failures: string[] = [];
+let blockCount = 0;
 
-  const failures: string[] = [];
-  let blockCount = 0;
-
-  for (const file of files) {
-    const html = readFileSync(file, "utf8");
-    for (const match of html.matchAll(LD_JSON_RE)) {
-      blockCount++;
-      const raw = match[1].trim();
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        failures.push(`${file}: invalid JSON in JSON-LD block — ${message}`);
-        continue;
-      }
-      const nodes = Array.isArray(parsed) ? parsed : [parsed];
-      if (nodes.length === 0) {
-        failures.push(`${file}: empty JSON-LD graph`);
-        continue;
-      }
-      for (const node of nodes) {
-        for (const error of validateNode(node)) {
-          failures.push(`${file}: ${error}`);
-        }
-      }
+for (const file of files) {
+  for (const match of readFileSync(file, "utf8").matchAll(LD_JSON_RE)) {
+    blockCount++;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(match[1]);
+    } catch (error) {
+      failures.push(`${file}: invalid JSON in JSON-LD block: ${(error as Error).message}`);
+      continue;
     }
+    const nodes = Array.isArray(parsed) ? parsed : [parsed];
+    if (nodes.length === 0) failures.push(`${file}: empty JSON-LD graph`);
+    for (const error of nodes.flatMap(validateNode)) failures.push(`${file}: ${error}`);
   }
-
-  if (failures.length > 0) {
-    console.error(`✖ Structured data check failed (${failures.length} issue(s)):\n`);
-    for (const failure of failures) console.error(`  • ${failure}`);
-    process.exit(1);
-  }
-
-  console.log(
-    `✓ Structured data OK — ${blockCount} JSON-LD block(s) across ${files.length} page(s) are valid.`,
-  );
 }
 
-main();
+if (failures.length) reportProblem(`${failures.length} structured data problem(s):`, failures);
+else console.log(`✓ ${blockCount} JSON-LD blocks on ${files.length} pages are valid.`);
