@@ -144,7 +144,10 @@ const ownerSiteLabel = new URL(site.organization.url).host;
       data-band="header"
       class="border-zmoki-stone-200 bg-zmoki-cream-100/80 sticky top-0 z-40 border-b backdrop-blur-md"
     >
-      <nav class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-8">
+      <nav
+        aria-label="Main"
+        class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-8"
+      >
         <a href="/" class="flex items-center" aria-label={`${site.name} — home`}>
           <img
             src="/brand-mark.svg"
@@ -187,7 +190,7 @@ const ownerSiteLabel = new URL(site.organization.url).host;
           &copy; {site.copyright.year} · {site.organization.name} ·{" "}
           <a href={site.organization.url}>{ownerSiteLabel}</a>
         </p>
-        <nav class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href="/legal/privacy/">Privacy</a>
           <a href="/legal/terms/">Terms</a>
           <a href={`mailto:${site.contact.email}`}>Contact</a>

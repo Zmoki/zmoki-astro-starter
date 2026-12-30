@@ -88,6 +88,16 @@ export const componentGroups: { title: string; summary: string; components: Guid
         story: "you-tube",
       },
       {
+        name: "Callout",
+        use: "Point out what the reader shouldn't miss, as a note, a tip or a warning.",
+        story: "note",
+      },
+      {
+        name: "TableOfContents",
+        use: "Link to a post's sections. PostLayout adds it when there are three or more.",
+        story: "default",
+      },
+      {
         name: "Time",
         use: "Show a date people can read, with the machine-readable one behind it.",
         story: "default",

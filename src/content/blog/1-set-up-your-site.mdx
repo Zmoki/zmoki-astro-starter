@@ -3,16 +3,13 @@ order: 1
 title: "Set up your site with an AI agent"
 description: "Clone the starter, point your AI coding agent at it, and go from template to deployed site in an afternoon."
 publishDate: "2026-07-04"
-contentModifiedDate: "2026-12-16"
+contentModifiedDate: "2026-12-30"
 cover:
   image: "https://images.zmoki.xyz/starter/curved-balconies-blue-sky.jpeg"
   alt: "Pale, softly rounded concrete balconies of a modernist building, seen from below against a clear blue sky."
 author: zarema-khalilova
 category: guides
 ---
-
-import Image from "@/components/Image.astro";
-import Video from "@/components/Video.astro";
 
 This starter is built to be handed to an AI coding agent. Every convention it
 follows is written down in [`AGENTS.md`](https://github.com/Zmoki/zmoki-astro-starter/blob/main/AGENTS.md),
@@ -50,6 +47,10 @@ Work down `SETUP.md` with your agent. The essentials:
   `src/site.config.ts`. The redirects, headers, and CSP follow on the next build.
 - **Content.** Replace this post, add your own resources, and fill in the legal
   pages. Ask your agent to draft them in your voice.
+
+<Callout type="tip">
+  Work on one item at a time and check the site after each. Small steps are easier to undo.
+</Callout>
 
 Moving from an old site? List the old URLs in `src/redirects/` and each one
 redirects to its new page. The status code you pick tells Google which URL to keep:

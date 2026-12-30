@@ -1,0 +1,48 @@
+---
+// An aside the reader shouldn't miss, for .mdx content and pages.
+import { Info, Lightbulb, TriangleAlert } from "@lucide/astro";
+
+export interface Props {
+  type?: "note" | "tip" | "warning";
+  /** Defaults to the type's name. */
+  title?: string;
+}
+
+const types = {
+  note: {
+    label: "Note",
+    Icon: Info,
+    box: "border-zmoki-indigo-200 bg-zmoki-indigo-50",
+    ink: "text-zmoki-indigo-800",
+  },
+  tip: {
+    label: "Tip",
+    Icon: Lightbulb,
+    box: "border-zmoki-emerald-200 bg-zmoki-emerald-50",
+    ink: "text-zmoki-emerald-800",
+  },
+  warning: {
+    label: "Warning",
+    Icon: TriangleAlert,
+    box: "border-zmoki-amber-300 bg-zmoki-amber-50",
+    ink: "text-zmoki-amber-900",
+  },
+};
+
+const { type = "note", title } = Astro.props;
+// MDX props aren't type-checked.
+if (!Object.hasOwn(types, type)) {
+  throw new Error(`<Callout type="${type}">: use ${Object.keys(types).join(", ")}.`);
+}
+const { label, Icon, box, ink } = types[type];
+---
+
+<div role="note" class:list={["my-8 rounded-xl border p-6", box]}>
+  <p class:list={["not-prose mb-2 flex items-center gap-2 font-semibold", ink]}>
+    <Icon class="size-5 shrink-0" aria-hidden="true" />
+    {title ?? label}
+  </p>
+  <div class="[&>:first-child]:mt-0! [&>:last-child]:mb-0!">
+    <slot />
+  </div>
+</div>
