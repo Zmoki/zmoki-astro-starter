@@ -31,7 +31,7 @@ An Astro starter for personal and project websites (posts, resources, legal page
 
 ## Working with an AI agent
 
-[`AGENTS.md`](./AGENTS.md) is the technical guide every coding agent reads (`CLAUDE.md` imports it), and `.claude/skills/` holds ten task playbooks in plain Markdown. A session looks like this:
+[`AGENTS.md`](./AGENTS.md) is the technical guide every coding agent reads (`CLAUDE.md` imports it), and `.claude/skills/` holds nine task playbooks in plain Markdown. A session looks like this:
 
 ```
 > Re-skin the site to a green accent

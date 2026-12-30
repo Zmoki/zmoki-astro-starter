@@ -21,7 +21,6 @@ Task playbooks in `.claude/skills/<name>/SKILL.md`: plain Markdown, usable by an
 | `/redirects`       | add or edit redirects                                                                         |
 | `/og-images`       | change the social-share cards                                                                 |
 | `/analytics`       | enable, add or swap an analytics provider, or add a tracked event                             |
-| `/access-logs`     | read the host's access logs: crawlers, 404s, visits from AI assistants                        |
 | `/structured-data` | add or edit schema.org JSON-LD                                                                |
 | `/images`          | host, optimize and publish content images and post covers                                     |
 | `/storybook`       | add or edit stories, run Storybook, or change how it's published                              |
@@ -61,7 +60,6 @@ npm run check:links      # after build: no broken internal links, no hard-coded 
 npm run check:sitemap    # after build: every indexable page is in sitemap.xml, and only those
 npm run check:origin     # after build: the image origin appears in no built file
 npm run lhci:mobile      # Lighthouse CI (also lhci:desktop)
-npm run logs -- <files>  # crawlers, 404s and AI visits from access logs (/access-logs)
 npm run timeline:blog    # write blog-timeline.csv
 ```
 
@@ -124,8 +122,6 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 
 **Page registry.** Collections that render a page per entry are listed once in `src/lib/page-collections.ts`. Both the sitemap (`src/pages/sitemap.xml.ts`) and the OG card manifest (`src/og/manifest.ts`) read that list, plus the blog's archive pages (`/blog/page/{n}/` and each category page). A new section therefore means: define the collection (with `title`, `description`, `publishDate`, `contentModifiedDate`, `robots`), add its `[...slug].astro` route, and register it. `check:sitemap` fails if you forget the last step.
 
-**Content browser** (`/-/astro/content/`): every collection's entries, schema, reference health and a relations graph, read at build. It shows the collections in `src/lib/content-browser.ts`; a new collection, or a new `reference()` field, is one entry there, and the build fails until it's added.
-
 **Standalone pages** (`/` and `/blog/`) export a `meta` object from their frontmatter (type: `src/standalone-page.d.ts`). The page's layout props, its OG card and its sitemap `<lastmod>` all read it. `title` and `description` are optional but go together; the build fails if only one is set.
 
 ### URLs
@@ -144,7 +140,6 @@ Collections are defined in `src/content.config.ts` (Content Layer API, `glob()` 
 /og/{path}.png            OG cards (built)
 /-/astro/health/          returns "ok" and the commit hash
 /-/astro/brand/           Storybook: brand guide and components (noindex, Cloudflare only)
-/-/astro/content/         content browser (noindex)
 ```
 
 ### Page model
@@ -153,13 +148,12 @@ A page is a `Hero` followed by `Section`s (`src/components/`); no page or layout
 
 - **`Hero`** is the page header and its only `<h1>`. `shape="page"` (default) is a centered card in the reading column, for hubs, posts and standalone pages; `shape="detail"` is left-aligned at the landing width with an `aside` slot (the home page). Props `title` and `text` take HTML; `crumbs` adds the breadcrumb; slots `eyebrow` (above the title) and the default slot (below the text).
 - **`Section`** is a full-bleed band that owns its width, background and padding, with no margins. `tone`: light, tinted (white) or dark (indigo, `data-tone="dark"`; write `tone-dark:` utilities for ink on it). `width`: wide, or read for prose; both widths live in `src/lib/page-model.ts`, shared with Hero. `body="raw"` when the page lays out the body itself; otherwise a vertical stack. `band` becomes `data-band`, the analytics `location`. Slots: `header` (centered), default, `footer`.
-- A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (in Storybook) and the internal tools (`InternalLayout`) keep their own layout.
+- A reading page is `<Hero …/>` then `<Section width="read" body="raw"><Prose>…</Prose></Section>`; a landing page is a Hero then wide Sections. The brand guide (in Storybook) keeps its own layout.
 
 ### Layouts
 
 - **`BaseLayout`**: every page's shell (nav, footer, fonts, meta, analytics). Its `<main>` is bare. Notable props: `canonical` (`true` = own URL, `false` = none, a string = another URL), `robots`, `article` (`og:type="article"` and the `article:*_time` tags; posts set it, other dated pages stay `website`). A `head` slot (`<Fragment slot="head">`) adds page-specific tags, such as an LCP preload; the other layouts forward it.
 - **`PostLayout`**, **`ResourceLayout`**, **`LegalLayout`** wrap it. `PostLayout` adds the `BlogPosting` JSON-LD, author bio, prev/next links and the `post_viewed` event. All three open with `<Breadcrumbs>`, which renders the trail and its `BreadcrumbList`. Every JSON-LD type and the pages that carry it: `src/STRUCTURED-DATA.md`.
-- **`InternalLayout`**: a bare, noindex canvas for the internal tools under `/-/astro/` (the content browser).
 
 Every absolute URL (canonical, `og:url`, OG image, JSON-LD) comes from `siteUrls(Astro)` in `src/lib/urls.ts`. `absoluteUrl()` uses the production origin. `currentAbsoluteUrl()` uses the origin of the current deployment, so OG images resolve on dev servers and preview deploys (`src/lib/deploy.ts` detects the host's preview URL).
 
