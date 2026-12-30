@@ -2,9 +2,9 @@ import ComponentsPage from "./Components.astro";
 import { brandParameters } from "./story-parameters";
 
 export default {
-  title: "Brand/Components",
+  title: "Components/Overview",
   component: ComponentsPage,
   parameters: brandParameters,
 };
 
-export const Components = {};
+export const Overview = {};

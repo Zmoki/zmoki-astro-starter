@@ -10,17 +10,17 @@ The pages read the site name from `site.name` (`src/site.config.ts`); the rest o
 
 ## Guideline pages
 
-| Storybook page (Brand →) | File                         | Covers                                   |
-| ------------------------ | ---------------------------- | ---------------------------------------- |
-| Overview                 | `src/brand/Overview.astro`   | Home: section cards and summaries        |
-| Color                    | `src/brand/Color.astro`      | Palette, swatches, usage conventions     |
-| Typography               | `src/brand/Typography.astro` | Typefaces, roles, prose specimen         |
-| Forms                    | `src/brand/Forms.astro`      | Inputs, labels, action button, states    |
-| Components               | `src/brand/Components.astro` | Nav, footer, hero, cards, links, buttons |
-| Voice                    | `src/brand/Voice.astro`      | Voice pillars, house style, rewrites     |
-| OG images                | `src/brand/OgImages.astro`   | OG / social cards: templates and anatomy |
+| Storybook page        | File                         | Covers                                   |
+| --------------------- | ---------------------------- | ---------------------------------------- |
+| Brand → Overview      | `src/brand/Overview.astro`   | Home: section cards and summaries        |
+| Brand → Color         | `src/brand/Color.astro`      | Palette, swatches, usage conventions     |
+| Brand → Typography    | `src/brand/Typography.astro` | Typefaces, roles, prose specimen         |
+| Brand → Forms         | `src/brand/Forms.astro`      | Inputs, labels, action button, states    |
+| Components → Overview | `src/brand/Components.astro` | Nav, footer, hero, cards, links, buttons |
+| Brand → Voice         | `src/brand/Voice.astro`      | Voice pillars, house style, rewrites     |
+| Brand → OG images     | `src/brand/OgImages.astro`   | OG / social cards: templates and anatomy |
 
-Each page has a `<Name>.stories.ts` beside it. Link between pages with `brandPageHref()` (`src/lib/storybook.ts`) and `target="_top"`, since a story renders in an iframe.
+Each page has a `<Name>.stories.ts` beside it. Link between pages with `brandStoryHref()` (`src/lib/storybook.ts`) and `target="_top"`, since a story renders in an iframe.
 
 ## Where each guideline is implemented
 

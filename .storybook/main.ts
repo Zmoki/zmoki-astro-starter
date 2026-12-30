@@ -8,8 +8,9 @@ const config: StorybookConfig = {
     {
       order: [
         "Brand",
-        ["Overview", "Color", "Typography", "Forms", "Components", "Voice", "OG images"],
+        ["Overview", "Color", "Typography", "Forms", "Voice", "OG images"],
         "Components",
+        ["Overview"],
       ],
     },
   ],

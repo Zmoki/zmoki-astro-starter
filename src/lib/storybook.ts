@@ -27,10 +27,19 @@ export const storybookCsp = [
   "base-uri 'self'",
 ].join("; ");
 
-/** The brand guide's pages, as Storybook story ids (`Brand/<Title>` stories in src/brand/). */
+/** The brand guide's pages, as Storybook story ids (stories in src/brand/). */
 export type BrandPageId =
   "overview" | "color" | "typography" | "forms" | "components" | "voice" | "og-images";
 
-/** A brand page's URL in the published Storybook. Open it with target="_top" from a story. */
-export const brandPageHref = (id: BrandPageId) =>
-  `${STORYBOOK_PATH}?path=/story/brand-${id}--${id}`;
+// The components page opens the Components folder; the rest are in Brand.
+const brandStoryQuery = (id: BrandPageId) =>
+  `?path=/story/${id === "components" ? "components-overview--overview" : `brand-${id}--${id}`}`;
+
+/** A brand page's URL from the site's own pages. */
+export const brandPageHref = (id: BrandPageId) => `${STORYBOOK_PATH}${brandStoryQuery(id)}`;
+
+/**
+ * A brand page's URL from inside a story, with target="_top". Relative to the story
+ * iframe, so it works both published and in dev:storybook, which serves from "/".
+ */
+export const brandStoryHref = (id: BrandPageId) => `./${brandStoryQuery(id)}`;

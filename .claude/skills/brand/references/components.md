@@ -1,6 +1,6 @@
 # Brand — components & forms
 
-Adapt the building blocks and their specimens: nav, footer, hero, cards, links and buttons (Brand → Components), and inputs, labels, the action button and focus/error states (Brand → Forms). Open the page first (`npm run dev:storybook`). The components' own stories sit beside them in `src/components/`; update them too (`/storybook`).
+Adapt the building blocks and their specimens: nav, footer, hero, cards, links and buttons (Components → Overview), and inputs, labels, the action button and focus/error states (Brand → Forms). Open the page first (`npm run dev:storybook`). The components' own stories sit beside them in `src/components/`; update them too (`/storybook`).
 
 These pages mirror production markup, so every change is two edits that must agree: the real component in `src/`, and its specimen on the brand page.
 

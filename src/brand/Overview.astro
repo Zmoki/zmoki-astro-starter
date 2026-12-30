@@ -2,7 +2,7 @@
 import BrandPage from "@/brand/BrandPage.astro";
 import { colors, fonts } from "@/design-tokens.mjs";
 import { site } from "@/site.config";
-import { brandPageHref } from "@/lib/storybook";
+import { brandStoryHref } from "@/lib/storybook";
 
 const cream = colors["zmoki-cream"] as Record<string, string>;
 const stone = colors["zmoki-stone"] as Record<string, string>;
@@ -54,38 +54,38 @@ const sections = [
   {
     title: "Color",
     summary: "A warm, minimal token system — ivory canvas and a single indigo accent.",
-    href: brandPageHref("color"),
+    href: brandStoryHref("color"),
     accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Typography",
     summary: `${fonts.sans.name} throughout — one clean sans for headings, body, and labels.`,
-    href: brandPageHref("typography"),
+    href: brandStoryHref("typography"),
     accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Forms",
     summary: "Inputs, labels, the action button, focus and error states.",
-    href: brandPageHref("forms"),
+    href: brandStoryHref("forms"),
     accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Components",
     summary: "Nav, footer, hero, cards, links, and buttons as reusable blocks.",
-    href: brandPageHref("components"),
+    href: brandStoryHref("components"),
     accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Voice & tone",
     summary: `How ${site.name} sounds. Clear, honest, helpful, human.`,
-    href: brandPageHref("voice"),
+    href: brandStoryHref("voice"),
     accent: "bg-zmoki-indigo-600",
   },
   {
     title: "OG images",
     summary:
       "Social-share cards — the two card templates, their anatomy, and where they come from.",
-    href: brandPageHref("og-images"),
+    href: brandStoryHref("og-images"),
     accent: "bg-zmoki-indigo-600",
   },
 ];

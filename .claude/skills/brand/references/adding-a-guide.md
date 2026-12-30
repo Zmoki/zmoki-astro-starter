@@ -18,7 +18,7 @@ A guide is an Astro component in `src/brand/` with a story, shown in Storybook u
 3. **Register it:**
    - its id (the title, kebab-cased) in `BrandPageId` in `src/lib/storybook.ts`;
    - its place in `storySorts` in `.storybook/main.ts`;
-   - a card in the `sections` array of `src/brand/Overview.astro`, with `href: brandPageHref("<id>")`. `href: null` renders a dashed "Coming soon" card, for stubbing a guide.
+   - a card in the `sections` array of `src/brand/Overview.astro`, with `href: brandStoryHref("<id>")`. `href: null` renders a dashed "Coming soon" card, for stubbing a guide.
 
 4. **If the guide documents code**, note where it lives and keep them in sync, like the other guides.
 
