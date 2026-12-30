@@ -1,7 +1,7 @@
 import type { Element, Root } from "hast";
 import { SKIP, visit } from "unist-util-visit";
 
-// Adds a Copy button to each code block, wired up in Prose.astro. Its classes are also
+// Adds a Copy button to each code block, wired up in src/lib/copy-button.ts. Its classes are also
 // listed in src/styles/global.css: keep them in sync.
 
 export function rehypeCodeBlockCopy() {

@@ -2,7 +2,7 @@
 
 Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can do it with you: ask it to run `/setup`, which also removes the sections you don't need.
 
-> **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. To hear about new ones, watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases**; `CHANGELOG.md` says what changed.
+> **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. To hear about new ones, watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases**; the [changelog](https://github.com/Zmoki/zmoki-astro-starter/blob/main/CHANGELOG.md) says what changed.
 
 ## 1. Site config
 
@@ -16,7 +16,7 @@ In **`src/site.config.ts`**, set:
 - `organization.logo`: the owner's logo for search engines (a square PNG, 112px or more); the default is the brand mark
 - `contact.email`: the footer Contact link
 - `social.github`: the footer GitHub link
-- `asks`: your standing calls to action (the template's "Get started" buttons use `use_template`). A click on any link to one is tracked as `cta_clicked`
+- `asks`: your standing calls to action (the header button uses `use_template`). A click on any link to one is tracked as `cta_clicked`
 - `copyright.year`: the first year in the footer copyright
 - `copyright.images.license`: the license URL for content images, e.g. your terms page
 

@@ -4,13 +4,13 @@ Every event the site fires, through `window.track?.(event, props)`. Change this 
 
 ## Site-wide
 
-Delegated from the document in `src/lib/site-events.ts`, so links and buttons in content count too. `location` is the closest ancestor's `data-band`, else `body`: `header` and `footer` (the site chrome), `hero` (every page's Hero), `content` (rendered Markdown), `posts` (a profile's post list), or a home band (`seo`, `platform-agnostic`, `lighthouse`, `brand`, `cta`). A Section's `band` prop names a new one.
+Delegated from the document in `src/lib/site-events.ts`, so links and buttons in content count too. `location` is the closest ancestor's `data-band`, else `body`: `header` and `footer` (the site chrome), `hero` (every page's Hero), `content` (rendered Markdown), `posts` (a profile's post list), or a home band (`how-it-works`, `seo`, `platform-agnostic`, `lighthouse`, `brand`, `cta`). A Section's `band` prop names a new one.
 
 | Event                   | Fires when                                                                       | Props                                     |
 | ----------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
 | `cta_clicked`           | a link to one of `site.asks` (`src/site.config.ts`) is clicked, wherever it sits | `cta` (the ask's key), `href`, `location` |
 | `contact_email_clicked` | a `mailto:` link is clicked                                                      | `email`, `location`                       |
-| `code_block_copied`     | a code block's Copy button is clicked                                            | `snippet_length`, `location`              |
+| `code_block_copied`     | a Copy button is clicked (a code block's, or the home page prompt's)             | `snippet_length`, `location`              |
 
 ## Posts
 

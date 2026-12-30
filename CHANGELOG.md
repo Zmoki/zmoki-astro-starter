@@ -31,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
+- The README, home page and first post explain what the starter is, how it works and what Astro is, and give a prompt to paste into an AI assistant. Claims that didn't match the code are gone: Formspree, reCAPTCHA and a Lighthouse 100 on every page. (PRLINK)
 - Less code and text to read: duplicated code merged, dead code and the unused `posthog-js` dependency removed, comments and docs shortened. The gate form's newsletter and demo lines moved from `ResourceLayout` to the resource's frontmatter (`form.description` and the new `form.note`), and the thank-you page suggests the newest posts instead of random ones. ([#86](https://github.com/Zmoki/zmoki-astro-starter/pull/86))
 - The starter's own PostHog, Turnstile and Brevo ids are no longer the defaults, so a copy can't send its visitors' data to them. Write yours in the same config files, or set them on the host (`.env.example`). A form without a provider says so and can't be sent. ([#85](https://github.com/Zmoki/zmoki-astro-starter/pull/85))
 - Vercel: `200` redirect rows become `rewrites` instead of being skipped. `check:origin` also checks the documents store. **Breaking:** on Vercel, the build now owns `rewrites` in `vercel.json`; move hand-written rewrites into a CSV as `200` rows. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
@@ -45,6 +46,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Fixed
 
+- Links to the changelog work in a new site: `npm create astro` leaves `CHANGELOG.md` out of the copy. (PRLINK)
 - Vercel: header rules and wildcard redirects compile to patterns Vercel accepts. It rejects the bare `*` that `vercel.json` had. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - Problems a new site ran into: `npm run check` failed on every host but Cloudflare and with an empty `nav`; `check:links` failed when the owner's site is the site itself; a call to action with a `mailto:` link never fired `cta_clicked`; renaming the sample blog category broke the Storybook build; and a post `cover` on another host shipped as a broken image; it now fails the build. **Breaking:** move such covers to your `imagesCDNHost` or into the repo. ([#87](https://github.com/Zmoki/zmoki-astro-starter/pull/87))
 - Published image URLs (JSON-LD, sitemap, feed) render one file each; they also rendered a full srcset that nothing used, adding files and build time. ([#73](https://github.com/Zmoki/zmoki-astro-starter/pull/73))

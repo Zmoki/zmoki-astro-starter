@@ -55,7 +55,7 @@ Search for `starter` too (`git grep -niw starter`): the stories have sample text
 - `README.md`: rewrite it for this site. In `SETUP.md`, drop the steps for what was removed.
 - `src/INFRASTRUCTURE.md`: fill in the user's values.
 - `package.json`: set `name`, then run `npm install` to update the lockfile. Keep `version`.
-- `AGENTS.md`: update Project, and remove Releases and every mention of the changelog, unless the user wants to keep one. Then also delete `.github/workflows/changelog.yml`, which fails any PR that doesn't change `CHANGELOG.md`. Keep `CHANGELOG.md` itself: it shows which starter release this site came from.
+- `AGENTS.md`: update Project, and remove Releases and every mention of the changelog, unless the user wants to keep one. Then also delete `.github/workflows/changelog.yml`, which fails any PR that doesn't change `CHANGELOG.md`. Keep `CHANGELOG.md` if the copy has it (`npm create astro` leaves it out).
 - `src/storybook/brand/Voice.astro`, if it stays: its house style is an example. Rewrite it with the user, or list it as a placeholder.
 
 ## 5. Verify

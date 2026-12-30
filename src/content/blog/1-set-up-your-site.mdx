@@ -1,7 +1,7 @@
 ---
 order: 1
 title: "Set up your site with an AI agent"
-description: "Clone the starter, point your AI coding agent at it, and go from template to deployed site in an afternoon."
+description: "Copy one prompt, answer a few questions, and your AI assistant turns the starter into your own website."
 publishDate: "2026-07-04"
 contentModifiedDate: "2026-12-30"
 cover:
@@ -11,46 +11,59 @@ author: zarema-khalilova
 category: guides
 ---
 
-This starter is built to be handed to an AI coding agent. Every convention it
-follows is written down in [`AGENTS.md`](https://github.com/Zmoki/zmoki-astro-starter/blob/main/AGENTS.md),
-so Claude Code, Codex, Cursor, or whatever you use can read the codebase, make it
-yours, and keep the docs and the site in sync. Here's the whole loop.
+The starter is a ready-made website you make your own with an AI assistant. It's
+built with [Astro](https://astro.build/), an open-source framework that turns
+Markdown and components into fast HTML pages. You don't need to know Astro to
+start, because the project explains itself to your assistant.
 
-## 1. Get the code
+## 1. Paste the prompt
 
-Use it as a template on GitHub, or start from the CLI:
+You need [Node.js](https://nodejs.org/) 24 or newer, and an assistant that can run
+commands on your computer, such as Claude Code, Codex, or Cursor.
 
-```bash
-npm create astro@latest my-site -- --template Zmoki/zmoki-astro-starter
-cd my-site
-npm install
+```text
+Create a website for me from the Zmoki Astro Starter.
+
+1. Run: npm create astro@latest my-site -- --template Zmoki/zmoki-astro-starter --yes
+2. In the my-site folder, read AGENTS.md, then follow .claude/skills/setup/SKILL.md.
+3. Ask me what the site needs before you change anything.
 ```
 
-## 2. Open it in your AI agent
+If you'd rather work by hand, run the command yourself and follow
+[`SETUP.md`](https://github.com/Zmoki/zmoki-astro-starter/blob/main/SETUP.md).
 
-Point your agent at the repo and let it read the two files that describe the
-project: `AGENTS.md` (the technical spec) and
-[`SETUP.md`](https://github.com/Zmoki/zmoki-astro-starter/blob/main/SETUP.md)
-(the checklist). Everything site-specific lives in `src/site.config.ts`, so most
-of the work is one well-scoped file.
+## 2. Answer the questions
 
-## 3. Make it yours
+Your assistant asks about these things, and suggests an answer for each:
 
-Work down `SETUP.md` with your agent. The essentials:
+- **The site.** Its domain, its name, and the main thing a visitor should do.
+- **Sections.** A blog, resource pages, and author profiles. Skip any you don't need.
+- **Host.** Cloudflare Pages, Netlify, Vercel, or AWS Amplify.
+- **Tools.** Analytics and email forms, now or later.
+- **Look.** Colors, fonts, and a logo, now or later.
 
-- **Identity.** Set `domain`, `name`, and other things like the organization and
-  social links in `src/site.config.ts`.
-- **Look.** Check the brand pages at `/-/astro/brand/` and run the `/brand` skill
-  to adapt the palette, fonts, and voice to your brand and needs. The whole site
-  and the OG cards follow.
-- **Platform.** Switch the deploy target and the image CDN by editing
-  `src/site.config.ts`. The redirects, headers, and CSP follow on the next build.
-- **Content.** Replace this post, add your own resources, and fill in the legal
-  pages. Ask your agent to draft them in your voice.
+It then lists what it will set up and what it will remove, and waits for your yes.
 
 <Callout type="tip">
   Work on one item at a time and check the site after each. Small steps are easier to undo.
 </Callout>
+
+## 3. Make it yours
+
+With the setup done, ask for changes in plain words. _"Make the accent green"_ and
+_"add a post about my last project"_ both work, because the project has a
+playbook for each common task. To see the brand guide while you change colors or
+fonts, run `npm run dev:storybook`.
+
+<Image
+  src="https://images.zmoki.xyz/starter/tree-bark-beach.jpeg"
+  alt="Close-up of weathered tree bark, with a blurred sandy beach and blue sea in the gap beyond."
+  width={1200}
+  height={675}
+>
+  This photo is stored outside the project. Astro resizes and compresses it at build, and your host
+  serves the result. Photos in the project folder work the same way.
+</Image>
 
 Moving from an old site? List the old URLs in `src/redirects/` and each one
 redirects to its new page. The status code you pick tells Google which URL to keep:
@@ -60,48 +73,16 @@ redirects to its new page. The status code you pick tells Google which URL to ke
   keeps as canonical.
 </Video>
 
-Because the brand system is a living style guide, you can just say _"make the
-accent green"_ or _"switch the font to Inter"_ and the agent knows which files to
-touch and how to keep the guideline honest.
+## 4. Check it
 
-<Image
-  src="https://images.zmoki.xyz/starter/tree-bark-beach.jpeg"
-  alt="Close-up of weathered tree bark, with a blurred sandy beach and blue sea in the gap beyond."
-  width={1200}
-  height={675}
->
-  Content images are hosted on a remote origin and optimized at build: responsive `avif` with a
-  `webp` fallback, content-hashed, and served from your deploy host. The origin itself is never
-  published.
-</Image>
+Ask your assistant to start the site, or run `npm run dev` and open the address it
+prints. Click through every page, and read the legal pages closely. They're
+placeholders until you fill them in.
 
-## 4. Run it
+The project also checks itself. On every push, GitHub looks for broken links,
+gaps in the sitemap, and mistakes in the structured data.
 
-Ask your agent. The `/run` skill launches the dev server and verifies it is up:
+## 5. Publish
 
-```
-$ claude
-> /run
-```
-
-Prefer the classic way? `npm run dev` works too. Open the local URL and click
-through. The site ships with a blog, resources, RSS, analytics, email forms,
-structured data, and build-time OG images already wired. Nothing to bolt on.
-
-## 5. Verify and deploy
-
-Before you push, run the same checks CI does:
-
-```bash
-npm run format
-npm run check
-npm run lint
-npm run build
-```
-
-After the build, CI also validates the structured data, internal links, and the
-sitemap, so an SEO mistake turns the build red instead of shipping.
-
-Then connect the repo to your host. Cloudflare Pages, Netlify, Vercel, and AWS
-Amplify are all supported, and pushing to `main` deploys. That's it. Cloned,
-rebranded, and live.
+Put the project on GitHub and connect the repository to your host. From then on,
+every push to the `main` branch updates the site.
