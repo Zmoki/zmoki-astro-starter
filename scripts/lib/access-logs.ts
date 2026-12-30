@@ -169,8 +169,12 @@ export function assistantOf({ referrer, query }: Pick<Hit, "referrer" | "query">
   );
 }
 
-const OTHER_BOT =
-  /bot\b|crawl|spider|slurp|preview|monitor|scan|curl|wget|python|go-http|okhttp|axios|undici|node-fetch|headless|lighthouse|facebookexternalhit/i;
+// Every browser's user agent starts with "Mozilla/5.0"; honest bots add "compatible;" or
+// a name. A bot posing as a browser can't be told apart.
+const BOT =
+  /compatible;|bot\b|crawl|spider|preview|monitor|scan|headless|lighthouse|externalagent/i;
+const isBrowser = (userAgent: string) =>
+  userAgent.startsWith("Mozilla/5.0") && !BOT.test(userAgent);
 // What vulnerability scanners ask any site for.
 const PROBE = /\.(php\d?|aspx?|jsp|cgi|env|sql|bak|ini)\b|\/(wp-|cgi-bin|\.(?!well-known))/i;
 const isPage = (path: string) => !/\.(?!html?$)[a-z0-9]+$/i.test(path);
@@ -232,7 +236,7 @@ export class Report {
     }
 
     const isView = hit.method === "GET" && [200, 304].includes(hit.status) && isPage(hit.path);
-    if (!isView || crawler || !hit.userAgent || OTHER_BOT.test(hit.userAgent)) return;
+    if (!isView || crawler || !isBrowser(hit.userAgent)) return;
     this.pageViews++;
     const assistant = assistantOf(hit);
     if (!assistant) return;

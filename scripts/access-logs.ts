@@ -1,6 +1,6 @@
 // npm run logs -- <file or folder>… [--host example.com] [--top 25]
 // Reports crawlers, 404s and visits from AI assistants. See the /access-logs skill.
-import { createReadStream, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
@@ -21,6 +21,14 @@ if (!positionals.length || !(top > 0)) {
   process.exit(1);
 }
 
+// Anyone can write anything into a host, path or referrer, terminal codes included.
+const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f|]/g, "?").slice(0, 200);
+
+const missing = positionals.filter((path) => !existsSync(path));
+if (missing.length) {
+  console.error(`Not found: ${missing.join(", ")}`);
+  process.exit(1);
+}
 const files = positionals.flatMap((path) =>
   statSync(path).isDirectory()
     ? readdirSync(path, { recursive: true, encoding: "utf8" })
@@ -45,6 +53,7 @@ await Promise.all(
 const report = new Report(ranges);
 const otherHosts = new Map<string, number>();
 let skipped = 0;
+let unreadable = 0;
 
 function count(record: Record<string, unknown>) {
   const hit = toHit(record);
@@ -60,16 +69,26 @@ for (const file of files) {
   const input = file.endsWith(".gz") ? raw.pipe(createGunzip()) : raw;
   const parse = lineParser();
   for await (const line of createInterface({ input, crlfDelay: Infinity })) {
-    // Vercel can send a JSON array of records per line.
-    if (line.startsWith("[")) (JSON.parse(line) as Record<string, unknown>[]).forEach(count);
-    else {
-      const record = parse(line);
-      if (record) count(record);
+    let records: (Record<string, unknown> | undefined)[];
+    try {
+      // Vercel can send a JSON array of records per line.
+      records = line.startsWith("[") ? JSON.parse(line) : [parse(line)];
+    } catch {
+      // A file cut off mid-line shouldn't cost the rest of the report.
+      unreadable++;
+      continue;
     }
+    for (const record of records) if (record) count(record);
   }
 }
 
-const hosts = [...otherHosts].map(([host, n]) => `${host} (${n})`).join(", ");
+const byCount = (a: [string, number], b: [string, number]) => b[1] - a[1];
+const hosts = clean(
+  [...otherHosts]
+    .sort(byCount)
+    .map(([host, n]) => `${host} (${n})`)
+    .join(", "),
+);
 if (!report.hits) {
   console.error(
     hosts
@@ -79,18 +98,16 @@ if (!report.hits) {
   process.exit(1);
 }
 
-// Anyone can write anything into a path or a referrer, terminal codes included.
-const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f|]/g, "?").slice(0, 200);
 const table = (head: string[], rows: (string | number)[][]) =>
   [head, head.map(() => "---"), ...rows].map((row) => `| ${row.join(" | ")} |`).join("\n");
 const day = (date?: Date) => date?.toISOString().slice(0, 16).replace("T", " ") ?? "?";
-const byCount = (a: [string, number], b: [string, number]) => b[1] - a[1];
 
 console.log(`# Access logs
 
 ${day(report.first)} to ${day(report.last)} UTC, ${report.hits} requests, ${report.pageViews} page views by browsers.`);
-if (hosts) console.log(`Left out, other hosts: ${clean(hosts)}.`);
+if (hosts) console.log(`Left out, other hosts: ${hosts}.`);
 if (skipped) console.log(`Left out, not requests: ${skipped} records.`);
+if (unreadable) console.log(`Left out, unreadable: ${unreadable} lines.`);
 
 console.log("\n## Crawlers\n");
 console.log(

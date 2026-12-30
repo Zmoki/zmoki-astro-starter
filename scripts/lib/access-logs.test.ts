@@ -62,6 +62,26 @@ test("names the assistant by referrer or utm_source", () => {
   assert.equal(assistantOf({ referrer: "https://notchatgpt.com/", query: "" }), undefined);
 });
 
+test("only browsers count as page views", () => {
+  const report = new Report(new Map());
+  const visit = (userAgent: string) =>
+    report.add(toHit({ path: "/", status_code: 200, user_agent: userAgent })!);
+  [
+    "",
+    "Java/17",
+    "GoogleOther",
+    "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+    "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0)",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/140.0.0.0 Safari/537.36",
+  ].forEach(visit);
+  assert.equal(report.pageViews, 0);
+  visit(
+    "Mozilla/5.0 (Linux; Android 14; CUBOT_X19) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36",
+  );
+  assert.equal(report.pageViews, 1);
+});
+
 test("the sample log: verified and fake crawlers, 404s, assistants", () => {
   const list = toBlockList({
     prefixes: [{ ipv4Prefix: "66.249.66.0/27" }, { ipv6Prefix: "2001:4860:4801:10::/64" }],
