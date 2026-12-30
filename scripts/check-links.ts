@@ -7,15 +7,11 @@ import { documentHref } from "../src/lib/documents.ts";
 import { loadDocuments } from "./lib/documents.ts";
 import { reportProblem } from "./lib/report.ts";
 
-// CI guard over the built site in dist/ (run after `npm run build`):
-// 1. Every relative `<a href>` resolves to a built file, a redirect source or a
-//    document in src/content/documents.yaml.
-// 2. No `<a href>` hard-codes our own origin (production or a preview deploy).
-//    That would send a preview's visitors to production; use `/path` instead.
+// Fails on an internal link in dist/ that would 404, and on one that hard-codes our own
+// origin, which would send a preview's visitors to production.
 
 const A_HREF_RE = /<a\s[^>]*?href=["']([^"']*)["'][^>]*>/gi;
 
-/** Host of a URL string, or null if it doesn't parse. */
 function safeHost(url: string): string | null {
   try {
     return new URL(url).host;
@@ -26,11 +22,7 @@ function safeHost(url: string): string | null {
 
 const normalize = (path: string) => path.replace(/\/$/, "") || "/";
 
-/**
- * Redirect *source* paths — linking to one is a redirect, not a 404. Read from
- * dist/_redirects (Cloudflare, Netlify) or, on Amplify, from redirects.json, minus
- * pattern rules such as the `/<*>` 404 catch-all.
- */
+/** Paths that redirect, minus pattern rules such as the `/<*>` 404 catch-all. */
 function redirectSources(): Set<string> {
   const sources = new Set<string>();
   if ((site.platform.deploy as Platform) === "amplify") {
@@ -50,7 +42,6 @@ function redirectSources(): Set<string> {
   return sources;
 }
 
-/** True if a route resolves to a built file under dist/ (directory-format aware). */
 function resolves(pathname: string): boolean {
   const decoded = decodeURIComponent(pathname);
   const clean = decoded.replace(/\/+$/, "");

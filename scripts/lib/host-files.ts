@@ -3,8 +3,6 @@ import { site } from "../../src/site.config.ts";
 import { PLATFORMS, type Platform } from "../../src/lib/deploy.ts";
 import { exitWithProblem } from "./report.ts";
 
-// Shared by generate-redirects.ts and generate-headers.ts.
-
 export interface EmitResult {
   output: string;
   /** Rules written. */

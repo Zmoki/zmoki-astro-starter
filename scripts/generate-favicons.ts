@@ -3,9 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 
-// Renders public/brand-mark.svg into the raster favicons, committed under
-// public/. Rerun `npm run favicons` whenever you replace brand-mark.svg.
-// The SVG icon is served as-is from /brand-mark.svg.
+// Renders public/brand-mark.svg into the raster favicons in public/.
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const source = readFileSync(join(publicDir, "brand-mark.svg"));
@@ -14,8 +12,7 @@ const source = readFileSync(join(publicDir, "brand-mark.svg"));
 const rasterize = (size: number): Promise<Buffer> =>
   sharp(source).resize(size, size).png().toBuffer();
 
-// Pack PNGs into an ICO container by hand to avoid a dependency. Every browser
-// that reads .ico supports PNG-encoded entries.
+// Packs PNGs into an ICO by hand, to avoid a dependency.
 function buildIco(images: { size: number; png: Buffer }[]): Buffer {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0); // reserved

@@ -1,10 +1,6 @@
 ---
-// Cloudflare Turnstile. api.js renders every `.cf-turnstile` element and adds a
-// hidden token that Brevo validates on submit. Keep the `g-recaptcha` class:
-// Brevo uses it to find the captcha field.
-//
-// The loader is an external script on a CSP-allowlisted host, so is:inline is
-// allowed here.
+// api.js renders every `.cf-turnstile` element and adds a hidden token. Brevo finds the
+// field by the `g-recaptcha` class.
 import { TURNSTILE_SITE_KEY } from "@/components/captcha/turnstile-config";
 ---
 

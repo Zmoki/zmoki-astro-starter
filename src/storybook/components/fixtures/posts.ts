@@ -1,5 +1,4 @@
-// Sample posts for stories. Only the fields the cards read; the cast stands in for
-// the rest of a collection entry.
+// Only the fields the cards read.
 import type { Post } from "@/lib/blog";
 
 const post = (id: string, title: string, description: string, date: string, category?: string) =>

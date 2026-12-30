@@ -4,14 +4,10 @@ import { site } from "../src/site.config.ts";
 import { DIST_DIR, distFiles } from "./lib/dist-files.ts";
 import { reportProblem } from "./lib/report.ts";
 
-// CI guard over dist/ (run after `npm run build`): neither the image origin
-// (site.platform.imagesCDNHost) nor the documents store (documentsStore) appears in a
-// served file. Pages, JSON-LD, the sitemap, the feed and the CSP must point at
-// renditions under /_astro (src/lib/images.ts) and at /documents/{id}.pdf
-// (src/lib/documents.ts). The host's own rule files aren't served, so a rewrite to
-// the store may sit there.
+// Fails if the image origin or the documents store appears in a served file in dist/.
+// The host's own rule files aren't served, so a rewrite to the store may sit there.
 
-// Encoded images and fonts can't contain a URL worth reporting; everything else is read as text.
+// Encoded files can't contain a URL worth reporting.
 const BINARY = new Set([
   ".avif",
   ".webp",

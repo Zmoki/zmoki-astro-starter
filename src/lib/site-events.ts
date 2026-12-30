@@ -1,11 +1,10 @@
 import { bandOf } from "@/lib/analytics";
 
 // Site-wide click events, delegated from the document so links in content count too.
-// BaseLayout imports this once per page. Events and props: src/ANALYTICS.md.
+// See src/ANALYTICS.md.
 
-// Standing asks (site.asks), by origin + path, so absolute and relative links both
-// match. BaseLayout puts them on <body>: importing site.config here would bundle all
-// of it into client JS, the image origin included.
+// Keyed by origin + path, so absolute and relative links both match. Read from <body>:
+// importing site.config here would publish all of it, the image origin included.
 const asks = new Map(
   Object.entries(JSON.parse(document.body.dataset.asks ?? "{}") as Record<string, string>).map(
     ([cta, href]) => {

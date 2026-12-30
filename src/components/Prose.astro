@@ -1,9 +1,5 @@
 ---
-// Card panel for rendered Markdown/MDX. Pass `class` for the prose size and
-// padding, which vary per page.
-//
-// rehypeCodeBlockCopy adds a Copy button to all rendered content, so the button
-// wiring lives here rather than in one layout.
+// Card panel for rendered Markdown. Pass the prose size and padding as `class`.
 export interface Props {
   class?: string;
 }
@@ -20,8 +16,7 @@ const base =
 </div>
 
 <script>
-  // Bundled, so it runs once per page and binds the buttons in every panel.
-  // code_block_copied is tracked site-wide (src/lib/site-events.ts).
+  // Runs once per page and binds the buttons in every panel (rehypeCodeBlockCopy adds them).
   document.querySelectorAll<HTMLButtonElement>("[data-copy-button]").forEach((button) => {
     button.addEventListener("click", async () => {
       const code = button.parentElement?.querySelector("pre code")?.textContent;

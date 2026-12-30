@@ -5,10 +5,8 @@ import { rehypeDefinitionListIds } from "./rehype-definition-list-ids.ts";
 import { rehypeExternalLinks } from "./rehype-external-links.ts";
 import { rehypeTables } from "./rehype-tables.ts";
 
-// The Markdown pipeline for .md and .mdx, passed to unified() in astro.config.mjs.
-// Order matters: Astro collects images after our remark plugins, so remarkImgTags's
-// images get optimized; rehypeTables and rehypeCodeBlockCopy each wrap their element,
-// and neither looks inside the other's wrapper. Tests: `npm test`.
+// The pipeline for .md and .mdx. Order matters: Astro collects images after our remark
+// plugins, so the images remarkImgTags makes get optimized.
 export const markdownPipeline = {
   remarkPlugins: [remarkDefinitionList, remarkImgTags],
   remarkRehype: { handlers: defListHastHandlers },

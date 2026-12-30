@@ -1,4 +1,4 @@
-// postbuild: builds the static Storybook, with the brand guide, into dist/-/astro/brand/.
+// Builds the static Storybook into dist/, after the site.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,13 +17,12 @@ if (!storybookPublished) {
 const out = join(DIST_DIR, STORYBOOK_PATH);
 execFileSync("npx", ["storybook", "build", "--quiet", "-o", out], { stdio: "inherit" });
 
-// The story build copies public/; drop the host and crawler files, which only
-// mean something at the site root.
+// Copied from public/, but they only mean something at the site root.
 for (const file of ["_headers", "_redirects", "robots.txt"])
   rmSync(join(out, file), { force: true });
 
-// The preview's font CSS points at the font provider. Self-host the files, as the
-// site does, so the CSP keeps font-src 'self'.
+// The preview's font CSS points at the font provider. Self-host the files, so the CSP keeps
+// font-src 'self'.
 const iframe = join(out, "iframe.html");
 const html = readFileSync(iframe, "utf8");
 const fontCss = /<style data-storybook-astro-fonts[^>]*>[\s\S]*?<\/style>/.exec(html)?.[0] ?? "";

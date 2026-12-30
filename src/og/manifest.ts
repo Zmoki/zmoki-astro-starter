@@ -1,6 +1,4 @@
-// One entry per OG card, shared by the endpoint and BaseLayout (og:image + alt).
-// Collection pages come from page-collections, standalone pages from their
-// exported `meta`, and every other page gets the `default` card.
+// One entry per OG card: the collection pages, the standalone pages and a default.
 import { site } from "@/site.config";
 import { formatShortDate } from "@/lib/dates";
 import { getPageRecords } from "@/lib/page-collections";
@@ -15,7 +13,7 @@ const truncate = (s: string, n: number): string =>
 const TITLE_MAX = 90;
 const DESC_MAX = 160;
 
-/** An entry paired with the site route it belongs to (null for the fallback). */
+/** `route` is null for the default card. */
 interface RoutedEntry {
   route: string | null;
   entry: OgEntry;
@@ -63,7 +61,6 @@ async function computeEntries(): Promise<RoutedEntry[]> {
   }
 
   return [
-    // A standalone page with no title/description uses the default card.
     ...standalonePages.flatMap((page) =>
       page.title !== undefined && page.description !== undefined
         ? [
@@ -74,8 +71,6 @@ async function computeEntries(): Promise<RoutedEntry[]> {
           ]
         : [],
     ),
-    // One card per collection page (article unless the record asks for a site
-    // card); the card key drops the trailing slash.
     ...records.map((record) => {
       const key = record.path.replace(/\/$/, "");
       return {
@@ -90,29 +85,24 @@ async function computeEntries(): Promise<RoutedEntry[]> {
   ];
 }
 
-/** Every card to generate — consumed by the endpoint's getStaticPaths(). */
 export async function getOgEntries(): Promise<OgEntry[]> {
   return (await buildEntries()).map((r) => r.entry);
 }
 
-/** Normalize a pathname for route matching: strip trailing slash, keep root "/". */
 const norm = (p: string): string => {
   const s = p.replace(/\/+$/, "");
   return s === "" ? "/" : s;
 };
 
 export interface OgImage {
-  /** The landscape card's path, e.g. /og/blog/my-post.png. */
+  /** The landscape card's path. */
   path: string;
   alt: string;
   /** Every frame's card, landscape first. */
   images: { name: string; path: string; width: number; height: number }[];
 }
 
-/**
- * A page's OG cards and alt, by pathname. Falls back to the site's default card
- * for any route without its own entry.
- */
+/** A page's cards, or the default one's. */
 export async function getOgImage(pathname: string): Promise<OgImage> {
   const routed = await buildEntries();
   const match = routed.find((r) => r.route !== null && norm(r.route) === norm(pathname));
@@ -123,8 +113,7 @@ export async function getOgImage(pathname: string): Promise<OgImage> {
     width: frame.width,
     height: frame.height,
   }));
-  // Landscape first, by name, whatever the frame order: consumers take the first
-  // og:image, and twitter:image (summary_large_image) wants landscape.
+  // Consumers take the first og:image, and twitter:image wants landscape.
   images.sort((a, b) => Number(b.name === "landscape") - Number(a.name === "landscape"));
   return { path: images[0].path, alt: entry.alt, images };
 }

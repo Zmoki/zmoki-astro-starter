@@ -1,5 +1,4 @@
-// Draws a card as a PNG: Satori renders SVG, resvg turns it into PNG. Shared by the
-// endpoint and the brand guide's OG images page.
+// Shared by the endpoint and the brand guide's OG images page.
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { renderCard } from "./card";

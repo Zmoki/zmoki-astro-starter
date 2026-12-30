@@ -5,9 +5,8 @@ import { exitWithProblem, reportProblem } from "./lib/report.ts";
 import { isNoindexPath } from "../src/lib/noindex.ts";
 import { isNoindex } from "../src/lib/robots.ts";
 
-// CI guard over dist/ (run after `npm run build`): every indexable page is in
-// sitemap.xml, no <loc> points at a noindex page, and every <loc> resolves to a
-// built file. A page is noindex via its <meta robots> or an X-Robots-Tag rule.
+// Fails unless sitemap.xml lists every indexable page in dist/, and only those. A page is
+// noindex via its <meta robots> or an X-Robots-Tag rule.
 
 const SITEMAP = join(DIST_DIR, "sitemap.xml");
 
@@ -20,14 +19,12 @@ const htmlIsNoindex = (html: string): boolean => {
   return content ? isNoindex([content]) : false;
 };
 
-/** Sitemap <loc> routes, as pathnames (directory format, e.g. "/blog/foo/"). */
 function sitemapRoutes(): string[] {
   const xml = readFileSync(SITEMAP, "utf8");
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 }
 
-/** The built *file* a route serves, or null — a `/section/` whose own index.html
- *  was never emitted is a 404 even though `dist/section/` exists (child pages). */
+/** The file a route serves. A directory without its own index.html is a 404. */
 function builtFileForRoute(route: string): string | null {
   const candidates = route.endsWith("/")
     ? [join(DIST_DIR, route, "index.html")]

@@ -1,5 +1,4 @@
-// Client helpers for analytics events, for bundled <script>s. Events and their
-// props: src/ANALYTICS.md.
+// Client helpers for bundled <script>s. Events and their props: src/ANALYTICS.md.
 
 type Props = Record<string, unknown>;
 

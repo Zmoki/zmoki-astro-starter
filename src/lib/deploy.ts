@@ -1,16 +1,13 @@
-// Deploy-host facts shared by src/lib/urls.ts and the scripts in scripts/.
-// No dependencies and relative imports only: plain `node` scripts load it and
-// don't resolve the `@/` alias.
+// Deploy-host facts. Plain `node` scripts load this too: relative imports only.
 
 /** Supported hosts. The active one is `site.platform.deploy`. */
 export const PLATFORMS = ["cloudflare", "netlify", "vercel", "amplify"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
-// Cloudflare Pages and Amplify have no "is production" flag, so any other branch
-// marks a preview. Change this if production deploys from another branch.
+// Cloudflare Pages and Amplify have no production flag, so any other branch is a preview.
 const PRODUCTION_BRANCH = "main";
 
-/** Preview host suffix per platform, to recognize a preview URL without the build's env vars (e.g. in CI). */
+/** Recognizes a preview URL without the build's env vars, e.g. in CI. */
 export const PREVIEW_HOST_SUFFIX: Record<Platform, string> = {
   cloudflare: ".pages.dev",
   netlify: ".netlify.app",
@@ -18,7 +15,7 @@ export const PREVIEW_HOST_SUFFIX: Record<Platform, string> = {
   amplify: ".amplifyapp.com",
 };
 
-/** Whether this is a host's preview build (a PR or non-production branch). Local and CI builds aren't. */
+/** Whether a host is building a PR or non-production branch. False locally and in CI. */
 export function isPreviewBuild(platform: Platform): boolean {
   const env = process.env;
   switch (platform) {
@@ -36,7 +33,7 @@ export function isPreviewBuild(platform: Platform): boolean {
   }
 }
 
-/** Origin of the current preview deployment, or null on production or when the host exposes none. */
+/** This preview's origin, or null on production or when the host exposes none. */
 export function previewOrigin(platform: Platform): string | null {
   if (!isPreviewBuild(platform)) return null;
   const env = process.env;

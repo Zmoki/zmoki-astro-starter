@@ -15,7 +15,7 @@ import {
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
 import { meta as blogMeta } from "@/pages/blog/index.astro";
 
-// Blog index pages 2 and on. The featured post is pinned to page 1, so it's not listed.
+// Page 2 on. The featured post is pinned to page 1, so it's not listed.
 export async function getStaticPaths() {
   const { rest } = splitFeatured(await getPostsNewestFirst());
   return Array.from({ length: pageCount(rest) - 1 }, (_, i) => ({

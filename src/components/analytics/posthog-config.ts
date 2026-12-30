@@ -1,5 +1,4 @@
-// PostHog config. A plain TS module so the provider script and the CSP
-// (src/headers/headers.config.ts) read the same host.
+// A plain module, so the CSP can import it.
 import { providerEnv } from "../../lib/provider-env.ts";
 
 // Both are needed. Fill in the "", or set the variable on the host.

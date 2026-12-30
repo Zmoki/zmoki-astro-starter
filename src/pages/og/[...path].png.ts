@@ -1,6 +1,4 @@
-// One PNG per OG manifest entry and frame (landscape at /og/<key>.png, square at
-// /og/square/<key>.png), drawn by src/og/render.ts.
-// See the /og-images skill.
+// One PNG per card and frame. See the /og-images skill.
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getOgEntries } from "@/og/manifest";
 import { renderCardPng } from "@/og/render";
@@ -15,8 +13,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       props: { entry, frame },
     })),
   );
-  // A frame's folder shares the namespace with card keys (a collection named
-  // "square" would), so fail on a clash instead of overwriting a card.
+  // A collection named like a frame's folder would overwrite its cards.
   const seen = new Set<string>();
   for (const { params } of paths) {
     if (seen.has(params.path)) {

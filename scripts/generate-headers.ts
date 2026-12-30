@@ -10,8 +10,7 @@ import {
 } from "./lib/host-files.ts";
 import { exitWithProblem } from "./lib/report.ts";
 
-// Compiles src/headers/headers.config.ts into the header file for
-// site.platform.deploy. Also runs before `npm run build`.
+// Compiles src/headers/headers.config.ts into the header file for site.platform.deploy.
 
 /** Hosts that can't remove headers skip the rules that only do that. */
 const hasHeaders = (rule: HeaderRule) => Object.keys(rule.headers).length > 0;
@@ -32,7 +31,6 @@ function validate(rules: HeaderRule[]): string[] {
   });
 }
 
-// Cloudflare Pages and Netlify share the `_headers` format.
 function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
   const output = "public/_headers";
   const header = [
@@ -41,8 +39,7 @@ function emitHeadersFile(rules: HeaderRule[], platform: Platform): EmitResult {
     "# Format: a path pattern, then each header indented two spaces as `Name: value`.",
   ].join("\n");
 
-  // Cloudflare detaches a header with `! Name`, before the rule sets its own value;
-  // Netlify has no equivalent, so a remove-only rule is left out there.
+  // Cloudflare detaches a header with `! Name`, before the rule sets its own value.
   const blocks = rules
     .filter((rule) => platform === "cloudflare" || hasHeaders(rule))
     .map((rule) => {
@@ -67,11 +64,9 @@ function emitVercelJson(rules: HeaderRule[]): EmitResult {
   return { output: mergeVercelJson({ headers }), count: headers.length };
 }
 
-// Amplify Hosting reads customHttp.yml from the repo root on every deploy. Its `*`
-// matches one path segment, so a trailing `/*` becomes `/**` to reach nested paths
-// (and `/*` alone becomes `**`, every path). Its docs don't say whether a request
-// gets every matching pattern's headers, as on Cloudflare and Netlify, or only one's,
-// so each rule also carries the catch-all (`/*`) rules' headers.
+// Amplify's `*` matches one path segment, so `/*` becomes `/**` (and alone, `**`). Its docs
+// don't say whether a request gets every matching pattern's headers, so each rule also
+// carries the catch-all rules' headers.
 const amplifyPattern = (source: string) =>
   source === "/*" ? "**" : source.replace(/\/\*$/, "/**");
 

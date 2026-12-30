@@ -1,7 +1,6 @@
 import { site } from "../site.config.ts";
 
-// No astro:assets here, so astro.config.mjs and src/markdown/ can import it too.
-// See src/lib/images.ts.
+// No astro:assets here, so astro.config.mjs and src/markdown/ can import it.
 
 export const IMAGE_ORIGIN = (site.platform.imagesCDNHost || "").trim().replace(/\/+$/, "");
 

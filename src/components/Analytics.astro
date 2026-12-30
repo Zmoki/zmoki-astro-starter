@@ -1,8 +1,6 @@
 ---
-// Analytics dispatcher. Renders every provider whose config is set; each one
-// chains onto window.track/window.identify, so one call reaches all of them.
-// Off unless PUBLIC_ANALYTICS_ENABLED="true"; then the console provider logs every
-// call instead. See AGENTS.md → Swappable providers and src/ANALYTICS.md.
+// Renders every provider whose config is set, or the console logger while analytics is off.
+// See AGENTS.md → Swappable providers.
 import PostHog from "@/components/analytics/posthog.astro";
 import Gtm from "@/components/analytics/gtm.astro";
 import Console from "@/components/analytics/console.astro";

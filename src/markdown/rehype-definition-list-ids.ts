@@ -1,7 +1,7 @@
 import type { ElementContent, Root } from "hast";
 import { visit } from "unist-util-visit";
 
-// Give each <dt> a slug id so glossary terms can be linked to.
+// Gives each <dt> a slug id, so glossary terms can be linked to.
 
 // Text of the node and its direct children; deeper markup is ignored.
 const textOf = (children: ElementContent[]) =>

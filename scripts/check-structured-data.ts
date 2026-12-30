@@ -2,14 +2,11 @@ import { readFileSync } from "node:fs";
 import { htmlFiles } from "./lib/dist-files.ts";
 import { reportProblem } from "./lib/report.ts";
 
-// CI guard over dist/ (run after `npm run build`): each JSON-LD block must be
-// valid JSON, an object or array of objects, with a schema.org "@context" and a
-// "@type", and no template leftovers. Whether Google grants a rich result can
-// only be tested on the live URL (see the /structured-data skill).
+// Fails on a JSON-LD block in dist/ that is invalid, incomplete or has template leftovers.
+// Rich-result eligibility needs Google's own test (the /structured-data skill).
 
 const LD_JSON_RE = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
 
-/** Walk every string in a JSON-LD value, flagging obviously unresolved output. */
 function leftoverStrings(value: unknown): string[] {
   const bad: string[] = [];
   const visit = (node: unknown): void => {
@@ -27,7 +24,6 @@ function leftoverStrings(value: unknown): string[] {
   return bad;
 }
 
-/** Validate a single parsed JSON-LD node (one entry of a graph). Returns error strings. */
 function validateNode(node: unknown): string[] {
   if (!node || typeof node !== "object" || Array.isArray(node)) {
     return ["top-level JSON-LD must be an object or an array of objects"];

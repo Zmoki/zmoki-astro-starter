@@ -1,6 +1,5 @@
-// predev:storybook: gives the local Storybook the site's content collections.
-// `astro sync` stores them where a build reads them; Storybook's dev server, like
-// `astro dev`, reads them from .astro/.
+// Gives the local Storybook the site's content: `astro sync` stores it where a build reads
+// it, but Storybook's dev server, like `astro dev`, reads .astro/.
 import { execFileSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
 

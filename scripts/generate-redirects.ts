@@ -13,9 +13,8 @@ import {
 } from "./lib/host-files.ts";
 import { exitWithProblem } from "./lib/report.ts";
 
-// Compiles src/redirects/*.csv (source,destination,code) and src/content/documents.yaml
-// into the redirect file for site.platform.deploy. Also runs before `npm run build`.
-// See the /redirects skill.
+// Compiles src/redirects/*.csv and src/content/documents.yaml into the redirect file for
+// site.platform.deploy. See the /redirects skill.
 
 const REDIRECTS_DIR = "src/redirects";
 const VALID_CODES = new Set(["200", "301", "302", "303", "307", "308"]);
@@ -32,7 +31,7 @@ interface FileSection {
   rows: Redirect[];
 }
 
-// Max redirects per platform; null = no hard cap.
+// null = no hard cap.
 const PLATFORM_LIMITS: Record<Platform, { max: number; note: string } | null> = {
   cloudflare: {
     max: 2100,
@@ -46,7 +45,6 @@ const PLATFORM_LIMITS: Record<Platform, { max: number; note: string } | null> = 
   amplify: null, // no documented hard quota
 };
 
-// Warn as the count nears the cap; the build fails once it exceeds it.
 const LIMIT_WARN_RATIO = 0.9;
 
 // Splits a CSV line into fields, honoring double-quoted values.
@@ -89,7 +87,6 @@ function parseRedirectsCsv(fileName: string, content: string, errors: string[]):
 
     const [source, destination, codeRaw] = parseCsvLine(line);
 
-    // Skip the header row.
     if (source === "source" && destination === "destination") return;
 
     const where = `${fileName}:${index + 1}`;
@@ -111,7 +108,6 @@ function parseRedirectsCsv(fileName: string, content: string, errors: string[]):
   return rows;
 }
 
-// Cloudflare Pages and Netlify share the `_redirects` format.
 function emitRedirectsFile(sections: FileSection[], platform: Platform): EmitResult {
   const output = "public/_redirects";
   const header = [
@@ -152,21 +148,18 @@ function emitVercelJson(rows: Redirect[]): EmitResult {
   };
 }
 
-// Last rule: an unknown path gets the site's 404 page with a 404 status, URL kept
-// ("404-200" is a rewrite). Without it, Amplify serves the home page, a soft 404.
+// Without this last rule, Amplify serves the home page for an unknown path.
 const AMPLIFY_NOT_FOUND = { source: "/<*>", target: "/404.html", status: "404-200" };
 
-// The CSVs use the _redirects syntax: `*` and `:splat` for the wildcard, `:name` for a
-// placeholder. Amplify writes both as `<…>`.
+// The CSVs use the _redirects syntax: `*`, `:splat` and `:name`. Amplify writes `<…>`.
 const toAmplify = (path: string) =>
   path
     .replace(/\*$/, "<*>")
     .replace(/:splat\b/g, "<*>")
     .replace(/:([a-z_]\w*)/gi, "<$1>");
 
-// Amplify Hosting keeps redirects as app settings, with no repo file. This writes
-// them in the shape `aws amplify update-app --custom-rules` takes (CI can apply it,
-// see ci.yml), or paste it into the console. Rules run top down.
+// Amplify keeps redirects as app settings, so this is the input of `aws amplify update-app
+// --custom-rules`. Rules run top down.
 function emitAmplifyJson(rows: Redirect[]): EmitResult {
   const output = "redirects.json";
   const entries = supportedRows(rows, ["200", "301", "302"], "Amplify").map((r) => ({
@@ -182,8 +175,7 @@ function emitAmplifyJson(rows: Redirect[]): EmitResult {
   return { output, count: entries.length };
 }
 
-// Cloudflare Pages' _redirects can't proxy another host, so there a Pages Function
-// (functions/documents/[file].ts) serves each document from this map.
+// Read by the Pages Function that serves documents, functions/documents/[file].ts.
 const DOCUMENTS_MAP = "functions/documents/_documents.json";
 
 // A 301 from each legacy path; elsewhere than Cloudflare, also the 200 rewrite.

@@ -1,5 +1,4 @@
-// HTML-to-text helpers. Relative imports only: src/markdown/ (loaded by
-// astro.config.mjs) uses them too.
+// Relative imports only: astro.config.mjs loads this through src/markdown/.
 
 const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
 

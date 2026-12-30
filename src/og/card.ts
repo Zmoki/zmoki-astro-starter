@@ -1,5 +1,5 @@
-// Satori card templates, built as vdom nodes with `el` (no JSX).
-// Satori requires `display: flex` on every container with more than one child.
+// Card layouts as Satori nodes. Satori requires `display: flex` on every container with
+// more than one child.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
@@ -16,15 +16,13 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown): N
 
 const domain = site.domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-// Rasterized once from public/brand-mark.svg, the favicons' source, so cards
-// match the icon. cwd is the project root in both `astro dev` and `astro build`.
+// cwd is the project root in both `astro dev` and `astro build`.
 const brandMarkSvg = readFileSync(join(process.cwd(), "public/brand-mark.svg"));
 const brandMarkPng = new Resvg(brandMarkSvg, { fitTo: { mode: "width", value: 200 } })
   .render()
   .asPng();
 const brandMarkUri = `data:image/png;base64,${Buffer.from(brandMarkPng).toString("base64")}`;
 
-/** The brand mark, rendered from public/brand-mark.svg with softly rounded corners. */
 const brandMark = (size: number): Node => ({
   type: "img",
   props: {

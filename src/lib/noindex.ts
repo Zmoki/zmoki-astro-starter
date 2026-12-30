@@ -1,8 +1,7 @@
-// Relative imports (not `@/`) so plain-node check-sitemap.ts can import this.
+// Relative imports: plain node loads this.
 import { headerRules } from "../headers/headers.config.ts";
 import { isNoindex } from "./robots.ts";
 
-// Paths whose header rule sets a noindex `X-Robots-Tag`, so they stay out of the sitemap too.
 const noindexPatterns = headerRules
   .filter((rule) =>
     Object.entries(rule.headers).some(
@@ -19,7 +18,7 @@ function globToRegExp(glob: string): RegExp {
 
 const noindexMatchers = noindexPatterns.map(globToRegExp);
 
-/** True if an absolute site path (e.g. "/thank-you/x/") is noindex by a header rule. */
+/** Whether a header rule makes a path, e.g. "/thank-you/x/", noindex. */
 export function isNoindexPath(path: string): boolean {
   return noindexMatchers.some((re) => re.test(path));
 }

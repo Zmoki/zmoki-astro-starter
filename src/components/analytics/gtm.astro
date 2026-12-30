@@ -1,9 +1,6 @@
 ---
-// Google Tag Manager. A tracked event becomes dataLayer.push({ event, ...props });
-// match `event` with a "Custom Event" trigger in GTM.
-//
-// The only provider that runs inline, because GTM wants to start in <head>. The
-// snippet lives in src/lib/inline-scripts.ts, which the CSP hashes.
+// A tracked event becomes dataLayer.push({ event, ...props }): match it with a Custom Event
+// trigger. The only inline provider, because GTM wants to start in <head>.
 import { gtmLoader } from "@/lib/inline-scripts";
 ---
 

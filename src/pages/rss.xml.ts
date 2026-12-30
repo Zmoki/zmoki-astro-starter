@@ -14,10 +14,9 @@ const parser = new MarkdownIt({
   linkify: true,
   breaks: true,
 });
-// Also link scheme-less URLs such as www.example.com (off by default since linkify-it 6).
+// Also link www.example.com.
 parser.linkify.set({ fuzzyLink: true });
 
-/** Strips single-line MDX import statements. */
 function stripImports(content: string): string {
   return content.replace(/^import\s+.*?from\s+["'][^"']+["'];?\s*$/gm, "").trim();
 }
@@ -25,7 +24,6 @@ function stripImports(content: string): string {
 const absolutizeUrls = (html: string, siteUrl: string): string =>
   html.replace(/\b(href|src)=["'](\/[^"']+)["']/g, `$1="${siteUrl}$2"`);
 
-// An <img>'s src, quoted either way or unquoted.
 const IMG_SRC = /(<img\b[^>]*?\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
 
 /** Points images on the origin at their published renditions. */
@@ -61,7 +59,6 @@ function imagesToPlaceholders(content: string): string {
 }
 
 export async function GET(context: { site: URL | undefined }) {
-  // `context.site` is a URL, whose string form ends in "/". Paths below start with "/".
   const siteUrl = String(context.site ?? site.domain).replace(/\/$/, "");
 
   const sortedPosts = await getPostsNewestFirst();
@@ -71,7 +68,6 @@ export async function GET(context: { site: URL | undefined }) {
       const markdown = imagesToPlaceholders(calloutsToMarkdown(stripImports(post.body ?? "")));
       const html = await publishOriginImages(absolutizeUrls(parser.render(markdown), siteUrl));
 
-      // The post's OG card is its feed image.
       const ogImageUrl = `${siteUrl}${(await getOgImage(`/blog/${post.id}/`)).path}`;
 
       // Drop leftover captions and the empty figures they leave.
@@ -114,7 +110,6 @@ export async function GET(context: { site: URL | undefined }) {
 
   return rss({
     title: site.name,
-    // The feed is the blog, so it reuses the blog index description.
     description: blogIndexMeta.description,
     site: siteUrl,
     xmlns: {

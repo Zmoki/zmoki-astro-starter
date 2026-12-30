@@ -1,13 +1,5 @@
-/**
- * HTTP response headers for every host. `npm run build:headers` (also run before
- * `npm run build`) compiles them for `site.platform.deploy`:
- *   "cloudflare" | "netlify" → public/_headers
- *   "vercel"                 → vercel.json (headers[] merged in)
- *   "amplify"                → customHttp.yml (Amplify Hosting reads it from the repo root)
- *
- * Commit the generated file: CI's `check:headers` fails if it drifts from this one.
- * See src/headers/README.md.
- */
+// The site's response headers. After an edit, run `npm run build:headers` and commit the
+// generated file. See src/headers/README.md.
 
 import { createHash } from "node:crypto";
 import { inlineScripts } from "../lib/inline-scripts.ts";
@@ -18,14 +10,9 @@ import { VIDEO_CSP, VIDEO_PLAYER_ORIGINS } from "../lib/video.ts";
 import { STORYBOOK_PATH, storybookCsp, storybookPublished } from "../lib/storybook.ts";
 
 // ── Content-Security-Policy ───────────────────────────────────────────────────
-// script-src has no 'unsafe-inline': bundled scripts are 'self', and the inline
-// snippets in src/lib/inline-scripts.ts are allowed by hash.
-//
-// Provider hosts are imported, never copied here, so an unconfigured provider
-// adds none. To add a provider, export a `<NAME>_CSP` record from its config
-// module and add it to `providerSources`.
+// To add a provider, export a `<NAME>_CSP` record from its config module and add it to
+// `providerSources`. See AGENTS.md → Scripts and the CSP.
 
-// Hash of each inline snippet, exactly as rendered (set:html emits it verbatim).
 const inlineScriptHashes = inlineScripts.map(
   (snippet) => `'sha256-${createHash("sha256").update(snippet, "utf8").digest("base64")}'`,
 );
@@ -39,8 +26,8 @@ const baseDirectives: Record<string, string[]> = {
   ],
   "frame-src": [],
   "style-src": ["'self'", "'unsafe-inline'"],
-  // No image origin: its images are optimized to same-origin /_astro files.
-  // To embed images from another host, add the host here.
+  // No image origin: its images become same-origin /_astro files. To embed images from
+  // another host, add it here.
   "img-src": ["'self'", "data:"],
   "media-src": ["'self'"],
   "font-src": ["'self'"],
@@ -50,7 +37,6 @@ const baseDirectives: Record<string, string[]> = {
   "frame-ancestors": ["'none'"],
 };
 
-// Each provider's sources, by directive. Empty records for unconfigured ones.
 const providerSources: Record<string, string[]>[] = [
   POSTHOG_CSP,
   GTM_CSP,
@@ -79,8 +65,7 @@ const contentSecurityPolicy =
     .join("; ") + ";";
 
 // ── Permissions-Policy ────────────────────────────────────────────────────────
-// The video players need these to play (autoplay on the click that loads them), go
-// fullscreen and play protected streams.
+// What the video players need.
 const players = VIDEO_PLAYER_ORIGINS.map((origin) => `"${origin}"`).join(" ");
 
 const permissionsPolicy = [
@@ -110,14 +95,12 @@ export interface HeaderRule {
   /** Path pattern the headers apply to (host glob syntax, e.g. `/*`, `/-/astro/*`). */
   source: string;
   headers: Record<string, string>;
-  /** Headers to strip from matching responses, e.g. one the host adds. Only Cloudflare
-   *  can remove a header (`! Name`); the build warns on other hosts. */
+  /** Headers to strip, e.g. one the host adds. Cloudflare only; the build warns elsewhere. */
   removeHeaders?: string[];
 }
 
-/** Header rules, applied in order. On Cloudflare/Netlify all matching blocks apply,
- *  so keep names unique per path; a later Cloudflare rule can replace one with
- *  removeHeaders plus a new value. */
+/** Applied in order. On Cloudflare and Netlify every matching block applies, so keep names
+ *  unique per path, or replace one with removeHeaders plus a new value (Cloudflare only). */
 export const headerRules: HeaderRule[] = [
   {
     source: "/thank-you/*",
@@ -130,8 +113,7 @@ export const headerRules: HeaderRule[] = [
   {
     source: "/*",
     headers: {
-      // Set here so every host gets them. If your CDN also sets HSTS,
-      // X-Content-Type-Options or Referrer-Policy, drop them there to avoid duplicates.
+      // If your CDN also sets any of these, drop them there to avoid duplicates.
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY", // legacy; CSP frame-ancestors 'none' is the modern equivalent
       "Referrer-Policy": "strict-origin-when-cross-origin",

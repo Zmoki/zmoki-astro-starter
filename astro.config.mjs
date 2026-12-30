@@ -8,7 +8,6 @@ import { IMAGE_ORIGIN } from "./src/lib/image-origin.ts";
 import { VIDEO_THUMBNAIL_HOSTS } from "./src/lib/video.ts";
 import { markdownPipeline } from "./src/markdown/index.ts";
 
-// The image origin's hostname, authorized for build-time optimization below.
 let imageHostname = "";
 if (IMAGE_ORIGIN) {
   try {
@@ -20,13 +19,10 @@ if (IMAGE_ORIGIN) {
   }
 }
 
-// https://astro.build/config
 export default defineConfig({
   integrations: [mdx()],
   site: site.domain,
-  // `constrained` makes optimized images responsive by default. Without an image
-  // origin, remote images render unoptimized. Video thumbnails are optimized too, so
-  // a page with a video loads nothing from the video host until it plays.
+  // Without an image origin, remote images render unoptimized.
   image: {
     layout: "constrained",
     remotePatterns: [
@@ -34,8 +30,7 @@ export default defineConfig({
       ...VIDEO_THUMBNAIL_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
     ],
   },
-  // Self-hosted at build. Names and CSS variables come from src/design-tokens.mjs;
-  // set the provider, weights and subsets here.
+  // Names and CSS variables come from src/design-tokens.mjs; set the rest here.
   fonts: [
     {
       provider: fontProviders.google(),
@@ -65,9 +60,7 @@ export default defineConfig({
     build: { assetsInlineLimit: 0 },
   },
   markdown: {
-    // Astro 7's default Sätteri processor doesn't run remark/rehype plugins.
-    // Pass plugins to unified() itself (markdown.*Plugins is deprecated); .mdx uses it too.
-    // The plugins and their order: src/markdown/.
+    // Astro 7's default processor doesn't run remark/rehype plugins. .mdx uses this one too.
     processor: unified(markdownPipeline),
     shikiConfig: {
       // A dark theme for WCAG AA contrast; `catppuccin-latte` fails on several token colors.

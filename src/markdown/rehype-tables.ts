@@ -1,11 +1,9 @@
 import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
 
-// Tables: a `: Caption` paragraph right after a table becomes its <caption> (Pandoc's
-// syntax; remark-definition-list needs a term line above the `:`, so they don't clash).
-// Every table is wrapped in a focusable scroll box, so a wide one scrolls instead of
-// widening the page. Walks every parent, so tables inside MDX JSX blocks are covered.
-// Styles: src/styles/global.css.
+// A `: Caption` paragraph right after a table becomes its <caption> (Pandoc's syntax;
+// remark-definition-list needs a term line above the `:`, so they don't clash). Every table
+// gets a focusable scroll box, so a wide one doesn't widen the page (global.css).
 
 export function rehypeTables() {
   return (tree: Root) => {
