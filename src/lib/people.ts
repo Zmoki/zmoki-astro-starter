@@ -15,7 +15,7 @@ export interface PersonProps {
   company?: string;
   url?: string;
   bio?: string;
-  image?: { src: string; alt: string };
+  image?: { src: ImageMetadata | string; alt: string };
   socials: { label: string; url: string }[];
   /** Their profile page's path, when they have one. */
   profilePath?: string;

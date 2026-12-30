@@ -23,7 +23,7 @@ An Astro starter for personal and project websites (posts, resources, legal page
 
 - Deploys to Cloudflare Pages, Netlify, Vercel or AWS Amplify. Redirects and headers are written once and compiled for the host.
 - Analytics (PostHog and Google Tag Manager built in, several at once), forms (Brevo) and captcha (Cloudflare Turnstile) sit behind small dispatchers, so swapping one is a single component.
-- Content images can live on any bucket or CDN; Astro optimizes them at build.
+- Content images can live in the repo or on any bucket or CDN; Astro optimizes them at build.
 
 **Brand system.** An internal style guide in Storybook, next to a story for every component, at `/-/astro/brand/` (color, typography, forms, components, voice, OG cards). It renders from the same design tokens the site uses. Fonts are self-hosted.
 
