@@ -4,7 +4,7 @@ const nav: { label: string; href: string }[] = [
   { label: "SEO", href: "/#seo" },
   { label: "Brand", href: "/#brand" },
   { label: "Blog", href: "/blog/" },
-  { label: "SEO Checklist", href: "/resources/new-website-seo-checklist/" },
+  { label: "Setup guide", href: "/blog/1-set-up-your-site/" },
 ];
 
 /** Everything personal to this site. See SETUP.md. */

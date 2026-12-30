@@ -33,7 +33,7 @@ The home page is written directly in `src/pages/index.astro`.
 ## 3. Content
 
 - `src/content/blog/`: `1-set-up-your-site.mdx` is the example post. Each post's `author` is a person's id: replace the sample person in `src/content/people.yaml` with yourself.
-- `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape.
+- `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape. It's `noindex` as a sample, so drop its `robots` line from your own.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
 Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config. Give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
