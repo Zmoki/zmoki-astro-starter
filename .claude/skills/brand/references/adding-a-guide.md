@@ -2,8 +2,6 @@
 
 Add a guide when the brand gains a concern the existing pages don't cover, e.g. iconography, imagery, motion, spacing & layout, data viz, accessibility, logo usage.
 
-A guide is an Astro component in `src/storybook/brand/` with a story, shown in Storybook under Brand and linked from the Overview.
-
 ## Steps
 
 1. **Create `src/storybook/brand/<Name>.astro`.** Copy `Voice.astro` for a mostly-prose guide or `Color.astro` for example-and-recipe blocks. Follow the house pattern:
@@ -18,7 +16,7 @@ A guide is an Astro component in `src/storybook/brand/` with a story, shown in S
 3. **Register it:**
    - its id (the title, kebab-cased) in `BrandPageId` in `src/lib/storybook.ts`;
    - its place in `storySorts` in `.storybook/main.ts`;
-   - a card in the `sections` array of `src/storybook/brand/Overview.astro`, with `href: brandStoryHref("<id>")`. `href: null` renders a dashed "Coming soon" card, for stubbing a guide.
+   - a card in the `sections` array of `src/storybook/brand/Overview.astro`, with `href: brandStoryHref("<id>")`.
 
 4. **If the guide documents code**, note where it lives and keep them in sync, like the other guides.
 
@@ -31,4 +29,4 @@ npm run check
 npm run build
 ```
 
-Then `npm run dev:storybook`, open Brand → Overview, and follow the new card to the page. It should look and sound like the rest of the guide.
+Then `npm run dev:storybook`, open Brand → Overview, and follow the new card to the page.

@@ -1,4 +1,4 @@
-// OG card colors, read from src/design-tokens.mjs so a re-skin recolors the cards too.
+// Read from the design tokens, so a re-skin recolors the cards too.
 import { formatHex } from "culori";
 import { colors } from "@/design-tokens.mjs";
 
@@ -7,8 +7,7 @@ const cream = colors["zmoki-cream"] as Scale;
 const stone = colors["zmoki-stone"] as Scale;
 const indigo = colors["zmoki-indigo"] as Scale;
 
-// resvg doesn't render oklch() (Tailwind v4's default palettes) reliably, so
-// convert every token to hex. Hex values pass through unchanged.
+// resvg doesn't render oklch() (Tailwind's palettes) reliably.
 const hex = (c: string): string => formatHex(c) ?? c;
 
 export const theme = {
@@ -19,10 +18,9 @@ export const theme = {
 } as const;
 
 /**
- * Every card is rendered in each frame. Landscape (1.91:1) comes first: it's the
- * og:image most consumers take. Some (e.g. LinkedIn on mobile, WhatsApp) prefer the
- * square one, listed second. `dir` is the frame's folder under /og/. `scale` sizes
- * the type, mark and padding: a square card is usually shown smaller, so it's larger.
+ * Every card is rendered in each frame. Some consumers (LinkedIn on mobile, WhatsApp) prefer
+ * the square one. `dir` is its folder under /og/. `scale` sizes the type, mark and padding: a
+ * square card is usually shown smaller, so it's larger.
  */
 export const OG_FRAMES = [
   { name: "landscape", width: 1200, height: 630, dir: "", scale: 1 },

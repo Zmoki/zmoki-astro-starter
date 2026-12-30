@@ -46,11 +46,10 @@ jobs:
       - name: Headers drift check
         run: npm run check:headers
 
-      # `npm ci` wipes node_modules, so restore Astro's optimized images and fonts,
-      # the only slow parts to regenerate. Entries are keyed by content hash, so a
-      # stale cache is safe; the content store is left out and rebuilt each run.
-      # github.sha saves a fresh cache each run; restore-keys pick the latest one.
-      # lighthouse.yml restores it with the same paths (they're part of the key).
+      # `npm ci` wipes these, the only slow parts to regenerate. Entries are keyed by
+      # content hash, so a stale cache is safe. github.sha saves a fresh one each run and
+      # restore-keys pick the latest. lighthouse.yml restores the same paths (they're part
+      # of the key).
       - name: Cache Astro images and fonts
         uses: actions/cache@v6
         with:
@@ -81,10 +80,8 @@ jobs:
       - name: Image origin check
         run: npm run check:origin
 
-  # Amplify Hosting keeps redirects as app settings, not a repo file. Once the repo
-  # variables AMPLIFY_ROLE_ARN (a GitHub OIDC role allowed amplify:UpdateApp),
-  # AMPLIFY_APP_ID and AMPLIFY_REGION are set, a push to main applies redirects.json.
-  # It replaces every custom rule on the app, console ones included. Skipped otherwise.
+  # Applies redirects.json to Amplify once its repo variables are set (the /redirects
+  # skill). It replaces every custom rule on the app, console ones included.
   amplify-redirects:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AMPLIFY_ROLE_ARN != ''

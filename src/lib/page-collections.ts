@@ -22,13 +22,13 @@ type PageCollectionName = "blog" | "resources" | "legal" | "people";
 export const isResourcePage = (entry: CollectionEntry<"resources">): boolean =>
   entry.data.type === "page";
 
-/** Blog posts newest first (`order`: higher = newer). Used by the blog index, prev/next nav and RSS. */
+/** A higher `order` is newer. */
 export async function getPostsNewestFirst(): Promise<CollectionEntry<"blog">[]> {
   const posts = await getCollection("blog");
   return posts.sort((a, b) => b.data.order - a.data.order);
 }
 
-/** The fields every page collection exposes, normalized for the sitemap and OG manifest. */
+/** One page, as the sitemap and OG manifest see it. */
 export interface PageRecord {
   /** URL path, trailing slash, no leading slash: "blog/1-set-up-your-site/". */
   path: string;
@@ -36,20 +36,18 @@ export interface PageRecord {
   description: string;
   publishDate: Date;
   contentModifiedDate: Date;
-  /** OG-card byline — the post author, else the site owner. */
+  /** OG card byline. */
   byline: string;
-  /** robots directives from frontmatter (drives sitemap noindex filtering). */
   robots?: string[];
-  /** Cover image source (blog covers). The sitemap publishes it through publishedImageUrl. */
+  /** The post's cover. */
   imageLoc?: string;
-  /** OG card template: "article" (dated, with a byline) or "site". Default "article". */
+  /** OG card template. Default: "article". */
   card?: "article" | "site";
 }
 
 type PageFields = Omit<PageRecord, "path">;
 
-// Collections whose entries have their own title, description and dates; any other
-// collection must pass `fields`.
+// These have their own title, description and dates; any other collection passes `fields`.
 type WithPageFields = "blog" | "resources" | "legal";
 type FieldsMapper<K extends PageCollectionName> = (
   entry: CollectionEntry<K>,
@@ -58,13 +56,13 @@ type FieldsMapper<K extends PageCollectionName> = (
 function definePageCollection<K extends PageCollectionName>(
   config: {
     collection: K;
-    /** URL path prefix, e.g. "blog/" → /blog/{slug}/. */
+    /** e.g. "blog/" → /blog/{id}/ */
     basePath: string;
-    /** Which entries render as pages (default: all). */
+    /** Default: every entry. */
     filter?: (entry: CollectionEntry<K>) => boolean;
   } & (K extends WithPageFields
     ? {
-        /** The page's fields. Default: the entry's own title, description, dates and robots. */
+        /** Default: the entry's own title, description, dates and robots. */
         fields?: FieldsMapper<K>;
       }
     : { fields: FieldsMapper<K> }),
@@ -92,9 +90,7 @@ const defaultFields = (entry: CollectionEntry<WithPageFields>): PageFields => {
   return { title, description, publishDate, contentModifiedDate, robots, byline: site.name };
 };
 
-// The one-page-per-entry collections, iterated by the sitemap and OG manifest.
-// To add a section: define it in content.config.ts, add its [...slug].astro
-// route, then register it here (CI's check:sitemap fails if you forget).
+// To add a section, see AGENTS.md → Page registry.
 const pageCollections = [
   definePageCollection({
     collection: "blog",
@@ -107,7 +103,6 @@ const pageCollections = [
   }),
   definePageCollection({ collection: "resources", basePath: "resources/", filter: isResourcePage }),
   definePageCollection({ collection: "legal", basePath: "legal/" }),
-  // Only people with a `profile` get a page.
   definePageCollection({
     collection: "people",
     basePath: "people/",
@@ -127,10 +122,7 @@ const pageCollections = [
   }),
 ];
 
-/**
- * Page `n` of a listing. Published with its oldest post; modified with the newest
- * change on pages 1 to n, since a post added there shifts this page's posts.
- */
+/** Dated by its oldest post, and by the newest change on pages 1 to `n` (postsThroughPage). */
 function listingRecord(
   path: string,
   title: string,
@@ -154,11 +146,7 @@ function listingRecord(
   };
 }
 
-/**
- * The blog's listing pages past /blog/ (a standalone page): /blog/page/{n}/ and every
- * page of each category archive. Same rules as the routes (src/lib/blog.ts). An empty
- * category has a noindex page and no record.
- */
+/** /blog/page/{n}/ and the category archives. An empty category is noindex, so has none. */
 async function archiveRecords(): Promise<PageRecord[]> {
   const posts = await getPostsNewestFirst();
   const { rest } = splitFeatured(posts);
@@ -176,7 +164,7 @@ async function archiveRecords(): Promise<PageRecord[]> {
   return [...blogPages, ...categoryPages];
 }
 
-/** Every collection-driven page (entries and the blog's archives), for the sitemap and OG manifest. */
+/** Every page but the standalone ones (src/lib/standalone-pages.ts). */
 export async function getPageRecords(): Promise<PageRecord[]> {
   const groups = await Promise.all([
     ...pageCollections.map((pc) => pc.records()),

@@ -1,6 +1,5 @@
-# Everyone the site names, keyed by id: others point at a person by it (a post's
-# `author: zarema-khalilova`), and a typo or a repeated id fails the build.
-# A `profile` turns on /people/{id}/. Without it, a person is only named where they appear.
+# Everyone the site names, keyed by id: a post's `author` names one. A `profile` turns on
+# /people/{id}/.
 
 zarema-khalilova:
   name: Zarema Khalilova

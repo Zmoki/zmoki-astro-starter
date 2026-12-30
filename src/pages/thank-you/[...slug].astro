@@ -6,16 +6,16 @@ import Section from "@/components/Section.astro";
 import Button from "@/components/Button.astro";
 import Prose from "@/components/Prose.astro";
 import { site } from "@/site.config";
-import { isResourcePage } from "@/lib/page-collections";
+import { getPostsNewestFirst, isResourcePage } from "@/lib/page-collections";
 import { assetHref } from "@/lib/documents";
 
 export async function getStaticPaths() {
-  const allResources: CollectionEntry<"resources">[] = await getCollection(
+  const resources: CollectionEntry<"resources">[] = await getCollection(
     "resources",
     isResourcePage,
   );
 
-  return allResources.map((resource) => ({
+  return resources.map((resource) => ({
     params: { slug: `resources/${resource.id}/` },
     props: {
       name: resource.data.name,
@@ -29,15 +29,7 @@ export async function getStaticPaths() {
 
 const { name, url, asset } = Astro.props;
 
-// 3 random posts, picked once at build time. Fisher-Yates on a copy, because the
-// collection array is shared.
-const allFeedPosts: CollectionEntry<"blog">[] = await getCollection("blog");
-const shuffled = [...allFeedPosts];
-for (let i = shuffled.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-}
-const randomFeedPosts = shuffled.slice(0, 3);
+const posts = (await getPostsNewestFirst()).slice(0, 3);
 ---
 
 <BaseLayout
@@ -75,7 +67,7 @@ const randomFeedPosts = shuffled.slice(0, 3);
         <h2>While you wait...</h2>
         <p>You might also find these posts useful:</p>
         <ul>
-          {randomFeedPosts.map((post) => (
+          {posts.map((post) => (
             <li>
               <a href={`/blog/${post.id}/`} set:html={post.data.title} />
             </li>

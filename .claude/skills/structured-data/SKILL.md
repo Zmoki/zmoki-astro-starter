@@ -4,21 +4,20 @@ description: Add or edit structured data (schema.org / JSON-LD) so pages qualify
 
 # Structured data
 
-Add and maintain schema.org JSON-LD so pages are eligible for Google rich results. Follow Google's documentation only:
+Follow Google's documentation only:
 
 - **Policies and general guidelines**: <https://developers.google.com/search/docs/appearance/structured-data/sd-policies>
 - **Feature gallery** (every supported type, linking to its reference): <https://developers.google.com/search/docs/appearance/structured-data/search-gallery>
 
 Before implementing a type, fetch its gallery page and read two things. Don't work from memory; both change.
 
-1. **Eligibility.** Confirm this site and page qualify before writing markup. Many features are limited by region, language or device. `FAQPage` and `QAPage` rich results are limited to authoritative government and health sites, so this site won't get them.
+1. **Eligibility.** Confirm this site and page qualify before writing markup. Many features are limited by region, language, device or type of site.
 2. **Required and recommended properties**, with their exact names and shapes.
 
 ## Google's rules
 
 Break these and Google can ignore the markup or issue a manual action:
 
-- **JSON-LD only.** The whole site uses `<script type="application/ld+json">`; there's no Microdata or RDFa.
 - **Match visible content.** Mark up only what a visitor can see on the page.
 - **Nothing misleading.** No fabricated reviews or ratings, no impersonation, nothing off-topic.
 - **Complete.** Every required property, plus each recommended one you can honestly fill.
@@ -34,11 +33,11 @@ If the user asks for a type not in the gallery, tell them it won't produce a Sea
 
 ## How to add it
 
-**Builder.** Add one function per type to `src/lib/structured-data.ts`, next to `blogPosting`, `imageObject`, `breadcrumbList` and `siteIdentity`. It takes only facts the page shows and returns the schema object; the page passes it to `src/components/JsonLd.astro`, which takes one object or an array, escapes `<`, and works anywhere in the document. JSON-LD is data, so the CSP doesn't affect it.
+**Builder.** Add one function per type to `src/lib/structured-data.ts`, next to the others. It takes only facts the page shows and returns the schema object; the page passes it to `src/components/JsonLd.astro`, anywhere in the document.
 
 **Values.** Take text from `src/site.config.ts` (`site.name`, `site.organization.*`, …); never hard-code it. Pass titles and descriptions through `htmlToText` (`src/lib/html-text.ts`): pages render them as HTML. Reference the site owner through the builders' `owner()`, which carries its `@id`. People come from `src/content/people.yaml` through `personToProps()`; a Person's `url` is their profile page when they have one, else their own site.
 
-**URLs.** The caller builds absolute URLs with `absoluteUrl(path)` from `siteUrls(Astro)` (`src/lib/urls.ts`), the same helper behind the canonical link and `og:image`, and passes them in. For a page's OG card, use `getOgImage(pathname)` (`src/og/manifest.ts`). For a content image, use `publishedImageUrl(src)` (`src/lib/images.ts`), never the origin URL. Dates are ISO 8601 (`.toISOString()`).
+**URLs.** The caller builds absolute URLs with `absoluteUrl(path)` from `siteUrls(Astro)` (`src/lib/urls.ts`), and passes them in. For a page's OG card, use `getOgImage(pathname)` (`src/og/manifest.ts`). For a content image, use `publishedImageUrl(src)` (`src/lib/images.ts`), never the origin URL. Dates are ISO 8601 (`.toISOString()`).
 
 **Breadcrumbs.** Don't build `BreadcrumbList` by hand: `<Breadcrumbs crumbs={[{ name: "Home", href: "/" }, …, { name: title }]} />` renders the visible trail and its markup from one array. Every crumb but the last needs an `href` (the build fails otherwise); the last is the current page. Shared crumbs (`homeCrumb`, `blogCrumb`) live in `src/lib/crumbs.ts`. On a noindex page, pass `schema={false}`.
 

@@ -29,6 +29,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [sem
 
 ### Changed
 
+- Less code and text to read: duplicated code merged, dead code and the unused `posthog-js` dependency removed, comments and docs shortened. The gate form's newsletter and demo lines moved from `ResourceLayout` to the resource's frontmatter (`form.description` and the new `form.note`), and the thank-you page suggests the newest posts instead of random ones. ([#86](https://github.com/Zmoki/zmoki-astro-starter/pull/86))
 - The starter's own PostHog, Turnstile and Brevo ids are no longer the defaults, so a copy can't send its visitors' data to them. Write yours in the same config files, or set them on the host (`.env.example`). A form without a provider says so and can't be sent. ([#85](https://github.com/Zmoki/zmoki-astro-starter/pull/85))
 - Vercel: `200` redirect rows become `rewrites` instead of being skipped. `check:origin` also checks the documents store. **Breaking:** on Vercel, the build now owns `rewrites` in `vercel.json`; move hand-written rewrites into a CSV as `200` rows. ([#47](https://github.com/Zmoki/zmoki-astro-starter/issues/47))
 - The content-date rule: `contentModifiedDate` changes for a substantive edit, not a typo or link fix, so the sitemap's `<lastmod>` stays trustworthy; `publishDate` is the day a page first went public. ([#77](https://github.com/Zmoki/zmoki-astro-starter/pull/77))

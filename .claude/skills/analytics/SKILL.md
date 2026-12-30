@@ -4,37 +4,26 @@ description: Add, enable, or swap analytics providers, or add a tracked event. U
 
 # Analytics
 
-Analytics is provider-agnostic and can run several providers at once. Call sites never name a vendor: they call `window.track?.(event, props)` and `window.identify?.(id, props)`. Each active provider wraps the previous `window.track`, so one call reaches every provider. Script and CSP rules: `AGENTS.md` → Scripts and the CSP.
+Call sites never name a vendor: they call `window.track?.(event, props)` and `window.identify?.(id, props)`. Each active provider wraps the previous `window.track`, so one call reaches every provider. Script and CSP rules: `AGENTS.md` → Scripts and the CSP.
 
 The pieces:
 
 - `src/components/analytics/<p>-config.ts`: the provider's constants (public values, blank until set), a `<p>Configured` flag, and a `<P>_CSP` record of the hosts it needs per CSP directive.
 - `src/components/analytics/<p>.astro`: loads the vendor and chains onto `window.track` from a bundled `<script>`.
-- `src/components/Analytics.astro`: the dispatcher. Renders each provider whose flag is set, and only when `PUBLIC_ANALYTICS_ENABLED === "true"`. That switch is off by default; it is set in the host's production env and in CI for pushes to `main`. With it off, or no provider configured, it renders `analytics/console.astro`, which logs every call to the browser console.
+- `src/components/Analytics.astro`: the dispatcher. Renders each provider whose flag is set, only when `PUBLIC_ANALYTICS_ENABLED` is `"true"` (the host's production env, and CI on `main`). Otherwise it renders `analytics/console.astro`, which logs every call to the browser console.
 
-Built in: PostHog (`posthog-config.ts`) and Google Tag Manager (`gtm-config.ts`), both blank by default.
-
-## Pick the task
-
-Ask the user only if it's unclear:
-
-- **A. Enable a built-in provider** → Step 1.
-- **B. Add a new provider** → Step 2.
-- **C. Add a tracked event** → Step 3.
-- **D. Disable analytics** → Step 4.
-
-## Step 1 — Enable a built-in provider
+## Enable a built-in provider
 
 Write the id in the config file (or set its variable on the host: SETUP.md, step 4):
 
 - **PostHog**: `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `src/components/analytics/posthog-config.ts`. Both are required.
 - **GTM**: `GTM_CONTAINER_ID` (e.g. `GTM-XXXXXXX`) in `src/components/analytics/gtm-config.ts`. Set up the actual tags (GA4, Ads, …) in the GTM UI, using a **Custom Event** trigger on the event name.
 
-Both can be on at once. Then run `npm run build:headers` and commit `public/_headers`. Each provider adds its hosts to the CSP only while it's configured, and a changed `GTM_CONTAINER_ID` also changes the hash of GTM's inline loader. CI's `check:headers` fails if you skip this.
+Both can be on at once. Then run `npm run build:headers` and commit the generated file. A configured provider adds its hosts to the CSP.
 
 Analytics still stays off until `PUBLIC_ANALYTICS_ENABLED=true`. To test locally, prefix the dev or build command with it.
 
-## Step 2 — Add a new provider
+## Add a new provider
 
 Let `<p>` be the provider slug (e.g. `plausible`).
 
@@ -100,7 +89,7 @@ Let `<p>` be the provider slug (e.g. `plausible`).
 
 5. **CSP**: add `PLAUSIBLE_CSP` to `providerSources` in `src/headers/headers.config.ts` (never edit the generated `public/_headers`). Run `npm run build:headers` and commit the artifact. A directive missing from `baseDirectives` fails the build; add it there first.
 
-## Step 3 — Add a tracked event
+## Add a tracked event
 
 Fire it from a bundled `<script>` through the facade. Never name a vendor:
 
@@ -115,15 +104,14 @@ window.track?.("event_name", { some_prop: value, location: bandOf(el) });
 
 Use `snake_case` names. **Add the event to `src/ANALYTICS.md` in the same commit**; it's the list of every event the site fires. To tie the visitor to an id (e.g. after a form submit), call `window.identify?.(id)`.
 
-Check it with `npm run dev`: analytics is off there, so the console provider logs each call as `[analytics] track …`.
+Check it with `npm run dev`: the console provider logs each call as `[analytics] track …`.
 
-## Step 4 — Disable analytics
+## Disable analytics
 
-- **Dev, PRs, previews**: already off; the console provider logs events instead. Nothing to do.
 - **Production**: unset `PUBLIC_ANALYTICS_ENABLED` in the host's env config.
-- **One provider**: blank its id, in the config file or on the host. It then emits nothing. Run `npm run build:headers` so its hosts leave the CSP, and commit the artifact.
+- **One provider**: blank its id, in the config file or on the host. Run `npm run build:headers` so its hosts leave the CSP, and commit the artifact.
 
-## Step 5 — Verify
+## Verify
 
 ```bash
 npm run format
@@ -142,7 +130,6 @@ grep -c 'type="module" src="/_astro/' dist/index.html                  # scripts
 
 Then check:
 
-- **Default off**: a plain `npm run build` has no `posthog` script and no `gtm.js?id=` in `dist/index.html`, whatever the constants say. Lighthouse relies on this.
 - **CSP**: the dev server and `astro preview` don't send it. Serve `dist/` with the headers from `public/_headers` and load a few pages with DevTools open. A `Refused to load` for a vendor host means its `<P>_CSP` lacks it; a `Refused to execute` inline script means a raw `is:inline` slipped in.
 - **Live**: `/run` the dev server with `PUBLIC_ANALYTICS_ENABLED=true` and confirm the network request and a test event in the vendor dashboard.
 

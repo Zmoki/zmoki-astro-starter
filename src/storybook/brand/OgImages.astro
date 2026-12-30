@@ -5,9 +5,7 @@ import type { OgEntry } from "@/og/types";
 import { site } from "@/site.config";
 import GuidePage from "@/storybook/GuidePage.astro";
 
-// The examples are drawn by the site's own card renderer, with sample text, so they
-// match production and need no built site. Card design lives in src/og/ (see the
-// /og-images skill); here, edit only the data below.
+// Drawn by the site's own card renderer, with sample text. Card design lives in src/og/.
 const landscape = OG_FRAMES.find((frame) => frame.name === "landscape")!;
 const cardSrc = async (entry: Omit<OgEntry, "key" | "alt">) => {
   const png = await renderCardPng({ ...entry, key: "sample", alt: "" }, landscape);
@@ -51,7 +49,6 @@ const templates = [
   },
 ];
 
-// Shared by both templates.
 const specs = [
   ["Dimensions", "1200 × 630 px (1.91:1)"],
   ["Format", "PNG"],

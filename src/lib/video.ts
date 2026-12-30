@@ -1,7 +1,4 @@
-// Embedded videos (src/components/Video.astro): which hosts are supported, and what
-// their oEmbed says at build. A plain TS module, so the CSP and Permissions-Policy
-// (src/headers/headers.config.ts) and the image config (astro.config.mjs) can import
-// the hosts.
+// A plain module, so the header rules and astro.config.mjs can import the hosts.
 
 export type VideoHost = "youtube" | "vimeo";
 
@@ -32,7 +29,6 @@ export interface VideoInfo {
   duration?: string;
 }
 
-/** The host and video id of a YouTube or Vimeo URL, or undefined. */
 export function parseVideoUrl(url: string): { host: VideoHost; id: string } | undefined {
   let u: URL;
   try {
@@ -76,10 +72,9 @@ interface OEmbed {
 // A hung host fails the build with a named video instead of stalling it.
 const TIMEOUT_MS = 15_000;
 
-// One request per video per build, however many times it renders.
 const cache = new Map<string, Promise<VideoInfo>>();
 
-/** The video's facts from its host's oEmbed. Fails the build on a bad URL or response. */
+/** From the host's oEmbed. Fails the build on a bad URL or response. */
 export function videoInfo(url: string): Promise<VideoInfo> {
   const parsed = parseVideoUrl(url);
   if (!parsed) throw new Error(`Video: ${url} isn't a YouTube or Vimeo video URL`);

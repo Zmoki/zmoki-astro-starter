@@ -1,15 +1,10 @@
-// The only inline scripts the site ships: snippets that must run before a
-// bundled (deferred) script could. headers.config.ts hashes these same strings
-// into the CSP `script-src`, so after changing one run `npm run build:headers`.
-// See "Scripts & the CSP" in AGENTS.md.
-//
-// Plain-node scripts load this via headers.config.ts: relative `.ts` imports
-// only, no `@/` alias, no `astro:*` modules.
+// The only inline scripts the site ships. headers.config.ts hashes these strings into the
+// CSP, so run `npm run build:headers` after a change. Relative `.ts` imports only: plain
+// node loads this. See AGENTS.md → Scripts and the CSP.
 
 import { GTM_CONTAINER_ID } from "../components/analytics/gtm-config.ts";
 
-// GTM loader plus the track/identify facade (see gtm.astro). It goes high in
-// <head> so the container starts loading at once. Empty when GTM is unconfigured.
+// GTM's loader plus the track/identify facade (gtm.astro).
 export const gtmLoader = GTM_CONTAINER_ID
   ? `(function (w, d, s, l, i) {
   w[l] = w[l] || [];
@@ -37,5 +32,4 @@ window.identify = (function (prev) {
 })(window.identify);`
   : "";
 
-/** Every non-empty snippet — the list headers.config.ts hashes into the CSP. */
 export const inlineScripts: string[] = [gtmLoader].filter(Boolean);

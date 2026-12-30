@@ -1,7 +1,7 @@
 import type { Root } from "hast";
 import { visit } from "unist-util-visit";
 
-// Open external links in a new tab, and add the data-* attributes prose styles key on.
+// Opens external links in a new tab, and adds the data-* attributes prose styles key on.
 
 export function rehypeExternalLinks() {
   return (tree: Root) => {

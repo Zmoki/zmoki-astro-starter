@@ -9,13 +9,12 @@ Content images (photos: png/jpg/webp) are optimized at build by `astro:assets`: 
 Originals live in one of two places:
 
 - **Committed**: a file in `src/images/`, imported. Builds never fetch.
-- **Remote origin**: a bucket/CDN (e.g. an R2 bucket on a custom domain) set as `site.platform.imagesCDNHost` in `src/site.config.ts`. Astro downloads and optimizes at build. It's independent of `site.platform.deploy`, and it's committed config rather than an env var so every build sees it, including host previews.
+- **Remote origin**: a bucket/CDN (e.g. an R2 bucket on a custom domain) set as `site.platform.imagesCDNHost` in `src/site.config.ts`. Astro downloads and optimizes at build.
 
 Key files:
 
-- `src/site.config.ts`: `site.platform.imagesCDNHost`, the one source for the origin. It also feeds `image.remotePatterns` in `astro.config.mjs`.
-- `src/components/Image.astro`: the only image component. Wraps `astro:assets` `<Picture>`.
-- `src/lib/images.ts`: `publishedImageUrl(src)`, the URL of a 1200px WebP rendition under `/_astro`. Everything that hands out an image URL uses it.
+- `src/components/Image.astro`: the only image component.
+- `src/lib/images.ts`: `publishedImageUrl(src)`, the URL of a 1200px WebP rendition under `/_astro`.
 
 ## The origin is never published
 
@@ -25,8 +24,6 @@ The origin is a build input. A leaked origin gets crawled in place of the site's
 
 1. Set `platform.imagesCDNHost: "https://images.example.com"` (a full URL) in `src/site.config.ts`.
 2. Upload originals (e.g. `wrangler r2 object put <bucket>/<key> --file=… --remote`) and reference them by full URL.
-
-With `imagesCDNHost: ""`, commit images to `src/images/` and import them.
 
 ## Authoring
 
@@ -42,9 +39,13 @@ With `imagesCDNHost: ""`, commit images to `src/images/` and import them.
 
 - A caption (the default slot) wraps the image in `<figure>` + `<figcaption>`.
 - Every image emits a schema.org `ImageObject` license JSON-LD (license, acquireLicensePage, creditText, copyrightNotice, creator) from `site.copyright.images.license` and `site.organization`. Override per image with `author={{ name, url }}` (credits a Person) and/or `licenseUrl="…"`, or drop it with `schema={false}` for a photo the site doesn't own (people's photos).
-- An image Astro can't optimize (off the origin) renders as a plain `<img>`, and its `contentUrl` is that URL.
 
-**Markdown `![alt](…)`** works with local files (`./photo.jpg`) and origin URLs. In `.mdx`, every content route maps `img` to `src/components/MarkdownImage.astro` (`src/lib/content-components.ts`): local and origin images go through `<Image>`, any other URL stays a plain `<img>` with no license JSON-LD (the CSP blocks it unless you add its host to `img-src` in `src/headers/headers.config.ts`). In `.md`, Astro optimizes them itself (WebP only, no license JSON-LD). A raw `<img>` in content is handled the same way (`src/markdown/remark-img-tags.ts`): in `.mdx` it goes through `MarkdownImage` with its attributes; in `.md` an origin or relative one becomes `![]()`, keeping only `src`, `alt` and `title`. An `<img>` inside a `<picture>` is left alone, as is one in a component or page: on the origin, the CSP blocks it and `check:origin` fails.
+**Markdown `![alt](…)`** and a raw `<img>` work with local files (`./photo.jpg`) and origin URLs:
+
+- In `.mdx` they go through `<Image>` (`src/components/MarkdownImage.astro`).
+- In `.md`, Astro optimizes them itself: WebP only, no license JSON-LD. A raw `<img>` keeps only `src`, `alt` and `title`.
+- Any other URL stays a plain `<img>` with no license JSON-LD, and the CSP blocks it unless you add its host to `img-src` in `src/headers/headers.config.ts`.
+- An `<img>` inside a `<picture>`, or in a component or page, isn't touched. With an origin URL, the CSP blocks it and `check:origin` fails.
 
 ## Post cover and Google Discover
 
@@ -63,9 +64,8 @@ cover:
 
 ## Reachability and CI caching
 
-- Images on the configured origin are optimized in every build, so the origin must be reachable at build time.
-- Images off the origin (or with `imagesCDNHost: ""`) render as plain `<img>` with no build-time fetch, so a down host can't fail the build.
-- Astro caches optimized images and fonts in `node_modules/.astro/assets` and `node_modules/.astro/fonts`. `npm ci` wipes them, so CI restores both with `actions/cache` (`.github/workflows/ci.yml`; `lighthouse.yml` restores the same cache). Cache only these two: the rest of `node_modules/.astro` is cheap to rebuild.
+- The origin must be reachable at build time. Images off it aren't fetched, so a down host can't fail the build.
+- Astro caches optimized images and fonts in `node_modules/.astro/assets` and `node_modules/.astro/fonts`. `npm ci` wipes them, so CI restores both from a cache (`.github/workflows/ci.yml`). Cache only these two.
 - Deploy hosts have their own build cache. Point it at the same two directories, and check they survive the host's install step, since `npm ci` deletes `node_modules`.
 
 ## Verify

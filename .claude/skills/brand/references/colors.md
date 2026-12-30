@@ -2,7 +2,7 @@
 
 Shift the accent, recolor the canvas and greys, or add a custom brand color.
 
-The guideline is Brand → Color in Storybook (`src/storybook/brand/Color.astro`). Open it first (`npm run dev:storybook`); it renders live from the tokens. Update its convention copy along with the tokens.
+The guideline is Brand → Color in Storybook (`src/storybook/brand/Color.astro`). Its swatches render from the tokens; update its copy along with them.
 
 Every color is a `zmoki-*` scale (`50`→`950`) defined in `src/design-tokens.mjs`. All of Tailwind's default palettes are already there as `zmoki-<name>`. The starter uses three: `zmoki-cream` (the ivory canvas, a custom scale), `zmoki-stone` (warm greys for ink and borders) and `zmoki-indigo` (the accent).
 
@@ -70,8 +70,6 @@ Count matches before and after. In zsh, quote paths like `src/pages/thank-you/[.
 ## Step 5 — Sync docs
 
 - Update the conventions table in `AGENTS.md` → Styling and `SETUP.md` → Brand if conventions or shades changed.
-- The color page's swatches come from the tokens; check its intro copy still describes the palette.
-- OG cards recolor automatically (`src/og/theme.ts` reads the tokens). Use `/og-images` only for card-specific tuning.
 
 ## Step 6 — Verify
 

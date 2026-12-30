@@ -1,9 +1,5 @@
 ---
-// Card panel for rendered Markdown/MDX. Pass `class` for the prose size and
-// padding, which vary per page.
-//
-// rehypeCodeBlockCopy adds a Copy button to all rendered content, so the button
-// wiring lives here rather than in one layout.
+// Card panel for rendered Markdown. Pass the prose size and padding as `class`.
 export interface Props {
   class?: string;
 }
@@ -20,43 +16,20 @@ const base =
 </div>
 
 <script>
-  // Bundled, so it runs once per page and binds the buttons in every panel.
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-button="true"]').forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const wrapper = btn.closest(".relative");
-      const codeBlock = wrapper?.querySelector("pre code");
-      const code = codeBlock?.textContent ?? "";
-
-      // code_block_copied is tracked site-wide (src/lib/site-events.ts).
-      if (!code) return;
-
-      const original = btn.textContent;
-      const markCopied = () => {
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 2000);
-      };
-
+  // Runs once per page and binds the buttons in every panel (rehypeCodeBlockCopy adds them).
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-button]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const code = button.parentElement?.querySelector("pre code");
+      if (!code?.textContent) return;
       try {
-        await navigator.clipboard.writeText(code);
-        markCopied();
+        await navigator.clipboard.writeText(code.textContent);
       } catch {
-        // Fallback for browsers without the async clipboard API.
-        const textArea = document.createElement("textarea");
-        textArea.value = code;
-        textArea.style.position = "fixed";
-        textArea.style.opacity = "0";
-        document.body.appendChild(textArea);
-        textArea.select();
-        try {
-          document.execCommand("copy");
-          markCopied();
-        } catch (fallbackErr) {
-          console.error("Failed to copy code:", fallbackErr);
-        }
-        document.body.removeChild(textArea);
+        // No clipboard access (plain http, or denied): select the code to copy by hand.
+        getSelection()?.selectAllChildren(code);
+        return;
       }
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 2000);
     });
   });
 </script>

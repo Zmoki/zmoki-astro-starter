@@ -1,13 +1,11 @@
 import { site } from "../site.config.ts";
 import { VIDEO_PLAYER_ORIGINS, VIDEO_THUMBNAIL_HOSTS } from "./video.ts";
 
-/** Where the static Storybook, with the brand guide in it, is published. */
 export const STORYBOOK_PATH = "/-/astro/brand/";
 
 /**
- * Storybook's pages need inline scripts and to frame their own story iframe, so the
- * path gets its own CSP. Only Cloudflare can replace the site's policy for one path
- * (`! Header`); on other hosts Storybook isn't published.
+ * Storybook needs its own CSP: inline scripts, and framing its own story iframe. Only
+ * Cloudflare can replace the site's policy for one path.
  */
 export const storybookPublished = site.platform.deploy === "cloudflare";
 
@@ -27,7 +25,7 @@ export const storybookCsp = [
   "base-uri 'self'",
 ].join("; ");
 
-/** The brand guide's pages, as Storybook story ids (stories in src/storybook/). */
+/** Story ids of the pages in src/storybook/. */
 export type BrandPageId =
   "overview" | "color" | "typography" | "forms" | "components" | "voice" | "og-images";
 
@@ -38,12 +36,8 @@ const brandStoryQuery = (id: BrandPageId) =>
 /** A brand page's URL from the site's own pages. */
 export const brandPageHref = (id: BrandPageId) => `${STORYBOOK_PATH}${brandStoryQuery(id)}`;
 
-/**
- * A brand page's URL from inside a story, with target="_top". Relative to the story
- * iframe, so it works both published and in dev:storybook, which serves from "/".
- */
+/** From inside a story, with target="_top". Relative, so it also works in dev:storybook. */
 export const brandStoryHref = (id: BrandPageId) => `./${brandStoryQuery(id)}`;
 
-/** A component story's URL from inside a story, with target="_top". */
 export const componentStoryHref = (name: string, story: string) =>
   `./?path=/story/components-${name.toLowerCase()}--${story}`;

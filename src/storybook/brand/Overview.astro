@@ -8,10 +8,9 @@ const cream = colors["zmoki-cream"] as Record<string, string>;
 const stone = colors["zmoki-stone"] as Record<string, string>;
 const indigo = colors["zmoki-indigo"] as Record<string, string>;
 
-// Canvas, ink, muted text and the accent.
 const palettePreview = [cream["100"], stone["900"], stone["500"], indigo["100"], indigo["600"]];
 
-// The files a rebrand starts from. A `{ code }` summary part renders as inline code.
+// A `{ code }` part renders as inline code.
 const foundations: {
   title: string;
   file: string;
@@ -49,44 +48,37 @@ const foundations: {
   },
 ];
 
-// Sections of the design system. `href` null = not built yet.
 const sections = [
   {
     title: "Color",
     summary: "A warm, minimal token system — ivory canvas and a single indigo accent.",
     href: brandStoryHref("color"),
-    accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Typography",
     summary: `${fonts.sans.name} throughout — one clean sans for headings, body, and labels.`,
     href: brandStoryHref("typography"),
-    accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Forms",
     summary: "Inputs, labels, the action button, focus and error states.",
     href: brandStoryHref("forms"),
-    accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Components",
     summary: "Which component to use for what, with a link to each.",
     href: brandStoryHref("components"),
-    accent: "bg-zmoki-indigo-600",
   },
   {
     title: "Voice & tone",
     summary: `How ${site.name} sounds. Clear, honest, helpful, human.`,
     href: brandStoryHref("voice"),
-    accent: "bg-zmoki-indigo-600",
   },
   {
     title: "OG images",
     summary:
       "Social-share cards — the two card templates, their anatomy, and where they come from.",
     href: brandStoryHref("og-images"),
-    accent: "bg-zmoki-indigo-600",
   },
 ];
 ---
@@ -144,28 +136,19 @@ const sections = [
   </section>
 
   <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-    {sections.map((section) =>
-      section.href ? (
-        <a
-          href={section.href}
-          target="_top"
-          class="group border-zmoki-stone-200 flex flex-col gap-3 rounded-2xl border bg-white p-6 shadow-sm transition-shadow hover:-translate-y-1 hover:shadow-md md:p-8"
-        >
-          <span class={`h-2 w-12 rounded-full ${section.accent}`} />
-          <h2 class="text-2xl font-semibold md:text-3xl">
-            <span class="text-zmoki-indigo-600 underline underline-offset-2">{section.title}</span>
-          </h2>
-          <p class="text-zmoki-stone-500">{section.summary}</p>
-          <span class="text-zmoki-stone-500 mt-2 text-xs font-medium tracking-normal">View →</span>
-        </a>
-      ) : (
-        <div class="border-zmoki-stone-300 flex flex-col gap-3 rounded-2xl border border-dashed bg-white/50 p-6 md:p-8">
-          <span class={`h-2 w-12 rounded-full opacity-30 ${section.accent}`} />
-          <h2 class="text-2xl font-semibold opacity-50 md:text-3xl">{section.title}</h2>
-          <p class="opacity-50">{section.summary}</p>
-          <span class="mt-2 text-xs font-medium tracking-normal opacity-40">Coming soon</span>
-        </div>
-      ),
-    )}
+    {sections.map((section) => (
+      <a
+        href={section.href}
+        target="_top"
+        class="group border-zmoki-stone-200 flex flex-col gap-3 rounded-2xl border bg-white p-6 shadow-sm transition-shadow hover:-translate-y-1 hover:shadow-md md:p-8"
+      >
+        <span class="bg-zmoki-indigo-600 h-2 w-12 rounded-full" />
+        <h2 class="text-2xl font-semibold md:text-3xl">
+          <span class="text-zmoki-indigo-600 underline underline-offset-2">{section.title}</span>
+        </h2>
+        <p class="text-zmoki-stone-500">{section.summary}</p>
+        <span class="text-zmoki-stone-500 mt-2 text-xs font-medium tracking-normal">View →</span>
+      </a>
+    ))}
   </div>
 </GuidePage>

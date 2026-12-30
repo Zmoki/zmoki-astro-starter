@@ -1,7 +1,6 @@
 ---
-// Page links for a paginated list. `hrefs[i]` is page i + 1; `current` is 1-based.
-// Shows the first, the last and the pages next to the current one, with gaps between,
-// so a long blog stays one line. Renders nothing for a single page.
+// Shows the first and last page and the current one's neighbours, so a long list stays on one
+// line. `hrefs[i]` is page i + 1; `current` is 1-based.
 export interface Props {
   hrefs: string[];
   current: number;

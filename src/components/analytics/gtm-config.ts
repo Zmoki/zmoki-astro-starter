@@ -1,6 +1,4 @@
-// Google Tag Manager config. A plain TS module so the loader snippet
-// (src/lib/inline-scripts.ts) and the CSP (src/headers/headers.config.ts) read
-// the same values.
+// A plain module, so the CSP and the loader snippet can import it.
 import { providerEnv } from "../../lib/provider-env.ts";
 
 // Your GTM-XXXXXXX id. Fill in the "", or set the variable on the host.

@@ -1,9 +1,8 @@
 import type { Element, Root } from "hast";
 import { SKIP, visit } from "unist-util-visit";
 
-// Add a Copy button to each code block; Prose.astro wires up the click, which copies
-// from the DOM, so formatting is preserved. The button's classes are also listed in
-// src/styles/global.css: keep them in sync.
+// Adds a Copy button to each code block, wired up in Prose.astro. Its classes are also
+// listed in src/styles/global.css: keep them in sync.
 
 export function rehypeCodeBlockCopy() {
   return (tree: Root) => {

@@ -1,13 +1,11 @@
 ---
-// Content image. Imported assets and URLs on site.platform.imagesCDNHost are
-// optimized at build into AVIF with a WebP fallback. Any other URL renders a plain
-// <img>, so there is no build-time fetch and no srcset that repeats the original
-// at every width. Every image also emits ImageObject license JSON-LD, whose
-// contentUrl is a rendition, never the origin. See the /images skill.
+// Content image. Imported assets and origin URLs are optimized at build; any other URL
+// renders a plain <img>. See the /images skill.
 import { Picture } from "astro:assets";
 import JsonLd from "@/components/JsonLd.astro";
 import { imageObject } from "@/lib/structured-data";
-import { isOnImageOrigin, publishedImageUrl, remoteImageSize } from "@/lib/images";
+import { isOnImageOrigin } from "@/lib/image-origin";
+import { publishedImageUrl, remoteImageSize } from "@/lib/images";
 import { site } from "@/site.config";
 
 type ImageLayout = "constrained" | "fullWidth" | "fixed";
@@ -48,8 +46,7 @@ const {
 } = Astro.props;
 
 const willOptimize = typeof src !== "string" || isOnImageOrigin(src);
-// Markdown `![]()` (mapped here in src/lib/content-components.ts) gives no size.
-// A missing side is derived from the natural aspect ratio, so the image isn't cropped.
+// Markdown images have no size. A missing side follows the natural ratio, so nothing is cropped.
 const natural =
   typeof src === "object"
     ? src
@@ -65,18 +62,6 @@ const finalHeight =
 const astroLayout: "constrained" | "fixed" | "full-width" =
   layout === "fullWidth" ? "full-width" : layout;
 
-// <Picture> props are a union of a string src and an ImageMetadata src. Casting src
-// to string picks one overload for the types. Astro checks typeof at runtime, so
-// an imported asset still optimizes.
-const shared = {
-  src: src as string,
-  alt,
-  width: finalWidth as number,
-  height: finalHeight as number,
-  loading: (priority ? "eager" : "lazy") as "eager" | "lazy",
-  ...(priority ? ({ fetchpriority: "high" } as const) : {}),
-};
-
 const hasCaption = Astro.slots.has("default");
 const imageLd =
   schema &&
@@ -89,39 +74,42 @@ const imageLd =
 // In a figure, <picture> is display: contents, so the <img> stays the centered flex item.
 const captionImgClasses =
   "border-zmoki-stone-200 max-w-[min(600px,100%)] rounded-xl border shadow-sm";
+
+// Casting src to string picks one overload of <Picture>'s props; an imported asset still works.
+const shared = {
+  src: src as string,
+  alt,
+  width: finalWidth as number,
+  height: finalHeight as number,
+  loading: (priority ? "eager" : "lazy") as "eager" | "lazy",
+  ...(priority ? ({ fetchpriority: "high" } as const) : {}),
+  decoding: "async" as const,
+  class: hasCaption ? [captionImgClasses, className].filter(Boolean).join(" ") : className,
+  ...rest,
+};
+const picture = {
+  ...shared,
+  layout: astroLayout,
+  formats: ["avif" as const],
+  fallbackFormat: "webp" as const,
+  ...(sizes ? { sizes } : {}),
+};
 ---
 
 {hasCaption ? (
   <figure class="!my-0 flex w-full flex-col items-center">
     {willOptimize ? (
-      <Picture
-        {...shared}
-        layout={astroLayout}
-        formats={["avif"]}
-        fallbackFormat="webp"
-        pictureAttributes={{ class: "contents" }}
-        {...(sizes ? { sizes } : {})}
-        class:list={[captionImgClasses, className]}
-        {...rest}
-      />
+      <Picture {...picture} pictureAttributes={{ class: "contents" }} />
     ) : (
-      <img {...shared} decoding="async" class:list={[captionImgClasses, className]} {...rest} />
+      <img {...shared} />
     )}
     <figcaption class="text-zmoki-stone-500 !mt-0 max-w-[520px] text-center text-sm">
       <slot />
     </figcaption>
   </figure>
 ) : willOptimize ? (
-  <Picture
-    {...shared}
-    layout={astroLayout}
-    formats={["avif"]}
-    fallbackFormat="webp"
-    {...(sizes ? { sizes } : {})}
-    class={className}
-    {...rest}
-  />
+  <Picture {...picture} />
 ) : (
-  <img {...shared} decoding="async" class={className} {...rest} />
+  <img {...shared} />
 )}
 {imageLd && <JsonLd schema={imageLd} />}

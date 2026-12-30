@@ -71,11 +71,7 @@ export function imageObject(image: {
   };
 }
 
-/**
- * An embedded video. Every fact must show on the page: `name` and the creator in
- * the caption, `description` as the caption text. All plain text: `name` comes from
- * the video host, not from authored HTML.
- */
+/** Every fact must show on the page. All plain text: `name` comes from the video host. */
 export function videoObject(video: {
   name: string;
   description?: string;
@@ -106,7 +102,6 @@ export interface Crumb {
   url?: string;
 }
 
-/** The trail the visible breadcrumb shows (Breadcrumbs.astro builds both from one array). */
 export function breadcrumbList(crumbs: Crumb[]): Schema {
   return {
     "@context": CONTEXT,
@@ -120,11 +115,7 @@ export function breadcrumbList(crumbs: Crumb[]): Schema {
   };
 }
 
-/**
- * The site's identity, for the home page only: WebSite (Google's site name) and the
- * Organization that publishes it. `home` is the absolute home URL and `logo` the
- * absolute URL of site.organization.logo.
- */
+/** For the home page only: Google's site name and the organization behind it. */
 export function siteIdentity({ home, logo }: { home: string; logo: string }): Schema[] {
   return [
     {
@@ -143,10 +134,7 @@ export function siteIdentity({ home, logo }: { home: string; logo: string }): Sc
   ];
 }
 
-/**
- * A person's profile page. `url` is the page's absolute URL; `sameAs` their own
- * site and profiles elsewhere; `image` an absolute photo URL.
- */
+/** `sameAs`: the person's own site and profiles elsewhere. */
 export function profilePage(profile: {
   name: string;
   role: string;

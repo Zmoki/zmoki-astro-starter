@@ -2,12 +2,9 @@ import type { AstroGlobal } from "astro";
 import { site } from "@/site.config";
 import { previewOrigin } from "./deploy";
 
-// Every absolute URL the site emits (canonical, og:url, og:image, RSS, JSON-LD)
-// goes through here so they can't drift apart. There are two origins:
-// - siteOrigin: the production URL. Canonical, og:url, RSS and JSON-LD always use it.
-// - currentOrigin: this deployment. OG images use it, so a preview's og:image
-//   points at a card that exists on that preview, not yet on production.
-// They differ only under `astro dev` and on preview deploys.
+// Every absolute URL the site emits goes through here, on one of two origins that differ
+// only under `astro dev` and on previews. OG images use the current one, so a preview's
+// og:image points at a card that exists there.
 
 function resolveCurrentOrigin(astro: AstroGlobal, siteOrigin: URL): URL {
   if (import.meta.env.DEV) {
@@ -25,16 +22,13 @@ function resolveCurrentOrigin(astro: AstroGlobal, siteOrigin: URL): URL {
 }
 
 export interface SiteUrls {
-  /** Production origin (astro.config `site`), e.g. https://starter.zmoki.xyz. */
+  /** Production. */
   readonly siteOrigin: URL;
-  /**
-   * Origin of the current deployment: the local dev server under `astro dev`,
-   * the preview deploy on a preview build, else the production siteOrigin.
-   */
+  /** This deployment: the dev server, the preview, or production. */
   readonly currentOrigin: URL;
-  /** Resolve a path to an absolute URL on the production origin (canonical, RSS, SD). */
+  /** On the production origin: canonical, og:url, RSS, JSON-LD. */
   absoluteUrl(path: string): string;
-  /** Resolve a path to an absolute URL on the current-deployment origin (OG images). */
+  /** On the current origin: OG images. */
   currentAbsoluteUrl(path: string): string;
 }
 

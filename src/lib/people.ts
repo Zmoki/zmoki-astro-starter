@@ -5,12 +5,9 @@ import {
   type ReferenceDataEntry,
 } from "astro:content";
 
-// People live in the `people` collection; other entries point at them with
-// reference("people"). Components take PersonProps, never a collection entry.
-
 export type PersonEntry = CollectionEntry<"people">;
 
-/** The one projection from a person entry to component props (byline, author box, card). */
+/** What components take, instead of the collection entry. */
 export interface PersonProps {
   id: string;
   name: string;
@@ -41,7 +38,7 @@ export function personToProps(entry: PersonEntry): PersonProps {
   };
 }
 
-/** The person a reference points at. Throws on a dangling id. */
+/** Throws on a dangling id. */
 export async function getPerson(ref: ReferenceDataEntry<"people">): Promise<PersonEntry> {
   const entry = await getEntry(ref);
   if (!entry) throw new Error(`No person "${ref.id}" in src/content/people.yaml.`);

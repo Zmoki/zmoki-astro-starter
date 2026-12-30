@@ -1,9 +1,6 @@
 ---
-// An embedded YouTube or Vimeo video. The thumbnail is optimized at build and the
-// player loads on click, so the page loads nothing from the video host until then;
-// without JavaScript the thumbnail links to the video. Emits VideoObject JSON-LD
-// from the host's oEmbed; the caption (the slot) is its description.
-// See src/STRUCTURED-DATA.md.
+// An embedded YouTube or Vimeo video. The page loads nothing from the host until a click;
+// without JavaScript the thumbnail links to the video. The caption is the slot.
 import { Picture } from "astro:assets";
 import JsonLd from "@/components/JsonLd.astro";
 import { htmlToText } from "@/lib/html-text";

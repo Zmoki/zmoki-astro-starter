@@ -50,8 +50,7 @@ const {
 } = Astro.props;
 const isContentModified = contentModifiedDate.getTime() > publishDate.getTime();
 
-// `image` prefers the cover photo, which Google Discover reads as the primary
-// image. og:image stays the OG card. See the /structured-data skill.
+// `image` prefers the cover: Google Discover reads it as the primary image.
 const urls = siteUrls(Astro);
 const ogImage = await getOgImage(Astro.url.pathname);
 const schemaImage = cover ? await publishedImageUrl(cover.image) : urls.absoluteUrl(ogImage.path);
@@ -101,7 +100,6 @@ const blogPostingLd = blogPosting({
   </Hero>
   <Section width="read" body="raw">
     <article class="space-y-4" data-post-slug={slug} data-post-title={title}>
-      <!-- Cover photo: the primary image for Google Discover -->
       {cover && (
         <Image
           src={cover.image}

@@ -1,6 +1,6 @@
 /// <reference path="../.astro/types.d.ts" />
 
-// The only env vars. The ids are optional: each can be written in its config module instead.
+// Every env var. An id can be written in its config module instead.
 interface ImportMetaEnv {
   /** Set to `"true"` to turn analytics on (default off). */
   readonly PUBLIC_ANALYTICS_ENABLED: string;

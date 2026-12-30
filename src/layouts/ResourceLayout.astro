@@ -1,5 +1,4 @@
 ---
-import { assetHref } from "@/lib/documents";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/Hero.astro";
 import Section from "@/components/Section.astro";
@@ -9,7 +8,6 @@ import Prose from "@/components/Prose.astro";
 import Form from "@/components/Form.astro";
 
 export interface Props {
-  type: "page" | "link";
   title: string;
   description?: string;
   publishDate: Date;
@@ -20,17 +18,12 @@ export interface Props {
     buttonText: string;
     title: string;
     description: string;
-  };
-  asset?: {
-    url?: string;
-    document?: { id: string };
-    label?: string;
+    note?: string;
   };
   robots?: string[];
 }
 
-const { title, description, publishDate, contentModifiedDate, slug, form, asset, robots } =
-  Astro.props;
+const { title, description, publishDate, contentModifiedDate, slug, form, robots } = Astro.props;
 const isContentModified = contentModifiedDate.getTime() > publishDate.getTime();
 ---
 
@@ -64,18 +57,7 @@ const isContentModified = contentModifiedDate.getTime() > publishDate.getTime();
           <Form formId={form.formId} buttonText={form.buttonText} resourceSlug={slug}>
             <h2 set:html={form.title} />
             <p set:html={form.description} />
-            <p>
-              You'll also join my occasional newsletter with new tools and ideas, you can
-              unsubscribe at any time though.
-            </p>
-            {asset && (
-              <p class="text-zmoki-stone-500">
-                <em>
-                  This is a demo of the signup form — you can also{" "}
-                  <a href={assetHref(asset)}>read the checklist directly</a>.
-                </em>
-              </p>
-            )}
+            {form.note && <p class="text-zmoki-stone-500" set:html={form.note} />}
           </Form>
         </div>
       )}

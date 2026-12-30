@@ -1,8 +1,7 @@
 import Image from "@/components/Image.astro";
 import treeBark from "./fixtures/tree-bark.jpg";
 
-// A local asset: Storybook doesn't optimize images, so a remote one would publish
-// the image origin's URL.
+// A local asset: stories don't optimize images, so a remote one would publish the origin.
 export default {
   title: "Components/Image",
   component: Image,

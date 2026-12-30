@@ -39,7 +39,6 @@ export const meta = {
   lists: "blog/",
 } satisfies StandalonePageMeta;
 
-// The site's name and publisher, for Google. Home page only.
 const { absoluteUrl } = siteUrls(Astro);
 const identityLd = siteIdentity({
   home: absoluteUrl("/"),
@@ -68,14 +67,13 @@ const seoScores = [
   },
 ];
 
-// Shown in the hero and the closing CTA.
 const trustChips = [
   { label: "Ahrefs site health", value: "100" },
   { label: "Security headers", value: securityGrade },
   { label: "Lighthouse", value: "4×100" },
 ];
 
-// Each `chip` is real output of this build, not a mockup.
+// Each `chip` is real output of this build.
 const seoGroups = [
   {
     title: "Indexing",
@@ -139,11 +137,10 @@ const seoGroups = [
   },
 ];
 
-// A pill is a brand mark: raw SVG markup plus its accessible name.
 type Pill = { label: string; icon: string };
 
-// `mode` sets the separator between marks: "swap" shows ⇄ (pick one), "extend"
-// shows + (providers stack). `sparkles` adds a "bring your own" tile at the end.
+// `mode` picks the separator: ⇄ for "swap" (pick one), + for "extend" (they stack).
+// `sparkles` adds an "Add your own" mark.
 const platformAgnostic: {
   title: string;
   text: string;
@@ -213,8 +210,7 @@ const platformAgnostic: {
   },
 ];
 
-// The brand guide lives in Storybook, published on Cloudflare only; elsewhere the
-// cards render without links.
+// Published on Cloudflare only; elsewhere the cards render without links.
 const BrandCard = storybookPublished ? "a" : "div";
 const brandPages = [
   {
@@ -249,8 +245,6 @@ const brandPages = [
   },
 ];
 
-// Every page scores 100 in each category on desktop and mobile. Check with
-// `npm run lhci:desktop` and `npm run lhci:mobile`.
 const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
 ---
 
@@ -289,7 +283,6 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
     </p>
     <Fragment slot="aside">
       <div class="border-zmoki-stone-200 overflow-hidden rounded-2xl border shadow-lg">
-        <!-- macOS traffic-light colors: host-chrome literals, not brand tokens -->
         <div class="bg-zmoki-stone-800 flex items-center gap-2 px-4 py-3">
           <span class="h-3 w-3 rounded-full bg-[#ff5f57]" aria-hidden="true"></span>
           <span class="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true"></span>
@@ -378,17 +371,17 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
       </p>
     </Fragment>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {platformAgnostic.map((item) => (
-        <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
-          <h3 class="text-2xl font-semibold">{item.title}</h3>
-          <p
-            class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
-            set:html={item.text}
-          />
-          <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
-            {item.pills.map((pill, i) => {
-              const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
-              return (
+      {platformAgnostic.map((item) => {
+        const Separator = item.mode === "swap" ? ArrowRightLeft : Plus;
+        return (
+          <div class="border-zmoki-stone-200 flex h-full flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
+            <h3 class="text-2xl font-semibold">{item.title}</h3>
+            <p
+              class="text-zmoki-stone-600 [&_code]:bg-zmoki-stone-100 [&_code]:text-zmoki-stone-900 mt-3 text-base [&_code]:rounded [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm"
+              set:html={item.text}
+            />
+            <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
+              {item.pills.map((pill, i) => (
                 <>
                   {i > 0 && <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />}
                   <span
@@ -399,28 +392,24 @@ const lighthouse = ["Performance", "Accessibility", "Best Practices", "SEO"];
                     set:html={pill.icon}
                   />
                 </>
-              );
-            })}
-            {item.sparkles && (
-              <>
-                {item.mode === "swap" ? (
-                  <ArrowRightLeft size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                ) : (
-                  <Plus size={16} class="text-zmoki-stone-400" aria-hidden="true" />
-                )}
-                <span
-                  class="text-zmoki-green-600 flex items-center"
-                  role="img"
-                  aria-label="Add your own"
-                  title="Add your own"
-                >
-                  <Sparkles size={32} aria-hidden="true" />
-                </span>
-              </>
-            )}
+              ))}
+              {item.sparkles && (
+                <>
+                  <Separator size={16} class="text-zmoki-stone-400" aria-hidden="true" />
+                  <span
+                    class="text-zmoki-green-600 flex items-center"
+                    role="img"
+                    aria-label="Add your own"
+                    title="Add your own"
+                  >
+                    <Sparkles size={32} aria-hidden="true" />
+                  </span>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   </Section>
 

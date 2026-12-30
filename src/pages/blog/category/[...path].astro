@@ -16,8 +16,7 @@ import {
 } from "@/lib/blog";
 import { blogCrumb, homeCrumb } from "@/lib/crumbs";
 
-// A category's archive: /blog/category/{id}/, then /blog/category/{id}/page/{n}/.
-// Every post in the category is listed, the featured one too.
+// Lists every post in the category, the featured one too.
 export async function getStaticPaths() {
   const posts = await getPostsNewestFirst();
   const categories = await getCategories();

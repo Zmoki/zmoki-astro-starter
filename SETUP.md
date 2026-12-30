@@ -1,8 +1,8 @@
 # Setup checklist
 
-Everything to do to turn this starter into your own site, top to bottom. Each step says what to set and where; the linked skill (`.claude/skills/<name>/SKILL.md`) has the details. You can also ask your AI agent to work through this file with you.
+Everything to do to turn this starter into your own site, top to bottom. A `/name` is a skill with the details, in `.claude/skills/`. Your AI agent can work through this file with you.
 
-> **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. Watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases** to hear about new ones; each release and `CHANGELOG.md` say what changed, with links to the PRs.
+> **Staying up to date.** Your copy won't get starter updates by itself. Keep `package.json` `version` as it is: it records the starter release you began from. To hear about new ones, watch [the repo](https://github.com/Zmoki/zmoki-astro-starter) with **Custom → Releases**; `CHANGELOG.md` says what changed.
 
 ## 1. Site config
 
@@ -26,18 +26,17 @@ The home page is written directly in `src/pages/index.astro`.
 
 ## 2. Brand
 
-- **Colors.** The default is an ivory canvas, warm greys and an indigo accent. To use another Tailwind color, replace `zmoki-indigo` (e.g. with `zmoki-emerald`) across `src/`. For a custom brand color, add a scale to `src/design-tokens.mjs`. Either way, follow `/brand`. Preview in Storybook (`npm run dev:storybook`), Brand → Color.
+- **Colors and fonts.** The default is an ivory canvas, warm greys, an indigo accent and Noto Sans. To change them, follow `/brand`. Preview in Storybook (`npm run dev:storybook`), under Brand.
 - **Brand mark.** Replace **`public/brand-mark.svg`** with your own square, full-bleed SVG (the art fills its own background; transparent corners look broken on phone home screens). It drives the favicons, the nav logo and the OG cards. Then run `npm run favicons` and commit the generated icons.
-- **Fonts.** The site uses one sans for headings and body and a mono for code, self-hosted. To change them, follow `/brand`. Preview at Brand → Typography.
-- **Brand pages.** The guide is the Brand section of Storybook, published at `/-/astro/brand/` (noindex, Cloudflare only). Its copy is written in the pages in `src/storybook/brand/`, so edit them directly, especially `Voice.astro`, whose example house style you'll want to replace.
+- **Brand guide.** Edit the pages in `src/storybook/brand/`, especially `Voice.astro`, whose house style is an example.
 
 ## 3. Content
 
-- `src/content/blog/`: `1-set-up-your-site.mdx` is the example post. Each post's `author` is a person's id: replace the sample person in `src/content/people.yaml` with yourself. A higher `order` is newer.
-- `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape. `type: "page"` makes a page; `type: "link"` is only an outbound link.
+- `src/content/blog/`: `1-set-up-your-site.mdx` is the example post. Each post's `author` is a person's id: replace the sample person in `src/content/people.yaml` with yourself.
+- `src/content/resources/`: `new-website-seo-checklist.mdx` shows the shape.
 - `src/content/legal/`: `privacy.mdx` and `terms.mdx` are **placeholders, not legal advice**. Fill them in and have them reviewed before launch.
 
-Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`. Keep content dates honest: AGENTS.md → Rules → Content dates.
+Commit images under `src/images/`, or host them on a bucket or CDN and set `platform.imagesCDNHost` in the site config; give posts a `cover` photo for Google Discover. See `/images`. PDFs go on a bucket too: set `platform.documentsStore` and list them in `src/content/documents.yaml`.
 
 ## 4. Analytics, forms and captcha (optional)
 
@@ -55,8 +54,8 @@ Other providers: `/analytics`, and AGENTS.md → Swappable providers.
 1. Set `platform.deploy` in the site config: `"cloudflare"` (default), `"netlify"`, `"vercel"` or `"amplify"`.
 2. Run `npm run build:redirects` and `npm run build:headers`, delete the old host's files if the scripts warn about them, and commit.
 3. Connect the host to your GitHub repo so pushing to `main` deploys. On AWS Amplify Hosting, also set the Node version from `.node-version` in its build settings; headers apply from `customHttp.yml` on deploy, and redirects need one step (the `/redirects` skill).
-
-Redirects go in `src/redirects/*.csv` (see `/redirects`); headers in `src/headers/headers.config.ts`. Then fill in `src/INFRASTRUCTURE.md` and go through its launch checklist. If your CDN or DNS layer already sets security headers, remove them there to avoid duplicates.
+4. Add redirects from your old URLs (`/redirects`).
+5. Fill in `src/INFRASTRUCTURE.md` and go through its launch checklist.
 
 ## 6. Lighthouse reports
 
@@ -71,7 +70,7 @@ The PR comment step in `lighthouse.yml` reads `.lighthouseci/links.json`, which 
 ## 7. Verify
 
 ```bash
-npm run format && npm run check && npm run lint && npm run build
+npm run format && npm run check && npm run lint && npm test && npm run build
 ```
 
-All four should pass before you push.
+All should pass before you push.

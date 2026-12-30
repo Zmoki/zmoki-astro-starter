@@ -1,7 +1,5 @@
-// Documents: PDFs on an object store, served at the site's own URLs so nothing names
-// the store and a storage move breaks no links. Records: src/content/documents.yaml.
-// `npm run build:redirects` turns each into a rewrite (on Cloudflare, an entry for
-// the Pages Function in functions/documents/) and a 301 from each legacy path.
+// PDFs on an object store, served at the site's own URLs, so a storage move breaks no links.
+// `npm run build:redirects` compiles them. See AGENTS.md → Content.
 
 export interface DocumentRecord {
   id: string;
@@ -17,10 +15,9 @@ export const DOCUMENTS_FILE = "src/content/documents.yaml";
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 
-/** A document's URL. Pages link documents only through this, never the store. */
+/** Pages link documents only through this, never the store. */
 export const documentHref = (id: string): string => `/documents/${id}.pdf`;
 
-/** A resource asset's href: its document's URL, or its own `url`. */
 export const assetHref = (asset: { url?: string; document?: { id: string } }): string =>
   asset.document ? documentHref(asset.document.id) : (asset.url ?? "");
 
@@ -28,10 +25,7 @@ export const assetHref = (asset: { url?: string; document?: { id: string } }): s
 export const storeUrl = (store: string, file: string): string =>
   `${store.replace(/\/+$/, "")}/${file.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/")}`;
 
-/**
- * Checks the parsed yaml, a map keyed by id (a repeated id is already a YAML error),
- * and returns the valid records. Problems go to `errors`.
- */
+/** The valid records of the parsed yaml. Problems go to `errors`. */
 export function readDocuments(data: unknown, errors: string[]): DocumentRecord[] {
   if (data === null || data === undefined) return [];
   if (typeof data !== "object" || Array.isArray(data)) {

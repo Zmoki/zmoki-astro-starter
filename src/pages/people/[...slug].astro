@@ -12,7 +12,6 @@ import { profilePage } from "@/lib/structured-data";
 import { siteUrls } from "@/lib/urls";
 import { publishedImageUrl } from "@/lib/images";
 
-// A profile page, for each person with a `profile` (src/content/people.yaml).
 export async function getStaticPaths() {
   const people = await getProfiles();
   return people.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -26,8 +25,7 @@ const posts = (await getPostsNewestFirst()).filter((post) => post.data.author.id
 const { absoluteUrl } = siteUrls(Astro);
 const profileLd = profilePage({
   ...person,
-  // Published as a rendition, never the origin URL. The photo carries no license
-  // markup: it's the person's, not the site's.
+  // Published as a rendition, with no license markup: the photo is the person's.
   image: person.image && (await publishedImageUrl(person.image.src)),
   sameAs: [person.url, ...person.socials.map((social) => social.url)].filter(
     (url): url is string => !!url,

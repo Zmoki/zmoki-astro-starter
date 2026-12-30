@@ -16,20 +16,11 @@ export interface Props {
   description?: string;
   publishDate?: Date;
   contentModifiedDate?: Date;
-  /**
-   * The page reads as an article (a post, news): og:type="article" plus the
-   * article:*_time tags, which need both dates. Other pages stay "website".
-   */
+  /** og:type="article" plus the article:*_time tags, which need both dates. */
   article?: boolean;
-  /**
-   * Robots directives added to the site default, e.g. ["noindex"]. Directives
-   * that imply noindex also drop the page from the sitemap.
-   */
+  /** Added to the site default, e.g. ["noindex"]. */
   robots?: string[];
-  /**
-   * `true` (default): the page's own URL. `false`: no canonical tag, e.g. the
-   * 404 page. A URL string: for content republished from another site.
-   */
+  /** `true`: the page's own URL. `false`: none. A URL: for content republished from there. */
   canonical?: boolean | string;
 }
 
@@ -53,18 +44,14 @@ const pageRobots =
 
 const isPageArticle = article && publishDate && contentModifiedDate;
 
-// One helper for every absolute URL, so canonical, OG and JSON-LD match.
 const urls = siteUrls(Astro);
 const selfURL = urls.absoluteUrl(pagePathname);
 const canonicalURL =
   canonical === false ? null : typeof canonical === "string" ? canonical : selfURL;
 
-// Falls back to the site's default card. Image URLs use the current origin, so a
-// preview deploy shows its own cards.
 const ogImage = await getOgImage(pagePathname);
 const pageImageUrl = urls.currentAbsoluteUrl(ogImage.path);
 
-// Bare host (no protocol) for the footer copyright link, e.g. "zmoki.xyz".
 const ownerSiteLabel = new URL(site.organization.url).host;
 ---
 
@@ -102,7 +89,6 @@ const ownerSiteLabel = new URL(site.organization.url).host;
       href={urls.absoluteUrl("/rss.xml")}
     />
 
-    <!-- Open Graph meta tags -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={selfURL} />
@@ -175,7 +161,6 @@ const ownerSiteLabel = new URL(site.organization.url).host;
       </nav>
     </header>
 
-    <!-- Bare: a page is a Hero followed by Sections, which own width and spacing. -->
     <main class="w-full flex-1">
       <slot />
     </main>

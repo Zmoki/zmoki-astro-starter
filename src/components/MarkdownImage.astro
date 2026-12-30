@@ -1,10 +1,8 @@
 ---
-// What Markdown `![]()` and a raw <img> render in .mdx (mapped in src/lib/content-components.ts).
-// Local and origin images go through <Image>: optimized, with license JSON-LD.
-// Any other URL stays a plain <img> with no license JSON-LD, since the site doesn't own it
-// (the CSP blocks it unless its host is in img-src, src/headers/headers.config.ts).
+// What `![]()` and a raw <img> render in .mdx (src/lib/content-components.ts). An image off
+// the origin stays a plain <img> with no license markup: the site doesn't own it.
 import Image from "@/components/Image.astro";
-import { isOnImageOrigin } from "@/lib/images";
+import { isOnImageOrigin } from "@/lib/image-origin";
 
 interface Props {
   src: ImageMetadata | string;

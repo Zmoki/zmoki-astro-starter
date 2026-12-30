@@ -1,6 +1,6 @@
 # Redirects
 
-Redirects are written here as host-neutral CSV, one file per group (`blog.csv`, `other.csv`, …), merged in filename order. New `*.csv` files are picked up automatically.
+Host-neutral redirects, one CSV per group, merged in filename order.
 
 ```csv
 source,destination,code
@@ -8,6 +8,4 @@ source,destination,code
 /legacy/,/blog/,
 ```
 
-`source` and `destination` are required; `code` is optional (defaults to `301`). `#` lines and blanks are ignored.
-
-To add or change a redirect, edit the CSV, run `npm run build:redirects`, and commit the CSV and the regenerated file (never edit that file by hand). Everything else, including which file each host gets, is in the [`/redirects` skill](../../.claude/skills/redirects/SKILL.md).
+After an edit, run `npm run build:redirects` and commit the CSV with the regenerated file. The format, hosts and limits: the [`/redirects` skill](../../.claude/skills/redirects/SKILL.md).

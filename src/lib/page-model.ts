@@ -1,5 +1,4 @@
-// The page model's two widths, shared by Hero and Section so a band and the Hero above
-// it line up. Change the reading column here. See AGENTS.md → Page model.
+// Shared by Hero and Section, so they line up. See AGENTS.md → Page model.
 export const PAGE_WIDTHS = {
   /** The landing width. */
   wide: "max-w-6xl",

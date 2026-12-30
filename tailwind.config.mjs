@@ -1,14 +1,12 @@
 import { colors as brandColors, fonts } from "./src/design-tokens.mjs";
 import twColors from "tailwindcss/colors";
+import typography from "@tailwindcss/typography";
 import plugin from "tailwindcss/plugin";
 
-// Headings use the body sans. The variable already includes the optimized fallback.
 const headingFontStack = `var(${fonts.sans.variable})`;
 
-// Warm near-black text (`zmoki-stone-900`).
 const ink = twColors.stone[900];
 
-// Accent for links, buttons and focus rings (`zmoki-indigo-600`).
 const accent = twColors.indigo[600];
 const accentHover = twColors.indigo[700];
 
@@ -17,7 +15,7 @@ export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
-      typography: () => ({
+      typography: {
         DEFAULT: {
           css: {
             "--tw-prose-headings": ink,
@@ -30,7 +28,6 @@ export default {
             // Drop the backticks Typography adds around inline <code>.
             "code::before": { content: '""' },
             "code::after": { content: '""' },
-            // Thin underline that thickens on hover.
             a: {
               color: accent,
               "text-decoration": "underline",
@@ -52,27 +49,22 @@ export default {
             },
           },
         },
-      }),
-      // `font-serif` is available but unused.
+      },
       fontFamily: {
         sans: [`var(${fonts.sans.variable})`],
-        serif: ["Noto Serif", "Georgia", "serif"],
         mono: [`var(${fonts.mono.variable})`],
       },
       colors: brandColors,
     },
   },
   plugins: [
-    require("@tailwindcss/typography"),
-    // Base-layer defaults, so every layout gets the same headings and links.
+    typography,
     plugin(({ addBase }) => {
       addBase({
         "h1, h2, h3, h4, h5, h6": {
           fontFamily: headingFontStack,
         },
-        // `:where()` gives the hover zero specificity, so a link's own color
-        // utility (e.g. `text-white` on a button) wins. Plain `a:hover` would
-        // beat it and turn button labels indigo.
+        // `:where()` has zero specificity, so a link's own color (`text-white` on a button) wins.
         a: {
           "text-decoration": "none",
           transition: "color 200ms",

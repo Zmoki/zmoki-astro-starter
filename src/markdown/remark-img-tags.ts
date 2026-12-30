@@ -3,17 +3,14 @@ import { SKIP, visit } from "unist-util-visit";
 import { IMAGE_ORIGIN, isOnImageOrigin } from "../lib/image-origin.ts";
 import { decodeEntities } from "../lib/html-text.ts";
 
-// Treat a raw <img> in content like Markdown `![]()`, so origin images are optimized
-// instead of published (the CSP blocks the origin). See the /images skill.
-// - .mdx: MDX never swaps literal JSX for a component, and marks it with
-//   `_mdxExplicitJsx` before our plugins run. Clearing the flag lets <Content components>
-//   map it like `![]()` (to MarkdownImage), with its attributes. Without the map it stays an <img>.
-// - .md: each origin or relative <img> in raw HTML becomes `![]()`, keeping only src,
-//   alt and title. The HTML around it stays raw.
+// Treats a raw <img> in content like `![]()`, so origin images are optimized, not published.
+// - .mdx: MDX marks literal JSX with `_mdxExplicitJsx` and never maps it to a component.
+//   Clearing the flag lets <Content components> map it, with its attributes.
+// - .md: an origin or relative <img> becomes `![]()`, keeping only src, alt and title.
 // An <img> inside a <picture> is left alone: the author chose its sources.
 
 export interface Options {
-  /** The image origin. Defaults to site.platform.imagesCDNHost. */
+  /** Default: site.platform.imagesCDNHost. */
   origin?: string;
 }
 
