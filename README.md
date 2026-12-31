@@ -4,6 +4,8 @@ A free website template that your AI assistant sets up for you. It's for persona
 
 **Live demo: [starter.zmoki.xyz](https://starter.zmoki.xyz/)**
 
+Listed in the [Astro theme catalog](https://astro.build/themes/details/zmoki-astro-starter/).
+
 [![Security Headers](https://img.shields.io/badge/security%20headers-A%2B-brightgreen)](https://securityheaders.com/?q=https%3A%2F%2Fstarter.zmoki.xyz%2F&followRedirects=on)
 [![Lighthouse](https://img.shields.io/badge/lighthouse-100%2F100%2F100%2F100%2F100-brightgreen)](https://starter.zmoki.xyz/)
 
